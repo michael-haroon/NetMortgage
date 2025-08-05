@@ -30,7 +30,7 @@ def replacementHome():
 
 @app.route('/loan_form')
 def loan_form():
-    return render_template("loan_form.html")
+    return render_template('loan_form.html')
 
 # def form():
 #     if request.method == 'POST':
