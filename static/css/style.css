@@ -1,0 +1,60 @@
+body {
+  font-family: Arial, sans-serif;
+}
+
+#form-group {
+  position: relative;
+  margin-bottom: 1em;
+}
+
+#tooltip-icon {
+  display: inline-block;
+  margin-left: 8px;
+  cursor: pointer;
+  background-color: #007bff;
+  color: white;
+  border-radius: 50%;
+  padding: 0 6px;
+  font-weight: bold;
+  font-size: 0.85rem;
+}
+
+#tooltip-text {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 250px;
+  background-color: #f1f1f1;
+  color: #333;
+  border: 1px solid #ccc;
+  padding: 0.5em;
+  margin-top: 4px;
+  border-radius: 4px;
+  z-index: 10;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+
+
+
+/* #resultDisplay {
+  color: #2c3e50;
+  font-weight: bold;
+} */
+
+/* .currency-input {
+  display: flex;
+  align-items: center;
+}
+
+.currency-symbol {
+  margin-right: 6px;
+  font-size: 1rem;
+  color: #555;
+}
+
+.currency-input input {
+  flex: 1;
+  font-size: 1rem;
+  padding: 4px 8px;
+} */

@@ -1,0 +1,9 @@
+Running the code:
+
+- Run the python script (from VS Code)
+- type "http://127.0.0.1:5000/" on a web browser
+
+
+
+Notes:
+	- "input id" is labeled on the html file. "placeholder" puts a value in there until user types in a different value 

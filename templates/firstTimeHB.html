@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>First Time Home Buyer</title>
+    <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f4f4f9;
+      margin: 0;
+      padding: 2rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .form-container {
+      background: white;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+      max-width: 500px;
+      width: 100%;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 1.5rem;
+      color: #333;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: bold;
+      color: #555;
+    }
+
+    input[type="number"], select {
+      width: 100%;
+      padding: 0.6rem;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      background: #f9f9f9;
+      font-size: 1rem;
+    }
+
+    input[type="number"]:focus, select:focus {
+      outline: none;
+      border-color: #6a67ff;
+      box-shadow: 0 0 0 2px rgba(106, 103, 255, 0.2);
+    }
+
+    button {
+      width: 100%;
+      padding: 0.8rem;
+      background-color: #6a67ff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #5754d3;
+    }
+
+    #explanation {
+      display: none;
+      margin-top: 10px;
+      padding: 10px;
+      background-color: #f3f3f3;
+      border: 5px solid #ccc;
+      border-radius: 5px;
+    }
+    
+    .question-mark {
+      cursor: pointer;
+      font-weight: bold;
+      color: #007BFF;
+    }
+
+    .input-group {
+      display: none;
+      margin-top: 10px;
+    }
+
+  </style>
+</head>
+{% if error %}
+  <div style="color: red; margin-bottom: 1rem;">{{ error }}</div>
+{% endif %}
+
+<body>
+  <div class="form-container">
+    <h2>Enter Tax Returns Information</h2>
+    <form>
+
+      <div class="form-group">
+        <label for="fileStatus">Enter Filing Status:</label>
+        <select id="fileStatus" name="fileStatus">
+          <option value="">-- Choose one --</option>
+          <option value="Single">Single</option>
+          <option value="Married Filing Jointly">Married Filing Jointly</option>
+          <option value="Married Filing Separately">Married Filing Separately</option>
+          <option value="Head of Household">Head of Household</option>
+          <option value="Surviving Spouse">Surviving Spouse</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="fed_Taxable_Income">Enter Federal Taxable Income:</label>
+        <input type="number" step="0.01" id="fed_Taxable_Income" name="fed_Taxable_Income" placeholder="e.g. 100000">
+        <span class="question-mark" onclick="toggleExplanation('explanation1')">❓</span>
+
+        <div id="explanation1">
+          Refer to Form 1040, Line #15.
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="itemize_Flag">Did you itemize deductions last year?</label>
+        <select id="itemize_Flag" onchange="showInputs()">
+          <option value="">-- Choose one --</option>
+          <option value="YES">YES</option>
+          <option value="NO">NO</option>
+        </select>
+        
+        <span class="question-mark" onclick="toggleExplanation('explanation2')">❓</span>
+        <div id="explanation2">
+          If you do NOT have a "Schedule A" in your tax file, this means you did not itemize deductions.
+        </div>
+
+        <!-- Input group for "YES" -->
+        <div id="yesInputs" class="input-group">
+          <h3>If you answered "YES" to itemizing deductions, please enter the following numbers</h3>
+          <div>
+            <label for="state_Income_Tax">Enter state & local income tax or general sales taxes paid:</label>
+            <input type="number" id="state_Income_Tax" placeholder="enter number "><br>
+            <span class="question-mark" onclick="toggleExplanation('explanation3')">❓</span>
+            <div id="explanation3">
+              Refer to Form 1040 >> Schedule A >> "Taxes You Paid" Section >> Line #5a
+            </div>
+          </div>
+          
+          <div>
+            <label for="state_PersonalProp_Tax">Enter state & local personal property taxes paid:</label>
+            <input type="number" id="state_PersonalProp_Tax" placeholder="enter number "><br>
+            <span class="question-mark" onclick="toggleExplanation('explanation4')">❓</span>
+            <div id="explanation4">
+              Refer to Form 1040 >> Schedule A >> "Taxes You Paid" Section >> Line #5c
+            </div>
+          </div>
+        </div>
+      
+        <!-- Input group for "NO" -->
+        <div id="noinputs" class="input-group">
+          <h3>Inputs for "Not"</h3>
+          <input type="text" placeholder="No Input A"><br>
+          <input type="text" placeholder="No Input B">
+        </div>
+
+      </div>
+      
+      
+      <a href="/">Back to Main Page</a>
+    </form>
+  </div>
+  <script>
+    function toggleExplanation(id) {
+        const el = document.getElementById(id);
+        el.style.display = (el.style.display === "none") ? "block" : "none";
+      }
+  </script>
+  <script>
+    function showInputs() {
+      const itemize_Flag = document.getElementById("itemize_Flag").value;
+      const yesInputs = document.getElementById("yesInputs");
+      const noinputs = document.getElementById("noinputs");
+
+      // Hide both groups initially
+      yesInputs.style.display = "none";
+      noinputs.style.display = "none";
+
+      // Show the selected group
+      if (itemize_Flag === "YES") {
+        yesInputs.style.display = "block";
+      } else if (itemize_Flag === "NO") {
+        noinputs.style.display = "block";
+      }
+    }
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Fancy Form Interface</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f4f4f9;
+      margin: 0;
+      padding: 2rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .form-container {
+      background: white;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+      max-width: 500px;
+      width: 100%;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 1.5rem;
+      color: #333;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: bold;
+      color: #555;
+    }
+
+    input[type="number"], select {
+      width: 100%;
+      padding: 0.6rem;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      background: #f9f9f9;
+      font-size: 1rem;
+    }
+
+    input[type="number"]:focus, select:focus {
+      outline: none;
+      border-color: #6a67ff;
+      box-shadow: 0 0 0 2px rgba(106, 103, 255, 0.2);
+    }
+
+    button {
+      width: 100%;
+      padding: 0.8rem;
+      background-color: #6a67ff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #5754d3;
+    }
+
+
+    #explanation {
+      display: none;
+      margin-top: 10px;
+      padding: 10px;
+      background-color: #f3f3f3;
+      border: 5px solid #ccc;
+      border-radius: 5px;
+    }
+    
+    .question-mark {
+      cursor: pointer;
+      font-weight: bold;
+      color: #007BFF;
+    }
+
+  </style>
+</head>
+{% if error %}
+  <div style="color: red; margin-bottom: 1rem;">{{ error }}</div>
+{% endif %}
+
+<body>
+  <div class="form-container">
+    <h2>Enter Tax Returns Information</h2>
+    <form>
+
+      <div class="form-group">
+        <label for="fileStatus">Enter Filing Status:</label>
+        <select id="fileStatus" name="fileStatus">
+          <option value="">-- Choose one --</option>
+          <option value="Single">Single</option>
+          <option value="Married Filing Jointly">Married Filing Jointly</option>
+          <option value="Married Filing Separately">Married Filing Separately</option>
+          <option value="Head of Household">Head of Household</option>
+          <option value="Surviving Spouse">Surviving Spouse</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="fed_Taxable_Income">Enter Federal Taxable Income:</label>
+        <input type="number" step="0.01" id="fed_Taxable_Income" name="fed_Taxable_Income" placeholder="e.g. 100000">
+        <span class="question-mark" onclick="toggleExplanation('explanation1')">❓</span>
+
+        <div id="explanation1">
+          Refer to Form 1040, Line #15.
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="itemize_Flag">Did you itemize deductions last year?</label>
+        <select id="itemize_Flag" name="itemize_Flag">
+          <option value="">-- Choose one --</option>
+          <option value="YES">YES</option>
+          <option value="NO">NO</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="homeOwner_Flag">Do you currently own a home?</label>
+        <select id="homeOwner_Flag" name="homeOwner_Flag">
+          <option value="">-- Choose one --</option>
+          <option value="YES">YES</option>
+          <option value="NO">NO</option>
+        </select>
+      </div>
+      
+      <div class="form-group">
+        <label for="med_exp">Enter Medical and Dental Expenses Paid:</label>
+        <input type="number" step="0.01" id="med_exp" name="med_exp" placeholder="e.g. 1000">
+        <span class="question-mark" onclick="toggleExplanation('explanation2')">❓</span>
+
+        <div id="explanation2">
+          Refer to Form 1040 >> Schedule A >> "Medical and Dental Expenses" Section >> Line #4
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="state_Income_Tax">Enter State & Local Income Tax Paid:</label>
+        <input type="number" step="0.01" id="state_Income_Tax" name="state_Income_Tax" placeholder="e.g. 1000">
+        <span class="question-mark" onclick="toggleExplanation('explanation3')">❓</span>
+
+        <div id="explanation3">
+          Refer to Form 1040 >> Schedule A >> "Taxes You Paid" Section >> Line #5a
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="state_Prop_Tax">Enter State & Local Real Estate Taxes Paid:</label>
+        <input type="number" step="0.01" id="state_Prop_Tax" name="state_Prop_Tax" placeholder="e.g. 1000">
+        <span class="question-mark" onclick="toggleExplanation('explanation4')">❓</span>
+
+        <div id="explanation4">
+          Refer to Form 1040 >> Schedule A >> "Taxes You Paid" Section >> Line #5b
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="state_PersonalProp_Tax">Enter State & Local Personal Property Taxes Paid:</label>
+        <input type="number" step="0.01" id="state_PersonalProp_Tax" name="state_PersonalProp_Tax" placeholder="e.g. 1000">
+        <span class="question-mark" onclick="toggleExplanation('explanation5')">❓</span>
+
+        <div id="explanation5">
+          Refer to Form 1040 >> Schedule A >> "Taxes You Paid" Section >> Line #5c
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="charity">Enter Charity Gifts Paid:</label>
+        <input type="number" step="0.01" id="charity" name="charity" placeholder="e.g. 1000">
+        <span class="question-mark" onclick="toggleExplanation('explanation6')">❓</span>
+
+        <div id="explanation6">
+          Refer to Form 1040 >> Schedule A >> "Gifts to Charity" Section >> Line #14
+        </div>
+      </div>
+
+
+      <div class="form-group">
+        <label for="casualty_theft">Enter Casualty & Theft Losses:</label>
+        <input type="number" step="0.01" id="casualty_theft" name="casualty_theft" placeholder="e.g. 1000">
+        <span class="question-mark" onclick="toggleExplanation('explanation7')">❓</span>
+
+        <div id="explanation7">
+          Refer to Form 1040 >> Schedule A >> "Casualty and Theft Losses" Section >> Line #15
+        </div>
+      </div>
+
+
+      <div class="form-group">
+        <label for="other_itemized">Enter Other Itemized Deductions:</label>
+        <input type="number" step="0.01" id="other_itemized" name="other_itemized" placeholder="e.g. 1000">
+        <span class="question-mark" onclick="toggleExplanation('explanation8')">❓</span>
+
+        <div id="explanation8">
+          Refer to Form 1040 >> Schedule A >> "Other Itemized Deductions" Section >> Line #16
+        </div>
+      </div>
+
+      <div class="col-auto">
+        <button id="calcBtn" class="btn btn-primary">Calculate Effective Mortgage Payment</button>
+      </div>
+
+      <!--<script> -->
+        <!--function previewForm() { -->
+         <!-- const fed_Taxable_Income = document.getElementById('fed_Taxable_Income').value; -->
+         <!-- const num2 = document.getElementById('num2').value; -->
+         <!-- const fileStatus = document.getElementById('fileStatus').value; -->
+         <!-- const itemize_Flag = document.getElementById('itemize_Flag').value; -->
+
+         <!-- alert(`You entered:\nAmount: ${fed_Taxable_Income}\nQuantity: ${num2}\nCategory: ${fileStatus}\nPriority: ${itemize_Flag}`);-->
+        <!--} -->
+      <!--</script>-->
+      <!-- <button type="button" onclick="previewForm()">Preview</button> -->
+      <!-- <button type="submit">Submit</button> -->
+    </form>
+  </div>
+
+  <script>
+      function toggleExplanation(id) {
+          const el = document.getElementById(id);
+          el.style.display = (el.style.display === "none") ? "block" : "none";
+      }
+  </script>
+
+   <!--<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.4.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>  -->
+</body>
+</html>
+
