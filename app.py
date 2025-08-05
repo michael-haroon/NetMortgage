@@ -11,6 +11,43 @@ import threading
 
 app = Flask(__name__)
 
+
+
+def calculate_loan(principal, downpayment, rate, term, origination, closing, pmi):
+    loan_amount = principal - downpayment + origination + closing
+    monthly_rate = rate / 100 / 12
+    months = term * 12
+    monthly_pmi = pmi / 12
+
+    # Monthly payment (principal + interest only)
+    if monthly_rate == 0:
+        monthly_payment = loan_amount / months
+    else:
+        monthly_payment = loan_amount * (monthly_rate * (1 + monthly_rate) ** months) / ((1 + monthly_rate) ** months - 1)
+    monthly_payment += monthly_pmi
+
+    total_interest = 0
+    total_principal = 0
+    balance = loan_amount
+
+    for i in range(1, 3 * 12 + 1):  # First 3 years
+        interest = balance * monthly_rate
+        principal_paid = monthly_payment - interest - monthly_pmi
+        total_interest += interest
+        total_principal += principal_paid
+        balance -= principal_paid
+
+    print(f"Monthly payment is: {monthly_payment}") 
+
+    return {
+        "balance": f"{balance:,.2f}",
+        "interest_paid": f"{total_interest:,.2f}",
+        "principal_paid": f"{total_principal:,.2f}"
+    }
+
+
+
+
 #@app.route('/',methods=['GET', 'POST'] )
 @app.route('/')
 def home():
@@ -28,9 +65,30 @@ def secondHome():
 def replacementHome():
     return render_template('replacementHome.html')
 
-@app.route('/loan_form')
-def loan_form():
+@app.route('/loan_form', methods=['GET','POST'])
+def form():
     return render_template('loan_form.html')
+
+@app.route("/calculate", methods=["POST"])
+def calculate():
+    data = request.form
+    results = calculate_loan(
+        float(data["principal"]),
+        float(data["downpayment"]),
+        float(data["rate"]),
+        int(data["term"]),
+        float(data["origination"]),
+        float(data["closing"]),
+        float(data["pmi"])
+    )
+    return render_template("loan_form.html", results=results)
+
+
+
+
+
+
+
 
 # def form():
 #     if request.method == 'POST':

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Loan Calculator</title>
+</head>
+<body>
+    <h2>Loan Information</h2>
+    <form method="POST" action="/calculate">
+        <label>Principal Amount: <input type="number" step="0.01" name="principal" required></label><br>
+        <label>Downpayment: <input type="number" step="0.01" name="downpayment" required></label><br>
+        <label>Interest Rate (%): <input type="number" step="0.01" name="rate" required></label><br>
+        <label>Loan Term (years): <input type="number" name="term" required></label><br>
+        <label>Origination Fees: <input type="number" step="0.01" name="origination" required></label><br>
+        <label>Closing Costs: <input type="number" step="0.01" name="closing" required></label><br>
+        <label>Private Mortgage Insurance (annual): <input type="number" step="0.01" name="pmi" required></label><br>
+        <button type="submit">Calculate</button>
+    </form>
+
+    {% if results %}
+        <h3>Results (First 3 Years)</h3>
+        <ul>
+            <li>Balance: ${{ results.balance }}</li>
+            <li>Total Interest Paid: ${{ results.interest_paid }}</li>
+            <li>Total Principal Paid: ${{ results.principal_paid }}</li>
+        </ul>
+    {% endif %}
+
+</body>
+</html>
