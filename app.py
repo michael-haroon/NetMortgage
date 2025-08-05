@@ -20,18 +20,17 @@ def home():
 def firstTimeHB():
     return render_template('firstTimeHB.html')
 
-@app.route('/page2')
-def page2():
-    return render_template('page2.html')
+@app.route('/secondHome')
+def secondHome():
+    return render_template('secondHome.html')
 
-@app.route('/page3')
-def page3():
-    return render_template('page3.html')
+@app.route('/replacementHome')
+def replacementHome():
+    return render_template('replacementHome.html')
 
-@app.route('/page4')
-def page4():
-    return render_template('page4.html')
-
+@app.route('/loan_form')
+def loan_form():
+    return render_template("loan_form.html")
 
 # def form():
 #     if request.method == 'POST':

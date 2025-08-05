@@ -29,6 +29,24 @@
       color: #007BFF;
     }
 
+    .fixed-button {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      padding: 10px 20px;
+      background-color: #007BFF;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      font-size: 16px;
+    }
+
+    .fixed-button:hover {
+      background-color: #0056b3;
+    }
+
   </style>
 </head>
 <body>
@@ -37,18 +55,31 @@
 
   <div>
     <button onclick="location.href='/firstTimeHB'">I am buying my first home</button>
-    <span class="question-mark" onclick="toggleExplanation('explanation4')">❓</span>
-    <div id="explanation4">
+    <span class="question-mark" onclick="toggleExplanation('explanation1')">❓</span>
+    <div id="explanation1">
       Choose this option if you do NOT currently own a primary residence 
     </div>
   </div>
+
+  <div>
+    <button onclick="location.href='/secondHome'">I am buying a second home AND still keeping my first home as a personal residence</button>
+    <span class="question-mark" onclick="toggleExplanation('explanation2')">❓</span>
+    <div id="explanation2">
+      Choose this option if you currently own a primary residence AND plan on buying a second home while maintainting your current primary residence. This option does NOT apply if you plan on converting your current primary residence to a rental upon buying the new home 
+    </div>
+  </div>
   
-  <button onclick="location.href='/page2.html'">Go to Page 2</button>
-  <button onclick="location.href='/page3.html'">Go to Page 3</button>
+
+  <div>
+    <button onclick="location.href='/replacementHome'">I am buying a new home AND converting my current primary residence into a rental property </button>
+    <span class="question-mark" onclick="toggleExplanation('explanation3')">❓</span>
+    <div id="explanation3">
+      Choose this option if you currently own a primary residence but plan to convert it into a rental property after purchasing your new home  
+    </div>
+  </div>
+
   <button onclick="location.href='/page4.html'">Go to Page 4</button>
-
-
-
+ 
   <script>
     function toggleExplanation(id) {
         const el = document.getElementById(id);

@@ -91,6 +91,24 @@
       margin-top: 10px;
     }
 
+        .fixed-button {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      padding: 10px 20px;
+      background-color: #007BFF;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      font-size: 16px;
+    }
+
+    .fixed-button:hover {
+      background-color: #0056b3;
+    }
+
   </style>
 </head>
 {% if error %}
@@ -170,6 +188,7 @@
       
       
       <a href="/">Back to Main Page</a>
+      <button class="fixed-button" onclick="location.href='/loan_form'"> Proceed to Entering Loan Information </button>
     </form>
   </div>
   <script>
