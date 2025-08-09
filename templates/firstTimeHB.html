@@ -15,15 +15,6 @@
       height: 100vh;
     }
 
-    .form-container {
-      background: white;
-      padding: 2rem;
-      border-radius: 12px;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
-      max-width: 500px;
-      width: 100%;
-    }
-
     h2 {
       text-align: center;
       margin-bottom: 1.5rem;
@@ -57,7 +48,7 @@
     }
 
     button {
-      width: 100%;
+      /* width: 100%; */
       padding: 0.8rem;
       background-color: #6a67ff;
       color: white;
@@ -91,10 +82,20 @@
       margin-top: 10px;
     }
 
-        .fixed-button {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
+    .form-container {
+      background: white;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+      max-width: 800px;
+      width: 100%;
+      position: relative; /* Add this */
+    }
+
+    .fixed-button {
+      position: absolute; /* Change from fixed to absolute */
+      bottom: 10px;
+      right: 10px;
       padding: 10px 20px;
       background-color: #007BFF;
       color: white;
@@ -118,7 +119,7 @@
 <body>
   <div class="form-container">
     <h2>Enter Tax Returns Information</h2>
-    <form>
+    <form method="POST" action="/process">
 
       <div class="form-group">
         <label for="fileStatus">Enter Filing Status:</label>
@@ -186,17 +187,22 @@
 
       </div>
       
-      
       <a href="/">Back to Main Page</a>
-      <button type="button" class="fixed-button" onclick="location.href='../loan_form'"> Proceed to Entering Loan Information </button>
+      
+      <button type="submit" class="button" onclick="location.href='../loan_form'"> Load Tax Data </button>
     </form>
+    <button type="button" class="fixed-button" onclick="location.href='../loan_form'"> Proceed to Entering Loan Information </button>
   </div>
+  
+  
   <script>
     function toggleExplanation(id) {
         const el = document.getElementById(id);
         el.style.display = (el.style.display === "none") ? "block" : "none";
       }
   </script>
+  
+  
   <script>
     function showInputs() {
       const itemize_Flag = document.getElementById("itemize_Flag").value;

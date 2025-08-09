@@ -54,13 +54,13 @@
   <h1>Choose One of the Following</h1>
 
   <div>
-    <button onclick="location.href='/firstTimeHB'">I am buying my first home</button>
+    <button type="submit" name="scenario" value="firstTimeHB" onclick="location.href='/firstTimeHB'">I am buying my first home</button>
     <span class="question-mark" onclick="toggleExplanation('explanation1')">❓</span>
     <div id="explanation1">
       Choose this option if you do NOT currently own a primary residence 
     </div>
   </div>
-
+ 
   <div>
     <button onclick="location.href='/secondHome'">I am buying a second home AND still keeping my first home as a personal residence</button>
     <span class="question-mark" onclick="toggleExplanation('explanation2')">❓</span>
@@ -78,8 +78,7 @@
     </div>
   </div>
 
-  <button onclick="location.href='/page4.html'">Go to Page 4</button>
- 
+
   <script>
     function toggleExplanation(id) {
         const el = document.getElementById(id);
