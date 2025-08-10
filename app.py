@@ -8,40 +8,50 @@ Created on Sun Jul 27 00:04:20 2025
 from flask import Flask, render_template, redirect, url_for, request, jsonify
 import webbrowser
 import threading
+from taxCalc import calculate_progressive_tax, load_brackets
+
+
 
 app = Flask(__name__)
 
+# Global dictionary to store tax data
+tax_data = {}
 
 
-
-#print('filing status:', fileStatus)
-#print('first time home buyer:', firstTimeHB)
 @app.route('/')
 def home():
     return render_template('frontPage.html')
-
-# @app.route("/process", methods=["POST"])
-# def process():
-#     scenario = request.form.get("scenario")
-#     print('Scenario is ', scenario)
-
-#     if scenario == "firstTimeHB":
-#         print('Scenario is ', scenario) # You could do something with the value here
-#         return redirect(url_for("next_page"))
-#     else:
-#         return "Unknown choice"
 
 @app.route('/firstTimeHB', methods=['GET','POST'])
 def firstTimeHB():
     return render_template('firstTimeHB.html')
 
-# @app.route('/process', methods=['POST'])
-# def process():
-#     fileStatus = request.form.get('fileStatus')
-#     fed_Taxable_Income = request.form.get('fed_Taxable_Income')
-#     print('filing status:', fileStatus)
-#     print('Taxab Income:', fed_Taxable_Income)
-#     return(fileStatus,fed_Taxable_Income)
+@app.route('/submit', methods=['GET','POST'])
+def submit():
+    fileStatus = request.form.get('fileStatus')
+    fed_Taxable_Income = float(request.form.get('fed_Taxable_Income'))
+    itemize_Flag = request.form.get('itemize_Flag')
+    state_local_income_tax = float(request.form.get('state_income_tax'))
+    state_PersonalProp_Tax = float(request.form.get('state_PersonalProp_Tax'))
+
+    # Save to global dictionary
+    tax_data['fileStatus'] = fileStatus
+    tax_data['fed_Taxable_Income'] = fed_Taxable_Income
+    tax_data['itemize_Flag'] = itemize_Flag
+    tax_data['state_local_income_tax'] = state_local_income_tax
+    tax_data['state_PersonalProp_Tax'] = state_PersonalProp_Tax 
+    
+    print("filing status: ", tax_data['fileStatus'])
+    print(tax_data['fed_Taxable_Income'])
+    print(tax_data['itemize_Flag'])
+    print(tax_data['state_local_income_tax'])
+    print(tax_data['state_PersonalProp_Tax'])   
+
+    # federal_brackets = load_brackets("federal_brackets_2025.csv", "federal", tax_data['fileStatus'])
+    # print("Federal brackets loaded:", federal_brackets)
+
+    return redirect(url_for('loan_form'))
+
 
 @app.route('/secondHome')
 def secondHome():
@@ -71,26 +81,26 @@ def calculate():
 
 # print(fileStatus)  # Removed because fileStatus is not defined in global scope
 # Make fileStatus available outside 'process' by storing it in a global variable
-fileStatus_global = None
-fed_Taxable_Income_global = None
+# fileStatus_global = None
+# fed_Taxable_Income_global = None
 
-@app.route('/process', methods=['POST'])
-def process():
-    global fileStatus_global, fed_Taxable_Income_global
-    fileStatus_global = request.form.get('fileStatus')
-    fed_Taxable_Income_global = request.form.get('fed_Taxable_Income')
-    # print('filing status:', fileStatus_global)
-    # print('Taxab Income:', fed_Taxable_Income_global)
-    return (fileStatus_global, fed_Taxable_Income_global)
+# @app.route('/process', methods=['POST'])
+# def process():
+#     global fileStatus_global, fed_Taxable_Income_global
+#     fileStatus_global = request.form.get('fileStatus')
+#     fed_Taxable_Income_global = request.form.get('fed_Taxable_Income')
+#     # print('filing status:', fileStatus_global)
+#     # print('Taxab Income:', fed_Taxable_Income_global)
+#     return (fileStatus_global, fed_Taxable_Income_global)
 
-    # The following logic is unreachable due to return above.
-    # If you want to redirect, remove the return above and use this logic.
-    # if firstTimeHB == "Yes":
-    #     return redirect(url_for("secondHome"))
-    # else:
-    #     return redirect(url_for("replacementHome"))
+#     # The following logic is unreachable due to return above.
+#     # If you want to redirect, remove the return above and use this logic.
+#     # if firstTimeHB == "Yes":
+#     #     return redirect(url_for("secondHome"))
+#     # else:
+#     #     return redirect(url_for("replacementHome"))
 
-print('fileStatus_global:', fileStatus_global)
+# print('fileStatus_global:', fileStatus_global)
 
 
 
