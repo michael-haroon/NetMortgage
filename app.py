@@ -10,8 +10,7 @@ import webbrowser
 import threading
 from taxCalc import calculate_progressive_tax, load_brackets
 
-
-
+# Initialize Flask application
 app = Flask(__name__)
 
 # Global dictionary to store tax data
@@ -47,7 +46,7 @@ def submit():
     print(tax_data['state_local_income_tax'])
     print(tax_data['state_PersonalProp_Tax'])   
 
-    # federal_brackets = load_brackets("federal_brackets_2025.csv", "federal", tax_data['fileStatus'])
+    federal_brackets = load_brackets("/federal_brackets_2025.csv", "federal", tax_data['fileStatus'])
     # print("Federal brackets loaded:", federal_brackets)
 
     return redirect(url_for('loan_form'))
