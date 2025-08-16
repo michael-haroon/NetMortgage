@@ -8,7 +8,7 @@ Created on Sun Jul 27 00:04:20 2025
 from flask import Flask, render_template, redirect, url_for, request, jsonify
 import webbrowser
 import threading
-from taxCalc import calculate_progressive_tax, load_brackets
+from taxCalc import calculate_tax
 
 # Initialize Flask application
 app = Flask(__name__)
@@ -41,13 +41,14 @@ def submit():
     tax_data['state_PersonalProp_Tax'] = state_PersonalProp_Tax 
     
     print("filing status: ", tax_data['fileStatus'])
-    print(tax_data['fed_Taxable_Income'])
-    print(tax_data['itemize_Flag'])
-    print(tax_data['state_local_income_tax'])
-    print(tax_data['state_PersonalProp_Tax'])   
+    print("federal taxable Income: ", tax_data['fed_Taxable_Income'])
+    print("Itemize Flag: ", tax_data['itemize_Flag'])
+    print("State & Local Income Tax: ", tax_data['state_local_income_tax'])
+    print("State Personal Property Tax: ", tax_data['state_PersonalProp_Tax'])   
 
-    federal_brackets = load_brackets("/federal_brackets_2025.csv", "federal", tax_data['fileStatus'])
-    # print("Federal brackets loaded:", federal_brackets)
+
+    tax = calculate_tax(tax_data['fed_Taxable_Income'], tax_data['fileStatus'])
+    print(f"Tax due for {tax_data['fileStatus']} filer with ${tax_data['fed_Taxable_Income']} income: ${tax}")
 
     return redirect(url_for('loan_form'))
 
