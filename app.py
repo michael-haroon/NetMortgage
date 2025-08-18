@@ -9,13 +9,14 @@ from flask import Flask, render_template, redirect, url_for, request, jsonify
 import webbrowser
 import threading
 from taxCalc import calculate_tax
+from deduct_loan_interest import calculate_loan
+
 
 # Initialize Flask application
 app = Flask(__name__)
 
 # Global dictionary to store tax data
 tax_data = {}
-
 
 @app.route('/')
 def home():
@@ -25,7 +26,8 @@ def home():
 def firstTimeHB():
     return render_template('firstTimeHB.html')
 
-@app.route('/submit', methods=['GET','POST'])
+# The following Function is used for First Time Home Buyer form Submission
+@app.route('/submit', methods=['GET','POST']) 
 def submit():
     fileStatus = request.form.get('fileStatus')
     fed_Taxable_Income = float(request.form.get('fed_Taxable_Income'))
@@ -46,11 +48,24 @@ def submit():
     print("State & Local Income Tax: ", tax_data['state_local_income_tax'])
     print("State Personal Property Tax: ", tax_data['state_PersonalProp_Tax'])   
 
-
-    tax = calculate_tax(tax_data['fed_Taxable_Income'], tax_data['fileStatus'])
-    print(f"Tax due for {tax_data['fileStatus']} filer with ${tax_data['fed_Taxable_Income']} income: ${tax}")
-
+    tax_data['taxes_due'] = calculate_tax(tax_data['fed_Taxable_Income'], tax_data['fileStatus'])
+    print(f"Tax due for {tax_data['fileStatus']} filer with ${tax_data['fed_Taxable_Income']} income: ${tax_data['taxes_due']}")
+ 
     return redirect(url_for('loan_form'))
+
+
+@app.route("/calculate", methods=["POST"])
+def calculate():
+    data = request.form
+    #calculate_loan(loan_amount, rate, term, pmi, filing_status)
+    results = calculate_loan(
+        float(data["loan_amount"]),
+        float(data["rate"]),
+        int(data["term"]),
+        float(data["pmi"]),
+        tax_data['fileStatus']
+    )
+    return render_template("loan_form.html", results=results)
 
 
 @app.route('/secondHome')
@@ -65,19 +80,7 @@ def replacementHome():
 def loan_form():
     return render_template('loan_form.html')
 
-@app.route("/calculate", methods=["POST"])
-def calculate():
-    data = request.form
-    results = calculate_loan(
-        float(data["principal"]),
-        float(data["downpayment"]),
-        float(data["rate"]),
-        int(data["term"]),
-        float(data["origination"]),
-        float(data["closing"]),
-        float(data["pmi"])
-    )
-    return render_template("loan_form.html", results=results)
+
 
 # print(fileStatus)  # Removed because fileStatus is not defined in global scope
 # Make fileStatus available outside 'process' by storing it in a global variable
@@ -106,37 +109,6 @@ def calculate():
 
 
 
-def calculate_loan(principal, downpayment, rate, term, origination, closing, pmi):
-    loan_amount = principal - downpayment + origination + closing
-    monthly_rate = rate / 100 / 12
-    months = term * 12
-    monthly_pmi = pmi / 12
-
-    # Monthly payment (principal + interest only)
-    if monthly_rate == 0:
-        monthly_payment = loan_amount / months
-    else:
-        monthly_payment = loan_amount * (monthly_rate * (1 + monthly_rate) ** months) / ((1 + monthly_rate) ** months - 1)
-    monthly_payment += monthly_pmi
-
-    total_interest = 0
-    total_principal = 0
-    balance = loan_amount
-
-    for i in range(1, 3 * 12 + 1):  # First 3 years
-        interest = balance * monthly_rate
-        principal_paid = monthly_payment - interest - monthly_pmi
-        total_interest += interest
-        total_principal += principal_paid
-        balance -= principal_paid
-
-    print(f"Monthly payment is: {monthly_payment}") 
-
-    return {
-        "balance": f"{balance:,.2f}",
-        "interest_paid": f"{total_interest:,.2f}",
-        "principal_paid": f"{total_principal:,.2f}"
-    }
 
 
 
