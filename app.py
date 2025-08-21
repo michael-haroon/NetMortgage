@@ -9,7 +9,7 @@ from flask import Flask, render_template, redirect, url_for, request, jsonify
 import webbrowser
 import threading
 from taxCalc import calculate_tax
-from deduct_loan_interest import calculate_loan
+from calc_deduct_loan_interest import calculate_loan
 
 
 # Initialize Flask application

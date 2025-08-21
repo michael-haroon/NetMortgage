@@ -1,6 +1,9 @@
 
-# This code calculates the deductible portion of a mortgage loan interest
-# Maximum mortgage interest deduction is for interest paid on the first $750,000 of a loan
+# PURPOSE: calculates the deductible portion of a mortgage loan interest in first year of loan
+# NOTES:
+# 1. Maximum mortgage interest deduction is for interest
+#    paid on the first $750,000 of a loan (all filings) 
+#    & 375,000 for married filing separately
  
 
 def calculate_loan(loan_amount, rate, term, pmi, filing_status):

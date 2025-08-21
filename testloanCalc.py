@@ -1,4 +1,4 @@
-from deduct_loan_interest import calculate_loan
+from calc_deduct_loan_interest import calculate_loan
 
 loan_amount = 350_000
 rate = 6
