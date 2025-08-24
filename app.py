@@ -15,7 +15,7 @@ from calc_deduct_loan_interest import calculate_loan
 # Initialize Flask application
 app = Flask(__name__)
 
-# Global dictionary to store tax data
+# Global dictionary to store tax and loan data
 tax_data = {}
 
 @app.route('/')
@@ -30,6 +30,7 @@ def firstTimeHB():
 @app.route('/submit', methods=['GET','POST']) 
 def submit():
     fileStatus = request.form.get('fileStatus')
+    agi = float(request.form.get('agi'))
     fed_Taxable_Income = float(request.form.get('fed_Taxable_Income'))
     itemize_Flag = request.form.get('itemize_Flag')
     state_local_income_tax = float(request.form.get('state_income_tax'))
@@ -37,6 +38,7 @@ def submit():
 
     # Save to global dictionary
     tax_data['fileStatus'] = fileStatus
+    tax_data['agi'] = agi
     tax_data['fed_Taxable_Income'] = fed_Taxable_Income
     tax_data['itemize_Flag'] = itemize_Flag
     tax_data['state_local_income_tax'] = state_local_income_tax

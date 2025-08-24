@@ -134,11 +134,22 @@
       </div>
 
       <div class="form-group">
-        <label for="fed_Taxable_Income">Enter Federal Taxable Income:</label>
-        <input type="number" step="0.01" id="fed_Taxable_Income" name="fed_Taxable_Income" placeholder="enter number" required>
+        <label for="agi">Enter Adjusted Gross Income:</label>
+        <input type="number" step="0.01" id="agi" name="agi" placeholder="enter number" required>
         <span class="question-mark" onclick="toggleExplanation('explanation1')">❓</span>
 
         <div id="explanation1">
+          Refer to Form 1040, Line #11.
+        </div>
+      </div>
+
+
+      <div class="form-group">
+        <label for="fed_Taxable_Income">Enter Federal Taxable Income:</label>
+        <input type="number" step="0.01" id="fed_Taxable_Income" name="fed_Taxable_Income" placeholder="enter number" required>
+        <span class="question-mark" onclick="toggleExplanation('explanation2')">❓</span>
+
+        <div id="explanation2">
           Refer to Form 1040, Line #15.
         </div>
       </div>
@@ -151,8 +162,8 @@
           <option value="NO">NO</option>
         </select>
         
-        <span class="question-mark" onclick="toggleExplanation('explanation2')">❓</span>
-        <div id="explanation2">
+        <span class="question-mark" onclick="toggleExplanation('explanation3')">❓</span>
+        <div id="explanation3">
           If you do NOT have a "Schedule A" in your tax file, this means you did not itemize deductions.
         </div>
 
@@ -162,8 +173,8 @@
           <div>
             <label for="state_Income_Tax">Enter state & local income tax or general sales taxes paid:</label>
             <input type="number" id="state_income_tax" name="state_income_tax" placeholder="enter number " required><br>
-            <span class="question-mark" onclick="toggleExplanation('explanation3')">❓</span>
-            <div id="explanation3">
+            <span class="question-mark" onclick="toggleExplanation('explanation4')">❓</span>
+            <div id="explanation4">
               Refer to Form 1040 >> Schedule A >> "Taxes You Paid" Section >> Line #5a
             </div>
           </div>
@@ -171,8 +182,8 @@
           <div>
             <label for="state_PersonalProp_Tax">Enter state & local personal property taxes paid:</label>
             <input type="number" id="state_PersonalProp_Tax" name="state_PersonalProp_Tax" placeholder="enter number " required><br>
-            <span class="question-mark" onclick="toggleExplanation('explanation4')">❓</span>
-            <div id="explanation4">
+            <span class="question-mark" onclick="toggleExplanation('explanation5')">❓</span>
+            <div id="explanation5">
               Refer to Form 1040 >> Schedule A >> "Taxes You Paid" Section >> Line #5c
             </div>
           </div>
