@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{ title or "Calculation Results" }}</title>
+  <style>
+    :root{
+      --bg:#f7f7fb; --card:#ffffff; --text:#111827; --muted:#6b7280; --accent:#2563eb;
+      --ok:#059669; --warn:#d97706; --bad:#b91c1c; --border:#e5e7eb;
+    }
+    @media (prefers-color-scheme: dark){
+      :root{ --bg:#0b0f14; --card:#10151c; --text:#e5e7eb; --muted:#9ca3af; --border:#1f2937; --accent:#3b82f6; }
+    }
+    *{box-sizing:border-box}
+    body{margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji"; background:var(--bg); color:var(--text);}
+    .container{max-width:1100px; margin:32px auto; padding:0 16px;}
+    header{display:flex; flex-wrap:wrap; align-items:baseline; gap:8px 16px; margin-bottom:16px;}
+    h1{font-size:1.5rem; margin:0;}
+    .meta{color:var(--muted); font-size:0.95rem;}
+    .cards{display:grid; grid-template-columns: repeat( auto-fit, minmax(220px,1fr) ); gap:12px; margin:16px 0;}
+    .card{background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px;}
+    .label{color:var(--muted); font-size:0.85rem;}
+    .value{font-weight:600; font-size:1.25rem; margin-top:4px;}
+    .tag{display:inline-block; padding:2px 8px; border-radius:999px; font-size:0.8rem; border:1px solid var(--border); color:var(--muted);}
+    .tag.ok{color:var(--ok); border-color:var(--ok) }
+    .tag.bad{color:var(--bad); border-color:var(--bad)}
+    .tag.warn{color:var(--warn); border-color:var(--warn)}
+    section{background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px; margin-top:12px;}
+    table{width:100%; border-collapse:collapse; margin-top:8px;}
+    th, td{padding:10px 8px; border-bottom:1px solid var(--border); text-align:left; vertical-align:top;}
+    th{color:var(--muted); font-weight:600;}
+    .right{text-align:right;}
+    .muted{color:var(--muted)}
+    .notes{margin:0; padding-left:1rem}
+    .code{background: #0b1220; color: #e5e7eb; border-radius:8px; padding:12px; overflow:auto; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size:0.9rem;}
+    .actions{display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;}
+    button{background:var(--accent); color:white; border:none; padding:8px 12px; border-radius:8px; cursor:pointer;}
+    button.secondary{background:transparent; color:var(--accent); border:1px solid var(--accent);}
+    .alert{background: color-mix(in oklab, var(--bad) 12%, transparent); border:1px solid color-mix(in oklab, var(--bad) 40%, var(--border)); color: var(--bad); border-radius:10px; padding:10px 12px; margin-top:12px;}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1> Calculation Results </h1>
+      <span class="meta">Generated {{ generated_at }} • {{ taxpayer_name }}</span>
+      {% if run_id %}<span class="tag">Run: {{ run_id }}</span>{% endif %}
+      {% if environment %}<span class="tag">{{ environment }}</span>{% endif %}
+    </header>
+
+    <div class="cards">
+      {% if salt_cap is not none %}
+      <div class="card">
+        <div class="label">SALT cap</div>
+        <div class="value" data-format="currency">{{ salt_cap }}</div>
+        {% if salt_note %}<div class="muted">{{ salt_note }}</div>{% endif %}
+      </div>
+      {% endif %}
+
+      {% if salt_deductible is not none %}
+      <div class="card">
+        <div class="label">SALT deductible</div>
+        <div class="value" data-format="currency">{{ salt_deductible }}</div>
+      </div>
+      {% endif %}
+
+      {% if pmi_deductible is not none %}
+      <div class="card">
+        <div class="label">PMI deductible</div>
+        <div class="value" data-format="currency">{{ pmi_deductible }}</div>
+        {% if pmi_phaseout_pct is not none %}
+          <div class="muted">Phase‑out: {{ (pmi_phaseout_pct*100)|round(1) }}%</div>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      {% if amt_applies is not none %}
+      <div class="card">
+        <div class="label">AMT status</div>
+        <div class="value">
+          {% if amt_applies %}<span class="tag bad">AMT applies</span>{% else %}<span class="tag ok">No AMT</span>{% endif %}
+        </div>
+        {% if amt_owed is not none %}<div class="muted">AMT owed: <span data-format="currency">{{ amt_owed }}</span></div>{% endif %}
+      </div>
+      {% endif %}
+    </div>
+
+    {% if key_metrics %}
+    <section>
+      <h2 style="margin:0 0 6px 0; font-size:1.05rem;">Key metrics</h2>
+      <table>
+        <thead>
+          <tr><th>Metric</th><th class="right">Value</th><th>Notes</th></tr>
+        </thead>
+        <tbody>
+          {% for m in key_metrics %}
+          <tr>
+            <td>{{ m.label }}</td>
+            <td class="right" data-format="{{ m.format|default('') }}">{{ m.value }}</td>
+            <td class="muted">{{ m.note }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <div class="actions">
+        <button id="copySummary" type="button">Copy summary</button>
+        <button id="downloadJSON" class="secondary" type="button">Download JSON</button>
+      </div>
+    </section>
+    {% endif %}
+
+    {% if line_items %}
+    <section>
+      <h2 style="margin:0 0 6px 0; font-size:1.05rem;">Detailed line items</h2>
+      <table>
+        <thead>
+          <tr><th>Line</th><th class="right">Amount</th><th>Source</th></tr>
+        </thead>
+        <tbody>
+          {% for row in line_items %}
+          <tr>
+            <td>{{ row.label }}</td>
+            <td class="right" data-format="{{ row.format|default('currency') }}">{{ row.value }}</td>
+            <td class="muted">{{ row.source|default('') }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+    {% endif %}
+
+    {% if notes %}
+    <section>
+      <h2 style="margin:0 0 6px 0; font-size:1.05rem;">Notes</h2>
+      <ul class="notes">
+        {% for n in notes %}<li>{{ n }}</li>{% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+
+    {% if errors and errors|length > 0 %}
+    <div class="alert">
+      <strong>{{ errors|length }} issue(s) detected:</strong>
+      <ul class="notes">
+        {% for e in errors %}<li>{{ e }}</li>{% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+    {% if payload %}
+    <section>
+      <h2 style="margin:0 0 6px 0; font-size:1.05rem;">Debug payload</h2>
+      <pre class="code" id="payload"><code>{{ payload|tojson(indent=2) }}</code></pre>
+    </section>
+    {% endif %}
+  </div>
+
+  <script>
+    // Simple number formatting for values tagged with data-format
+    (function(){
+      const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 });
+      const num = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
+
+      document.querySelectorAll("[data-format]").forEach(el=>{
+        const fmt = (el.getAttribute("data-format")||"").toLowerCase();
+        const raw = el.textContent.trim();
+        const val = Number(raw);
+        if (!isNaN(val)) {
+          el.textContent = fmt === "currency" ? usd.format(val)
+                         : fmt === "percent"  ? num.format(val*100) + "%"
+                         : num.format(val);
+        }
+      });
+
+      const copyBtn = document.getElementById("copySummary");
+      if (copyBtn){
+        copyBtn.addEventListener("click", async ()=>{
+          const rows = Array.from(document.querySelectorAll("table tbody tr"))
+            .map(tr => tr.innerText.replace(/\s+/g,' ').trim())
+            .join("\n");
+          const header = document.title + " — " + (document.querySelector(".meta")?.innerText || "");
+          const text = header + "\n\n" + rows;
+          try{ await navigator.clipboard.writeText(text); copyBtn.textContent = "Copied!"; setTimeout(()=>copyBtn.textContent="Copy summary",1500);}catch(e){}
+        });
+      }
+
+      const dlBtn = document.getElementById("downloadJSON");
+      if (dlBtn){
+        dlBtn.addEventListener("click", ()=>{
+          const pre = document.getElementById("payload");
+          if (!pre) return;
+          const blob = new Blob([pre.innerText], {type: "application/json"});
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = (document.title || "results") + ".json";
+          a.click();
+          setTimeout(()=>URL.revokeObjectURL(a.href), 1500);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

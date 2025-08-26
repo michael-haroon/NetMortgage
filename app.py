@@ -10,6 +10,9 @@ import webbrowser
 import threading
 from taxCalc import calculate_tax
 from calc_deduct_loan_interest import calculate_loan
+from calc_salt_cap import salt_cap_obbba    
+from calc_deduct_prop_tax import calculate_prop_tax_deduction
+from calc_deduct_pmi import pmi_deduction
 
 
 # Initialize Flask application
@@ -17,6 +20,7 @@ app = Flask(__name__)
 
 # Global dictionary to store tax and loan data
 tax_data = {}
+loan_deduct_interest = {}
 
 @app.route('/')
 def home():
@@ -43,7 +47,8 @@ def submit():
     tax_data['itemize_Flag'] = itemize_Flag
     tax_data['state_local_income_tax'] = state_local_income_tax
     tax_data['state_PersonalProp_Tax'] = state_PersonalProp_Tax 
-    
+    tax_data['other_salt'] = state_local_income_tax + state_PersonalProp_Tax 
+
     print("filing status: ", tax_data['fileStatus'])
     print("federal taxable Income: ", tax_data['fed_Taxable_Income'])
     print("Itemize Flag: ", tax_data['itemize_Flag'])
@@ -51,23 +56,28 @@ def submit():
     print("State Personal Property Tax: ", tax_data['state_PersonalProp_Tax'])   
 
     tax_data['taxes_due'] = calculate_tax(tax_data['fed_Taxable_Income'], tax_data['fileStatus'])
-    print(f"Tax due for {tax_data['fileStatus']} filer with ${tax_data['fed_Taxable_Income']} income: ${tax_data['taxes_due']}")
- 
+    
     return redirect(url_for('loan_form'))
 
-
+# The following Function is used for Loan Form Calculation
 @app.route("/calculate", methods=["POST"])
 def calculate():
     data = request.form
-    #calculate_loan(loan_amount, rate, term, pmi, filing_status)
-    results = calculate_loan(
+    loan_deduct_interest = calculate_loan(
         float(data["loan_amount"]),
         float(data["rate"]),
         int(data["term"]),
         float(data["pmi"]),
         tax_data['fileStatus']
     )
-    return render_template("loan_form.html", results=results)
+    print("propety taxes: ", data["prop_tax"])
+    tax_data['salt_cap'] = salt_cap_obbba(tax_data['agi'], tax_data['fileStatus'], 2025) # Note: ASSUMES AGI IS MAGI!!
+    tax_data['deductible_prop_tax'] = calculate_prop_tax_deduction(float(data["prop_tax"]),tax_data['salt_cap'], tax_data['other_salt'])
+    
+    print(f"SALT cap for {tax_data['fileStatus']} filer with ${tax_data['agi']} MAGI: ${tax_data['salt_cap']}")
+    print(f"Deductible property tax: ${tax_data['deductible_prop_tax']}")
+    print(f"Tax due for {tax_data['fileStatus']} filer with ${tax_data['fed_Taxable_Income']} income: ${tax_data['taxes_due']}")
+    return render_template("loan_form.html", results=loan_deduct_interest)
 
 
 @app.route('/secondHome')

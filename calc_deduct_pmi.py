@@ -7,7 +7,7 @@ def pmi_deduction(agi, filing_status, year, total_pmi_paid):
         agi (float): Adjusted Gross Income.
         filing_status (str): 'single', 'married_joint', or 'married_separate'.
         year (int): Tax year. Deduction applies for 2026 onward.
-        total_pmi_paid (float): Total PMI premiums paid for the year.
+        total_pmi_paid (float): Total PMI premiums paid per month.
 
     Returns:
         float: Deductible PMI amount.
