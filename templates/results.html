@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{{ title or "Calculation Results" }}</title>
+  <title>Calculation Results</title>
   <style>
     :root{
       --bg:#f7f7fb; --card:#ffffff; --text:#111827; --muted:#6b7280; --accent:#2563eb;
@@ -44,17 +44,18 @@
   <div class="container">
     <header>
       <h1> Calculation Results </h1>
-      <span class="meta">Generated {{ generated_at }} • {{ taxpayer_name }}</span>
+      <!-- <span class="meta">Generated {{ generated_at }} • {{ taxpayer_name }}</span>
       {% if run_id %}<span class="tag">Run: {{ run_id }}</span>{% endif %}
-      {% if environment %}<span class="tag">{{ environment }}</span>{% endif %}
+      {% if environment %}<span class="tag">{{ environment }}</span>{% endif %} -->
     </header>
 
     <div class="cards">
-      {% if salt_cap is not none %}
+      {% if tax_data['deductible_prop_tax'] is not none %}
       <div class="card">
-        <div class="label">SALT cap</div>
-        <div class="value" data-format="currency">{{ salt_cap }}</div>
-        {% if salt_note %}<div class="muted">{{ salt_note }}</div>{% endif %}
+        <div class="label"></div>
+        <div class="value" data-format="currency">{{tax_data['deductible_prop_tax']}}</div>
+      </div>
+        <!-- {% if salt_note %}<div class="muted">{{ salt_note }}</div>{% endif %}
       </div>
       {% endif %}
 
@@ -83,10 +84,10 @@
         </div>
         {% if amt_owed is not none %}<div class="muted">AMT owed: <span data-format="currency">{{ amt_owed }}</span></div>{% endif %}
       </div>
-      {% endif %}
+      {% endif %} -->
     </div>
 
-    {% if key_metrics %}
+    <!-- {% if key_metrics %}
     <section>
       <h2 style="margin:0 0 6px 0; font-size:1.05rem;">Key metrics</h2>
       <table>
@@ -154,7 +155,7 @@
       <pre class="code" id="payload"><code>{{ payload|tojson(indent=2) }}</code></pre>
     </section>
     {% endif %}
-  </div>
+  </div> -->
 
   <script>
     // Simple number formatting for values tagged with data-format
