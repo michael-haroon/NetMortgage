@@ -15,13 +15,14 @@
       font-size: 16px;
       cursor: pointer;
     }
-    #explanation {
+    .explanation {
       display: none;
-      margin-top: 10px;
-      padding: 10px;
-      background-color: #f3f3f3;
-      border: 5px solid #ccc;
-      border-radius: 5px;
+      margin-top: 0.5em;
+      color: #555;
+      background: #f8f8ff;
+      padding: 0.5em;
+      border-radius: 6px;
+      font-size: 0.95em;
     }
     .question-mark {
       cursor: pointer;
@@ -47,6 +48,28 @@
       background-color: #0056b3;
     }
 
+    .input-with-icon {
+      position: relative;
+      display: flex;
+      align-items: center;  
+    }
+
+    .input-with-icon input {
+      flex: 1;
+      padding-right: 2em; /* space for the icon */  
+    }
+
+    .input-with-icon .question-mark {
+      position: absolute;
+      right: 10px;
+      cursor: pointer;
+      font-size: 1.2em;
+      color: #007BFF;
+      background: white;
+      padding-left: 0.5em;
+    }
+
+
   </style>
 </head>
 <body>
@@ -56,34 +79,40 @@
   <div>
     <button type="submit" name="scenario" value="firstTimeHB" onclick="location.href='/firstTimeHB'">I am buying my first home</button>
     <span class="question-mark" onclick="toggleExplanation('explanation1')">❓</span>
-    <div id="explanation1">
-      Choose this option if you do NOT currently own a primary residence 
-    </div>
   </div>
+  <div id="explanation1" class="explanation">
+      Choose this option if you do NOT currently own a primary residence 
+  </div>
+
  
   <div>
     <button onclick="location.href='/secondHome'">I am buying a second home AND still keeping my first home as a personal residence</button>
     <span class="question-mark" onclick="toggleExplanation('explanation2')">❓</span>
-    <div id="explanation2">
-      Choose this option if you currently own a primary residence AND plan on buying a second home while maintainting your current primary residence. This option does NOT apply if you plan on converting your current primary residence to a rental upon buying the new home 
-    </div>
   </div>
+  <div id="explanation2" class="explanation">
+    Choose this option if you currently own a primary residence AND plan on buying a second home while maintainting your current primary residence. This option does NOT apply if you plan on converting your current primary residence to a rental upon buying the new home 
+  </div>
+
   
 
   <div>
     <button onclick="location.href='/replacementHome'">I am buying a new home AND converting my current primary residence into a rental property </button>
     <span class="question-mark" onclick="toggleExplanation('explanation3')">❓</span>
-    <div id="explanation3">
+  </div>
+  <div id="explanation3" class="explanation">
       Choose this option if you currently own a primary residence but plan to convert it into a rental property after purchasing your new home  
-    </div>
   </div>
 
 
   <script>
     function toggleExplanation(id) {
-        const el = document.getElementById(id);
-        el.style.display = (el.style.display === "none") ? "block" : "none";
-      }
+        var el = document.getElementById(id);
+        if (el.style.display === "none" || el.style.display === "") {
+          el.style.display = "block";
+        } else {
+          el.style.display = "none";
+        }
+    }
   </script>
 </body>
 </html>

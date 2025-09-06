@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <title>First Time Home Buyer</title>
-    <style>
+  <style>
+    /* ...existing styles... */
     body {
       font-family: 'Segoe UI', sans-serif;
       background: #f4f4f9;
@@ -14,24 +15,20 @@
       align-items: center;
       height: 100vh;
     }
-
     h2 {
       text-align: center;
       margin-bottom: 1.5rem;
       color: #333;
     }
-
     .form-group {
       margin-bottom: 1rem;
     }
-
     label {
       display: block;
       margin-bottom: 0.5rem;
       font-weight: bold;
       color: #555;
     }
-
     input[type="number"], select {
       width: 100%;
       padding: 0.6rem;
@@ -40,15 +37,12 @@
       background: #f9f9f9;
       font-size: 1rem;
     }
-
     input[type="number"]:focus, select:focus {
       outline: none;
       border-color: #6a67ff;
       box-shadow: 0 0 0 2px rgba(106, 103, 255, 0.2);
     }
-
     button {
-      /* width: 100%; */
       padding: 0.8rem;
       background-color: #6a67ff;
       color: white;
@@ -57,31 +51,27 @@
       font-size: 1rem;
       cursor: pointer;
     }
-
     button:hover {
       background-color: #5754d3;
     }
-
-    #explanation {
+    .explanation {
       display: none;
-      margin-top: 10px;
-      padding: 10px;
-      background-color: #f3f3f3;
-      border: 5px solid #ccc;
-      border-radius: 5px;
+      margin-top: 0.5em;
+      color: #555;
+      background: #f8f8ff;
+      padding: 0.5em;
+      border-radius: 6px;
+      font-size: 0.95em;
     }
-    
     .question-mark {
       cursor: pointer;
       font-weight: bold;
       color: #007BFF;
     }
-
     .input-group {
       display: none;
       margin-top: 10px;
     }
-
     .form-container {
       background: white;
       padding: 2rem;
@@ -89,11 +79,10 @@
       box-shadow: 0 8px 20px rgba(0,0,0,0.1);
       max-width: 800px;
       width: 100%;
-      position: relative; /* Add this */
+      position: relative;
     }
-
     .fixed-button {
-      position: absolute; /* Change from fixed to absolute */
+      position: absolute;
       bottom: 10px;
       right: 10px;
       padding: 10px 20px;
@@ -105,22 +94,35 @@
       box-shadow: 0 4px 6px rgba(0,0,0,0.1);
       font-size: 16px;
     }
-
     .fixed-button:hover {
       background-color: #0056b3;
     }
-
+    .input-with-icon {
+      position: relative;
+      display: flex;
+      align-items: center;  
+    }
+    .input-with-icon input {
+      flex: 1;
+      padding-right: 2em;
+    }
+    .input-with-icon .question-mark {
+      position: absolute;
+      right: 10px;
+      cursor: pointer;
+      font-size: 1.2em;
+      color: #007BFF;
+      background: white;
+      padding-left: 0.5em;
+    }
   </style>
 </head>
-{% if error %}
-  <div style="color: red; margin-bottom: 1rem;">{{ error }}</div>
-{% endif %}
 
 <body>
   <div class="form-container">
     <h2>Enter Tax Returns Information</h2>
-    <form action = "{{ url_for('submit') }}" method="POST">
-
+    <form action="{{ url_for('submit') }}" method="POST">
+      <!-- Filing Status -->
       <div class="form-group">
         <label for="fileStatus">Enter Filing Status:</label>
         <select id="fileStatus" name="fileStatus" required>
@@ -133,90 +135,194 @@
         </select>
       </div>
 
-      <div class="form-group">
-        <label for="agi">Enter Adjusted Gross Income:</label>
-        <input type="number" step="0.01" id="agi" name="agi" placeholder="enter number" required>
-        <span class="question-mark" onclick="toggleExplanation('explanation1')">❓</span>
-
-        <div id="explanation1">
-          Refer to Form 1040, Line #11.
-        </div>
-      </div>
-
-
-      <div class="form-group">
-        <label for="fed_Taxable_Income">Enter Federal Taxable Income:</label>
-        <input type="number" step="0.01" id="fed_Taxable_Income" name="fed_Taxable_Income" placeholder="enter number" required>
-        <span class="question-mark" onclick="toggleExplanation('explanation2')">❓</span>
-
-        <div id="explanation2">
-          Refer to Form 1040, Line #15.
-        </div>
-      </div>
-
+      <!-- Itemization Status -->
       <div class="form-group">
         <label for="itemize_Flag">Did you itemize deductions last year?</label>
-        <select id="itemize_Flag" name="itemize_Flag" required onchange="showInputs()">
+        <select id="itemize_Flag" name="itemize_Flag" required onchange="showInputs_Itemization()">
           <option value="">-- Choose one --</option>
           <option value="YES">YES</option>
           <option value="NO">NO</option>
         </select>
-        
-        <span class="question-mark" onclick="toggleExplanation('explanation3')">❓</span>
-        <div id="explanation3">
+        <span class="question-mark" onclick="toggleExplanation('explanation1')">❓</span>
+        <div id="explanation1" class="explanation">
           If you do NOT have a "Schedule A" in your tax file, this means you did not itemize deductions.
         </div>
+      </div>
 
-        <!-- Input group for "YES" to Itemization-->
-        <div id="itemizedYes" class="input-group">
-          <h3>If you answered "YES" to itemizing deductions, please enter the following numbers</h3>
-          <div>
-            <label for="state_Income_Tax">Enter state & local income tax or general sales taxes paid:</label>
-            <input type="number" id="state_income_tax" name="state_income_tax" placeholder="enter number " required><br>
-            <span class="question-mark" onclick="toggleExplanation('explanation4')">❓</span>
-            <div id="explanation4">
-              Refer to Form 1040 >> Schedule A >> "Taxes You Paid" Section >> Line #5a
+      <!-- Input group for YES to itemization -->
+      <div id="itemizedYes" class="input-group">
+        <div class="form-group">
+          <label for="AMT_Flag">Did you pay the alternative minimum tax (AMT) last year?</label>
+          <select id="AMT_Flag" name="AMT_Flag" required onchange="showInputs_AMT()">
+            <option value="">-- Choose one --</option>
+            <option value="YES">YES</option>
+            <option value="NO">NO</option>
+          </select>
+          <span class="question-mark" onclick="toggleExplanation('explanation2')">❓</span>
+          <div id="explanation2" class="explanation">
+            PLACE HOLDER - WHERE TO LOOK TO KNOW IF AMT WAS PAID
+          </div>
+        </div>
+        <!-- AMT YES group -->
+        <div id="AMTYes" class="input-group">
+          <div class="form-group">
+            <label for="AMT_Income">Enter Alternative Minimum Tax Income (AMTI):</label>
+            <div class="input-with-icon">
+              <input type="number" step="0.01" id="AMT_Income" name="AMT_Income" placeholder="enter number" required>
+              <span class="question-mark" onclick="toggleExplanation('explanation3')">❓</span>
+            </div>
+            <div id="explanation3" class="explanation">
+              PLACE HOLDER - WHERE TO FIND THIS INFO ON TAX RETURN
             </div>
           </div>
-          
-          <div>
-            <label for="state_PersonalProp_Tax">Enter state & local personal property taxes paid:</label>
-            <input type="number" id="state_PersonalProp_Tax" name="state_PersonalProp_Tax" placeholder="enter number " required><br>
-            <span class="question-mark" onclick="toggleExplanation('explanation5')">❓</span>
-            <div id="explanation5">
-              Refer to Form 1040 >> Schedule A >> "Taxes You Paid" Section >> Line #5c
+          <div class="form-group">
+            <label for="AMT">Enter Alternative Minimum Tax Paid (AMT):</label>
+            <div class="input-with-icon">
+              <input type="number" step="0.01" id="AMT" name="AMT" placeholder="enter number" required>
+              <span class="question-mark" onclick="toggleExplanation('explanation4')">❓</span>
+            </div>
+            <div id="explanation4" class="explanation">
+              PLACE HOLDER - WHERE TO FIND THIS INFO ON TAX RETURN
             </div>
           </div>
         </div>
-      
-        <!-- Input group for "NO" to Itemization -->
-        <div id="itemizedNo" class="input-group">
-          <h3>Inputs for "Not"</h3>
-          <input type="text" placeholder="No Input A"><br>
-          <input type="text" placeholder="No Input B">
+        <!-- AMT NO group -->
+        <div id="AMTNo" class="input-group">
+          <div class="form-group">
+            <label for="agi">Enter Adjusted Gross Income:</label>
+            <div class="input-with-icon">
+              <input type="number" step="0.01" id="agi" name="agi" placeholder="enter number" required>
+              <span class="question-mark" onclick="toggleExplanation('explanation5')">❓</span>
+            </div>
+            <div id="explanation5" class="explanation">
+              Refer to Form 1040, Line #11.
+            </div>
+          </div>  
+          <div class="form-group">
+            <label for="fed_Taxable_Income">Enter Federal Taxable Income:</label>
+            <div class="input-with-icon">
+              <input type="number" step="0.01" id="fed_Taxable_Income" name="fed_Taxable_Income" placeholder="enter number" required>
+              <span class="question-mark" onclick="toggleExplanation('explanation6')">❓</span>
+            </div>
+            <div id="explanation6" class="explanation">
+              Refer to Form 1040, Line #15.
+            </div>
+          </div>                  
+          <div class="form-group">
+            <label for="state_Income_Tax">Enter state & local income tax or general sales taxes paid:</label>
+            <div class="input-with-icon">
+              <input type="number" step="0.01" id="state_income_tax" name="state_income_tax" placeholder="enter number" required>
+              <span class="question-mark" onclick="toggleExplanation('explanation7')">❓</span>
+            </div>
+            <div id="explanation7" class="explanation">
+              Refer to Form 1040 >> Schedule A >> "Taxes You Paid" Section >> Line #5a
+            </div>
+          </div>         
+          <div class="form-group">
+            <label for="state_PersonalProp_Tax">Enter state & local personal property taxes paid:</label>
+            <div class="input-with-icon">
+              <input type="number" step="0.01" id="state_PersonalProp_Tax" name="state_PersonalProp_Tax" placeholder="enter number" required>
+              <span class="question-mark" onclick="toggleExplanation('explanation8')">❓</span>
+            </div>
+            <div id="explanation8" class="explanation">
+              Refer to Form 1040 >> Schedule A >> "Taxes You Paid" Section >> Line #5c
+            </div>
+          </div>                
+          <div class="form-group">
+            <label for="fed_Income_Tax">Enter federal income tax paid:</label>
+            <div class="input-with-icon">
+              <input type="number" step="0.01" id="fed_income_tax" name="fed_income_tax" placeholder="enter number" required>
+              <span class="question-mark" onclick="toggleExplanation('explanation9')">❓</span>
+            </div>
+            <div id="explanation9" class="explanation">
+              PLACEHOLDER - FIND WHERE TO LOOK FOR THIS ON TAX RETURN
+            </div>
+          </div>      
+        </div>
+      </div>
+
+      <!-- Input group for NO to itemization -->
+      <div id="itemizedNo" class="input-group">
+        <h3>If you answered "NO" to itemizing deductions, please answer the following questions.</h3>
+        <div class="form-group">
+          <label for="agi">Enter Adjusted Gross Income:</label>
+          <div class="input-with-icon">
+            <input type="number" step="0.01" id="agi" name="agi" placeholder="enter number" required>
+            <span class="question-mark" onclick="toggleExplanation('explanation10')">❓</span>
+          </div>
+          <div id="explanation10" class="explanation">
+            Refer to Form 1040, Line #11.
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="fed_Taxable_Income">Enter Federal Taxable Income:</label>
+          <div class="input-with-icon">
+            <input type="number" step="0.01" id="fed_Taxable_Income" name="fed_Taxable_Income" placeholder="enter number" required>
+            <span class="question-mark" onclick="toggleExplanation('explanation11')">❓</span>
+          </div>  
+          <div id="explanation11" class="explanation">
+            Refer to Form 1040, Line #15.
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="state_Income_Tax">Enter state & local income tax or general sales taxes paid:</label>
+          <div class="input-with-icon">
+            <input type="number" id="state_income_tax" name="state_income_tax" placeholder="enter number " required><br>
+            <span class="question-mark" onclick="toggleExplanation('explanation12')">❓</span>
+          </div>
+          <div id="explanation12" class="explanation">
+            PLACE HOLDER - MAKE A NOTE THAT THIS IS NOT IN THE TAX RETURN, SINCE INDIVIDUAL DID NOT ITEMIZE
+          </div>
+        </div>
+        <div class="form-group">  
+          <label for="state_PersonalProp_Tax">Enter state & local personal property taxes paid:</label>
+          <div class="input-with-icon">
+            <input type="number" id="state_PersonalProp_Tax" name="state_PersonalProp_Tax" placeholder="enter number " required><br>
+            <span class="question-mark" onclick="toggleExplanation('explanation13')">❓</span>
+          </div>
+          <div id="explanation13" class="explanation">
+            PLACE HOLDER - MAKE A NOTE THAT THIS IS NOT IN THE TAX RETURN, SINCE INDIVIDUAL DID NOT ITEMIZE
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="other_Deductions">Enter estimated other deductions paid:</label>
+          <div class="input-with-icon">
+            <input type="number" id="other_Deductions" name="other_Deductions" placeholder="enter number " required><br>
+            <span class="question-mark" onclick="toggleExplanation('explanation14')">❓</span>
+          </div>
+          <div id="explanation14" class="explanation">
+            PLACE HOLDER - MAKE A NOTE THAT THIS IS NOT IN THE TAX RETURN, SINCE INDIVIDUAL DID NOT ITEMIZE
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="fed_Income_Tax">Enter federal income tax paid:</label>
+          <div class="input-with-icon">
+            <input type="number" id="fed_income_tax" name="fed_income_tax" placeholder="enter number " required><br>
+            <span class="question-mark" onclick="toggleExplanation('explanation15')">❓</span>
+          </div>
+          <div id="explanation15" class="explanation">
+            Refer to Form 1040 >> Schedule A >> "Taxes You Paid" Section >> Line #5a
+          </div>
         </div>
 
       </div>
-      
+
       <a href="/">Back to Main Page</a>
-      
-      <button type="submit" class="fixed-button"> Proceed to Entering Loan Information </button>
-      
+      <button type="button" class="fixed-button" onclick="submitAndRedirect()">Proceed to Entering Loan Information</button>
     </form>
-    
   </div>
-  
-  
+
   <script>
     function toggleExplanation(id) {
-        const el = document.getElementById(id);
-        el.style.display = (el.style.display === "none") ? "block" : "none";
+      var el = document.getElementById(id);
+      if (el.style.display === "none" || el.style.display === "") {
+        el.style.display = "block";
+      } else {
+        el.style.display = "none";
       }
-  </script>
-  
-  
-  <script>
-    function showInputs() {
+    }
+
+    function showInputs_Itemization() {
       const itemize_Flag = document.getElementById("itemize_Flag").value;
       const itemizedYes = document.getElementById("itemizedYes");
       const itemizedNo = document.getElementById("itemizedNo");
@@ -225,6 +331,10 @@
       itemizedYes.style.display = "none";
       itemizedNo.style.display = "none";
 
+      // Hide AMT groups as well
+      document.getElementById("AMTYes").style.display = "none";
+      document.getElementById("AMTNo").style.display = "none";
+
       // Show the selected group
       if (itemize_Flag === "YES") {
         itemizedYes.style.display = "block";
@@ -232,7 +342,30 @@
         itemizedNo.style.display = "block";
       }
     }
-  </script>
 
+    function showInputs_AMT() {
+      const AMT_Flag = document.getElementById("AMT_Flag").value;
+      const AMTYes = document.getElementById("AMTYes");
+      const AMTNo = document.getElementById("AMTNo");
+
+      // Hide both AMT groups initially
+      AMTYes.style.display = "none";
+      AMTNo.style.display = "none";
+
+      // Show the selected group
+      if (AMT_Flag === "YES") {
+        AMTYes.style.display = "block";
+      } else if (AMT_Flag === "NO") {
+        AMTNo.style.display = "block";
+      }
+    }
+
+
+  // ...existing functions...
+
+    function submitAndRedirect() {
+    document.querySelector('form').submit();
+    }
+    </script>
 </body>
 </html>

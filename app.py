@@ -49,13 +49,25 @@ def submit():
     tax_data['state_PersonalProp_Tax'] = state_PersonalProp_Tax 
     tax_data['other_salt'] = state_local_income_tax + state_PersonalProp_Tax 
 
+    # global tax_data
+    # tax_data['fileStatus'] = request.form.get('fileStatus')
+    # tax_data['itemize_Flag'] = request.form.get('itemize_Flag')
+    # tax_data['AMT_Flag'] = request.form.get('AMT_Flag')
+    # tax_data['AMT_Income'] = request.form.get('AMT_Income')
+    # tax_data['AMT'] = request.form.get('AMT')
+    # tax_data['agi'] = request.form.get('agi')
+    # tax_data['fed_Taxable_Income'] = request.form.get('fed_Taxable_Income')
+    # tax_data['state_income_tax'] = request.form.get('state_income_tax')
+    # tax_data['state_PersonalProp_Tax'] = request.form.get('state_PersonalProp_Tax')
+    # tax_data['fed_income_tax'] = request.form.get('fed_income_tax')
+    # tax_data['other_Deductions'] = request.form.get('other_Deductions')
     print("filing status: ", tax_data['fileStatus'])
-    print("federal taxable Income: ", tax_data['fed_Taxable_Income'])
-    print("Itemize Flag: ", tax_data['itemize_Flag'])
-    print("State & Local Income Tax: ", tax_data['state_local_income_tax'])
-    print("State Personal Property Tax: ", tax_data['state_PersonalProp_Tax'])   
+    # print("federal taxable Income: ", tax_data['fed_Taxable_Income'])
+    # print("Itemize Flag: ", tax_data['itemize_Flag'])
+    # print("State & Local Income Tax: ", tax_data['state_local_income_tax'])
+    # print("State Personal Property Tax: ", tax_data['state_PersonalProp_Tax'])   
 
-    tax_data['taxes_due'] = calculate_tax(tax_data['fed_Taxable_Income'], tax_data['fileStatus'])
+    #tax_data['taxes_due'] = calculate_tax(tax_data['fed_Taxable_Income'], tax_data['fileStatus'])
     
     return redirect(url_for('loan_form'))
 
