@@ -1,0 +1,14 @@
+
+-Tax Values always collected:
+	- Filing Status  --> "fileStatus"
+
+-Tax Values conditionally collected:
+	- AMTI --> "AMT_Income"
+	- AMT --> "AMT"
+	- AGI --> "agi"
+	- Taxable Income --> "fed_Taxable_Income"
+	- Income Taxes Paid --> "fed_Income_Tax"
+	- State Local Income Tax Paid --> "state_income_tax"
+	- State Personal Property Tax Paid --> "state_PersonalProp_Tax"
+	- Estimated Other Deductions --> "other_Deductions"
+	
