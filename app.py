@@ -43,6 +43,10 @@ def submit():
             tax_data['amt_Income'] = float(request.form.get('AMT_Income'))  
             tax_data['amt'] = float(request.form.get('AMT'))
         elif tax_data['amt_Flag'] == "NO":
+            tax_data['agi'] = request.form.get('agi')
+            if tax_data['agi']:
+                tax_data['agi'] = tax_data['agi'].replace(',', '').replace('$', '')
+                tax_data['agi'] = float(tax_data['agi'])
             tax_data['agi'] = float(request.form.get('agi'))
             tax_data['fed_Taxable_Income'] = float(request.form.get('fed_Taxable_Income'))
             tax_data['fed_Income_Tax'] = float(request.form.get('fed_income_tax'))
@@ -51,67 +55,20 @@ def submit():
             tax_data['other_salt'] = tax_data['state_local_income_tax'] + tax_data['state_PersonalProp_Tax'] 
 
     elif tax_data['itemize_Flag'] == "NO":
-        tax_data['agi'] = float(request.form.get('agi'))
-        tax_data['fed_Taxable_Income'] = float(request.form.get('fed_Taxable_Income'))
-        tax_data['fed_Income_Tax'] = float(request.form.get('fed_income_tax'))
-        tax_data['state_local_income_tax'] = float(request.form.get('state_income_tax'))
-        tax_data['state_PersonalProp_Tax'] = float(request.form.get('state_PersonalProp_Tax'))
-        tax_data['other_Deductions'] = float(request.form.get('other_Deductions'))
+        tax_data['agi'] = float(request.form.get('agi_NoItemizing'))
+        tax_data['fed_Taxable_Income'] = float(request.form.get('fed_Taxable_Income_NoItemizing'))
+        tax_data['fed_Income_Tax'] = float(request.form.get('fed_income_tax_NoItemizing'))
+        tax_data['state_local_income_tax'] = float(request.form.get('state_income_tax_NoItemizing'))
+        tax_data['state_PersonalProp_Tax'] = float(request.form.get('state_PersonalProp_Tax_NoItemizing'))
+        tax_data['other_Deductions'] = float(request.form.get('other_Deductions_NoItemizing'))
         tax_data['other_salt'] = tax_data['state_local_income_tax'] + tax_data['state_PersonalProp_Tax'] 
 
-    # # Save to global dictionary only if value is provided
-    # if fileStatus:
-    #     tax_data['fileStatus'] = fileStatus
-    # if amt_Income:
-    #     try:
-    #         tax_data['amt_Income'] = float(amt_Income)
-    #     except ValueError:
-    #         pass
-    # if amt:
-    #     try:
-    #         tax_data['amt'] = float(amt)
-    #     except ValueError:
-    #         pass
-    # if agi:
-    #     try:
-    #         tax_data['agi'] = float(agi)
-    #     except ValueError:
-    #         pass
-    # if fed_Taxable_Income:
-    #     try:
-    #         tax_data['fed_Taxable_Income'] = float(fed_Taxable_Income)
-    #     except ValueError:
-    #         pass
-    # if fed_Income_Tax:
-    #     try:
-    #         tax_data['fed_Income_Tax'] = float(fed_Income_Tax)
-    #     except ValueError:
-    #         pass
-    # if state_local_income_tax:
-    #     try:
-    #         tax_data['state_local_income_tax'] = float(state_local_income_tax)
-    #     except ValueError:
-    #         pass
-    # if state_PersonalProp_Tax:
-    #     try:
-    #         tax_data['state_PersonalProp_Tax'] = float(state_PersonalProp_Tax)
-    #     except ValueError:
-    #         pass
-    # if other_Deductions:
-    #     try:
-    #         tax_data['other_Deductions'] = float(other_Deductions)
-    #     except ValueError:
-    #         pass
-    # if itemize_Flag:
-    #     tax_data['itemize_Flag'] = itemize_Flag
-    # if amt_Flag:
-    #     tax_data['amt_Flag'] = amt_Flag
-    
+
 
     # Calculate other_salt only if both components are available
-    state_local_income_tax = tax_data.get('state_local_income_tax', 0) 
-    state_PersonalProp_Tax = tax_data.get('state_PersonalProp_Tax', 0)
-    tax_data['other_salt'] = state_local_income_tax + state_PersonalProp_Tax 
+    # state_local_income_tax = tax_data.get('state_local_income_tax', 0) 
+    # state_PersonalProp_Tax = tax_data.get('state_PersonalProp_Tax', 0)
+    # tax_data['other_salt'] = state_local_income_tax + state_PersonalProp_Tax 
 
     # global tax_data
     # tax_data['fileStatus'] = request.form.get('fileStatus')
