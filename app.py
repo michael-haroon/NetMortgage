@@ -40,27 +40,63 @@ def submit():
     if tax_data['itemize_Flag'] == "YES":
         tax_data['amt_Flag'] = request.form.get('AMT_Flag')
         if tax_data['amt_Flag'] == "YES":
-            tax_data['amt_Income'] = float(request.form.get('AMT_Income'))  
-            tax_data['amt'] = float(request.form.get('AMT'))
+            tax_data['amt_Income'] = request.form.get('AMT_Income')
+            if tax_data['amt_Income']:
+                tax_data['amt_Income'] = tax_data['amt_Income'].replace(',', '').replace('$', '')
+                tax_data['amt_Income'] = float(tax_data['amt_Income'])  
+            tax_data['amt'] = request.form.get('AMT')
+            if tax_data['amt']:
+                tax_data['amt'] = tax_data['amt'].replace(',', '').replace('$', '')
+                tax_data['amt'] = float(tax_data['amt'])
         elif tax_data['amt_Flag'] == "NO":
             tax_data['agi'] = request.form.get('agi')
             if tax_data['agi']:
                 tax_data['agi'] = tax_data['agi'].replace(',', '').replace('$', '')
                 tax_data['agi'] = float(tax_data['agi'])
-            tax_data['agi'] = float(request.form.get('agi'))
-            tax_data['fed_Taxable_Income'] = float(request.form.get('fed_Taxable_Income'))
-            tax_data['fed_Income_Tax'] = float(request.form.get('fed_income_tax'))
-            tax_data['state_local_income_tax'] = float(request.form.get('state_income_tax'))
-            tax_data['state_PersonalProp_Tax'] = float(request.form.get('state_PersonalProp_Tax'))
+            # tax_data['agi'] = float(request.form.get('agi'))
+            tax_data['fed_Taxable_Income'] = request.form.get('fed_Taxable_Income')
+            if tax_data['fed_Taxable_Income']:
+                tax_data['fed_Taxable_Income'] = tax_data['fed_Taxable_Income'].replace(',', '').replace('$', '')
+                tax_data['fed_Taxable_Income'] = float(tax_data['fed_Taxable_Income'])
+            tax_data['fed_Income_Tax'] = request.form.get('fed_income_tax')
+            if tax_data['fed_Income_Tax']:
+                tax_data['fed_Income_Tax'] = tax_data['fed_Income_Tax'].replace(',', '').replace('$', '')
+                tax_data['fed_Income_Tax'] = float(tax_data['fed_Income_Tax'])
+            tax_data['state_local_income_tax'] = request.form.get('state_income_tax')
+            if tax_data['state_local_income_tax']:
+                tax_data['state_local_income_tax'] = tax_data['state_local_income_tax'].replace(',', '').replace('$', '')
+                tax_data['state_local_income_tax'] = float(tax_data['state_local_income_tax'])
+            tax_data['state_PersonalProp_Tax'] = request.form.get('state_PersonalProp_Tax')
+            if tax_data['state_PersonalProp_Tax']:
+                tax_data['state_PersonalProp_Tax'] = tax_data['state_PersonalProp_Tax'].replace(',', '').replace('$', '')
+                tax_data['state_PersonalProp_Tax'] = float(tax_data['state_PersonalProp_Tax'])
             tax_data['other_salt'] = tax_data['state_local_income_tax'] + tax_data['state_PersonalProp_Tax'] 
 
     elif tax_data['itemize_Flag'] == "NO":
-        tax_data['agi'] = float(request.form.get('agi_NoItemizing'))
-        tax_data['fed_Taxable_Income'] = float(request.form.get('fed_Taxable_Income_NoItemizing'))
-        tax_data['fed_Income_Tax'] = float(request.form.get('fed_income_tax_NoItemizing'))
-        tax_data['state_local_income_tax'] = float(request.form.get('state_income_tax_NoItemizing'))
-        tax_data['state_PersonalProp_Tax'] = float(request.form.get('state_PersonalProp_Tax_NoItemizing'))
-        tax_data['other_Deductions'] = float(request.form.get('other_Deductions_NoItemizing'))
+        tax_data['agi'] = request.form.get('agi_NoItemizing')
+        if tax_data['agi']:
+            tax_data['agi'] = tax_data['agi'].replace(',', '').replace('$', '')
+            tax_data['agi'] = float(tax_data['agi'])
+        tax_data['fed_Taxable_Income'] = request.form.get('fed_Taxable_Income_NoItemizing')
+        if tax_data['fed_Taxable_Income']:
+            tax_data['fed_Taxable_Income'] = tax_data['fed_Taxable_Income'].replace(',', '').replace('$', '')
+            tax_data['fed_Taxable_Income'] = float(tax_data['fed_Taxable_Income'])
+        tax_data['fed_Income_Tax'] = request.form.get('fed_income_tax_NoItemizing')
+        if tax_data['fed_Income_Tax']:
+            tax_data['fed_Income_Tax'] = tax_data['fed_Income_Tax'].replace(',', '').replace('$', '')
+            tax_data['fed_Income_Tax'] = float(tax_data['fed_Income_Tax'])
+        tax_data['state_local_income_tax'] = request.form.get('state_income_tax_NoItemizing')
+        if tax_data['state_local_income_tax']:
+            tax_data['state_local_income_tax'] = tax_data['state_local_income_tax'].replace(',', '').replace('$', '')
+            tax_data['state_local_income_tax'] = float(tax_data['state_local_income_tax'])
+        tax_data['state_PersonalProp_Tax'] = request.form.get('state_PersonalProp_Tax_NoItemizing')
+        if tax_data['state_PersonalProp_Tax']:
+            tax_data['state_PersonalProp_Tax'] = tax_data['state_PersonalProp_Tax'].replace(',', '').replace('$', '')
+            tax_data['state_PersonalProp_Tax'] = float(tax_data['state_PersonalProp_Tax'])
+        tax_data['other_Deductions'] = request.form.get('other_Deductions_NoItemizing')
+        if tax_data['other_Deductions']:
+            tax_data['other_Deductions'] = tax_data['other_Deductions'].replace(',', '').replace('$', '')
+            tax_data['other_Deductions'] = float(tax_data['other_Deductions'])
         tax_data['other_salt'] = tax_data['state_local_income_tax'] + tax_data['state_PersonalProp_Tax'] 
 
 
@@ -87,7 +123,7 @@ def submit():
     print("Itemize Flag: ", tax_data['itemize_Flag'])
     print("State & Local Income Tax: ", tax_data['state_local_income_tax'])
     print("State Personal Property Tax: ", tax_data['state_PersonalProp_Tax'])   
-
+    print("AGI: ", tax_data['agi'])
     #tax_data['taxes_due'] = calculate_tax(tax_data['fed_Taxable_Income'], tax_data['fileStatus'])
     
     return redirect(url_for('loan_form'))

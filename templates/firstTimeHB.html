@@ -110,7 +110,7 @@
       position: absolute;
       right: 10px;
       cursor: pointer;
-      font-size: 1.2em;
+      font-size: 1.0em;
       color: #007BFF;
       background: white;
       padding-left: 0.5em;
@@ -127,13 +127,24 @@
       top: 50%;
       transform: translateY(-50%);
       color: #555;
-      font-size: 1.1em;
+      font-size: 1.2em;
       pointer-events: none;
     }
 
     .dollar-input {
       padding-left: 2em; /* more space for the $ */
       width: 100%;
+      font-size: 1.2em;
+      box-sizing: border-box;
+    }
+
+    .input-with-icon select {
+      flex: 1;
+      padding-left: 2em; /* match .dollar-input */
+      font-size: 1.2em;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      background: #f9f9f9;
       box-sizing: border-box;
     }
 
@@ -190,7 +201,11 @@
           <div class="form-group">
             <label for="AMT_Income">Enter Alternative Minimum Tax Income (AMTI):</label>
             <div class="input-with-icon">
-              <input type="number" step="0.01" id="AMT_Income" name="AMT_Income" placeholder="enter number" required>
+              <span class="dollar-sign">$</span>
+              <input type="text" inputmode="decimal" pattern="^\$?\d{1,3}(,\d{3})*(\.\d{0,2})?$"
+                     class="dollar-input" name="AMT_Income" id="AMT_Income" placeholder="0.00" required
+                     oninput="formatDollarInput(this)">
+              <!-- <input type="number" step="0.01" id="AMT_Income" name="AMT_Income" placeholder="enter number" required> -->
               <span class="question-mark" onclick="toggleExplanation('explanation3')">❓</span>
             </div>
             <div id="explanation3" class="explanation">
@@ -200,7 +215,11 @@
           <div class="form-group">
             <label for="AMT">Enter Alternative Minimum Tax Paid (AMT):</label>
             <div class="input-with-icon">
-              <input type="number" step="0.01" id="AMT" name="AMT" placeholder="enter number" required>
+              <span class="dollar-sign">$</span>
+              <input type="text" inputmode="decimal" pattern="^\$?\d{1,3}(,\d{3})*(\.\d{0,2})?$"
+                     class="dollar-input" name="AMT" id="AMT" placeholder="0.00" required
+                     oninput="formatDollarInput(this)">              
+              <!-- <input type="number" step="0.01" id="AMT" name="AMT" placeholder="enter number" required> -->
               <span class="question-mark" onclick="toggleExplanation('explanation4')">❓</span>
             </div>
             <div id="explanation4" class="explanation">
@@ -214,14 +233,8 @@
             <label for="agi">Enter Adjusted Gross Income:</label>
             <div class="input-with-icon">
               <span class="dollar-sign">$</span>
-              <input type="text" 
-                     inputmode="decimal"
-                     pattern="^\$?\d{1,3}(,\d{3})*(\.\d{0,2})?$"
-                     class="dollar-input"
-                     name="agi"
-                     id="agi"
-                     placeholder="0.00"
-                     required
+              <input type="text" inputmode="decimal" pattern="^\$?\d{1,3}(,\d{3})*(\.\d{0,2})?$"
+                     class="dollar-input" name="agi" id="agi" placeholder="0.00" required
                      oninput="formatDollarInput(this)">
               <!-- <input type="number" step="0.01" id="agi" name="agi" placeholder="enter number" required> -->
               <span class="question-mark" onclick="toggleExplanation('explanation5')">❓</span>
@@ -233,7 +246,11 @@
           <div class="form-group">
             <label for="fed_Taxable_Income">Enter Federal Taxable Income:</label>
             <div class="input-with-icon">
-              <input type="number" step="0.01" id="fed_Taxable_Income" name="fed_Taxable_Income" placeholder="enter number" required>
+              <span class="dollar-sign">$</span>
+              <input type="text" inputmode="decimal" pattern="^\$?\d{1,3}(,\d{3})*(\.\d{0,2})?$"
+                     class="dollar-input" name="fed_Taxable_Income" id="fed_Taxable_Income" placeholder="0.00" required
+                     oninput="formatDollarInput(this)">              
+              <!-- <input type="number" step="0.01" id="fed_Taxable_Income" name="fed_Taxable_Income" placeholder="enter number" required> -->
               <span class="question-mark" onclick="toggleExplanation('explanation6')">❓</span>
             </div>
             <div id="explanation6" class="explanation">
@@ -243,7 +260,11 @@
           <div class="form-group">
             <label for="state_Income_Tax">Enter state & local income tax or general sales taxes paid:</label>
             <div class="input-with-icon">
-              <input type="number" step="0.01" id="state_income_tax" name="state_income_tax" placeholder="enter number" required>
+              <span class="dollar-sign">$</span>
+              <input type="text" inputmode="decimal" pattern="^\$?\d{1,3}(,\d{3})*(\.\d{0,2})?$"
+                     class="dollar-input" name="state_income_tax" id="state_income_tax" placeholder="0.00" required
+                     oninput="formatDollarInput(this)">        
+              <!-- <input type="number" step="0.01" id="state_income_tax" name="state_income_tax" placeholder="enter number" required> -->
               <span class="question-mark" onclick="toggleExplanation('explanation7')">❓</span>
             </div>
             <div id="explanation7" class="explanation">
@@ -253,7 +274,11 @@
           <div class="form-group">
             <label for="state_PersonalProp_Tax">Enter state & local personal property taxes paid:</label>
             <div class="input-with-icon">
-              <input type="number" step="0.01" id="state_PersonalProp_Tax" name="state_PersonalProp_Tax" placeholder="enter number" required>
+              <span class="dollar-sign">$</span>
+              <input type="text" inputmode="decimal" pattern="^\$?\d{1,3}(,\d{3})*(\.\d{0,2})?$"
+                     class="dollar-input" name="state_PersonalProp_Tax" id="state_PersonalProp_Tax" placeholder="0.00" required
+                     oninput="formatDollarInput(this)">                
+              <!-- <input type="number" step="0.01" id="state_PersonalProp_Tax" name="state_PersonalProp_Tax" placeholder="enter number" required> -->
               <span class="question-mark" onclick="toggleExplanation('explanation8')">❓</span>
             </div>
             <div id="explanation8" class="explanation">
@@ -263,7 +288,11 @@
           <div class="form-group">
             <label for="fed_Income_Tax">Enter federal income tax paid:</label>
             <div class="input-with-icon">
-              <input type="number" step="0.01" id="fed_income_tax" name="fed_income_tax" placeholder="enter number" required>
+              <span class="dollar-sign">$</span>
+              <input type="text" inputmode="decimal" pattern="^\$?\d{1,3}(,\d{3})*(\.\d{0,2})?$"
+                     class="dollar-input" name="fed_income_tax" id="fed_income_tax" placeholder="0.00" required
+                     oninput="formatDollarInput(this)">  
+              <!-- <input type="number" step="0.01" id="fed_income_tax" name="fed_income_tax" placeholder="enter number" required> -->
               <span class="question-mark" onclick="toggleExplanation('explanation9')">❓</span>
             </div>
             <div id="explanation9" class="explanation">
@@ -278,7 +307,11 @@
         <div class="form-group">
           <label for="agi">Enter Adjusted Gross Income:</label>
           <div class="input-with-icon">
-            <input type="number" step="0.01" id="agi_NoItemizing" name="agi_NoItemizing" placeholder="enter number" required>
+            <span class="dollar-sign">$</span>
+            <input type="text" inputmode="decimal" pattern="^\$?\d{1,3}(,\d{3})*(\.\d{0,2})?$"
+                   class="dollar-input" name="agi_NoItemizing" id="agi_NoItemizing" placeholder="0.00" required
+                   oninput="formatDollarInput(this)">  
+            <!-- <input type="number" step="0.01" id="agi_NoItemizing" name="agi_NoItemizing" placeholder="enter number" required> -->
             <span class="question-mark" onclick="toggleExplanation('explanation10')">❓</span>
           </div>
           <div id="explanation10" class="explanation">
@@ -288,7 +321,11 @@
         <div class="form-group">
           <label for="fed_Taxable_Income">Enter Federal Taxable Income:</label>
           <div class="input-with-icon">
-            <input type="number" step="0.01" id="fed_Taxable_Income_NoItemizing" name="fed_Taxable_Income_NoItemizing" placeholder="enter number" required>
+            <span class="dollar-sign">$</span>
+            <input type="text" inputmode="decimal" pattern="^\$?\d{1,3}(,\d{3})*(\.\d{0,2})?$"
+                   class="dollar-input" name="fed_Taxable_Income_NoItemizing" id="fed_Taxable_Income_NoItemizing" placeholder="0.00" required
+                   oninput="formatDollarInput(this)">              
+            <!-- <input type="number" step="0.01" id="fed_Taxable_Income_NoItemizing" name="fed_Taxable_Income_NoItemizing" placeholder="enter number" required> -->
             <span class="question-mark" onclick="toggleExplanation('explanation11')">❓</span>
           </div>  
           <div id="explanation11" class="explanation">
@@ -298,7 +335,11 @@
         <div class="form-group">
           <label for="state_Income_Tax">Enter state & local income tax or general sales taxes paid:</label>
           <div class="input-with-icon">
-            <input type="number" id="state_income_tax_NoItemizing" name="state_income_tax_NoItemizing" placeholder="enter number " required><br>
+            <span class="dollar-sign">$</span>
+            <input type="text" inputmode="decimal" pattern="^\$?\d{1,3}(,\d{3})*(\.\d{0,2})?$"
+                   class="dollar-input" name="state_income_tax_NoItemizing" id="state_income_tax_NoItemizing" placeholder="0.00" required
+                   oninput="formatDollarInput(this)">             
+            <!-- <input type="number" id="state_income_tax_NoItemizing" name="state_income_tax_NoItemizing" placeholder="enter number " required><br> -->
             <span class="question-mark" onclick="toggleExplanation('explanation12')">❓</span>
           </div>
           <div id="explanation12" class="explanation">
@@ -308,7 +349,11 @@
         <div class="form-group">  
           <label for="state_PersonalProp_Tax">Enter state & local personal property taxes paid:</label>
           <div class="input-with-icon">
-            <input type="number" id="state_PersonalProp_Tax_NoItemizing" name="state_PersonalProp_Tax_NoItemizing" placeholder="enter number " required><br>
+            <span class="dollar-sign">$</span>
+            <input type="text" inputmode="decimal" pattern="^\$?\d{1,3}(,\d{3})*(\.\d{0,2})?$"
+                   class="dollar-input" name="state_PersonalProp_Tax_NoItemizing" id="state_PersonalProp_Tax_NoItemizing" placeholder="0.00" required
+                   oninput="formatDollarInput(this)">       
+            <!-- <input type="number" id="state_PersonalProp_Tax_NoItemizing" name="state_PersonalProp_Tax_NoItemizing" placeholder="enter number " required><br> -->
             <span class="question-mark" onclick="toggleExplanation('explanation13')">❓</span>
           </div>
           <div id="explanation13" class="explanation">
@@ -318,7 +363,11 @@
         <div class="form-group">
           <label for="other_Deductions">Enter estimated other deductions paid:</label>
           <div class="input-with-icon">
-            <input type="number" id="other_Deductions_NoItemizing" name="other_Deductions_NoItemizing" placeholder="enter number " required><br>
+            <span class="dollar-sign">$</span>
+            <input type="text" inputmode="decimal" pattern="^\$?\d{1,3}(,\d{3})*(\.\d{0,2})?$"
+                   class="dollar-input" name="other_Deductions_NoItemizing" id="other_Deductions_NoItemizing" placeholder="0.00" required
+                   oninput="formatDollarInput(this)">                   
+            <!-- <input type="number" id="other_Deductions_NoItemizing" name="other_Deductions_NoItemizing" placeholder="enter number " required><br> -->
             <span class="question-mark" onclick="toggleExplanation('explanation14')">❓</span>
           </div>
           <div id="explanation14" class="explanation">
@@ -328,7 +377,11 @@
         <div class="form-group">
           <label for="fed_Income_Tax">Enter federal income tax paid:</label>
           <div class="input-with-icon">
-            <input type="number" id="fed_income_tax_NoItemizing" name="fed_income_tax_NoItemizing" placeholder="enter number " required><br>
+            <span class="dollar-sign">$</span>
+            <input type="text" inputmode="decimal" pattern="^\$?\d{1,3}(,\d{3})*(\.\d{0,2})?$"
+                   class="dollar-input" name="other_Deductions_NoItemizing" id="other_Deductions_NoItemizing" placeholder="0.00" required
+                   oninput="formatDollarInput(this)">               
+            <!-- <input type="number" id="fed_income_tax_NoItemizing" name="fed_income_tax_NoItemizing" placeholder="enter number " required><br> -->
             <span class="question-mark" onclick="toggleExplanation('explanation15')">❓</span>
           </div>
           <div id="explanation15" class="explanation">
