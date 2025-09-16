@@ -21,6 +21,7 @@ app = Flask(__name__)
 
 # Global dictionary to store tax and loan data
 tax_data = {}
+loan_data = {}
 loan_deduct_interest = {}
 
 @app.route('/')
@@ -124,24 +125,46 @@ def submit():
     print("State & Local Income Tax: ", tax_data['state_local_income_tax'])
     print("State Personal Property Tax: ", tax_data['state_PersonalProp_Tax'])   
     print("AGI: ", tax_data['agi'])
-    #tax_data['taxes_due'] = calculate_tax(tax_data['fed_Taxable_Income'], tax_data['fileStatus'])
+    tax_data['taxes_due'] = calculate_tax(tax_data['fed_Taxable_Income'], tax_data['fileStatus'])
     
     return redirect(url_for('loan_form'))
 
 # The following Function is used for Loan Form Calculation
 @app.route("/calculate", methods=["POST"])
 def calculate():
-    data = request.form
+    loan_data['loan_amount'] = request.form.get('loan_amount')
+    if loan_data['loan_amount']:
+        loan_data['loan_amount'] = loan_data['loan_amount'].replace(',', '').replace('$', '')
+        loan_data['loan_amount'] = float(loan_data['loan_amount'])
+    
+    loan_data['discount_points'] = request.form.get('discount_points')
+    if loan_data['discount_points']:
+        loan_data['discount_points'] = loan_data['discount_points'].replace(',', '').replace('$', '')
+        loan_data['discount_points'] = float(loan_data['discount_points'])
+    
+    loan_data['pmi'] = request.form.get('pmi')
+    if loan_data['pmi']:
+        loan_data['pmi'] = loan_data['pmi'].replace(',', '').replace('$', '')
+        loan_data['pmi'] = float(loan_data['pmi'])
+    
+    loan_data['prop_tax'] = request.form.get('prop_tax')
+    if loan_data['prop_tax']:
+        loan_data['prop_tax'] = loan_data['prop_tax'].replace(',', '').replace('$', '')
+        loan_data['prop_tax'] = float(loan_data['prop_tax'])
+    
+    loan_data['rate'] = float(request.form.get('rate'))
+    loan_data['term'] = float(request.form.get('term'))
+
     loan_deduct_interest = calculate_loan(
-        float(data["loan_amount"]),
-        float(data["rate"]),
-        int(data["term"]),
-        float(data["pmi"]),
+        loan_data['loan_amount'],
+        loan_data['rate'],
+        loan_data['term'],
+        loan_data['pmi'],
         tax_data['fileStatus']
     )
-    print("propety taxes: ", data["prop_tax"])
+    print("propety taxes: ", loan_data['prop_tax'])
     tax_data['salt_cap'] = salt_cap_obbba(tax_data['agi'], tax_data['fileStatus'], 2025) # Note: ASSUMES AGI IS MAGI!!
-    tax_data['deductible_prop_tax'] = calculate_prop_tax_deduction(float(data["prop_tax"]),tax_data['salt_cap'], tax_data['other_salt'])
+    tax_data['deductible_prop_tax'] = calculate_prop_tax_deduction(loan_data['prop_tax'],tax_data['salt_cap'], tax_data['other_salt'])
     
     print(f"SALT cap for {tax_data['fileStatus']} filer with ${tax_data['agi']} MAGI: ${tax_data['salt_cap']}")
     print(f"Deductible property tax: ${tax_data['deductible_prop_tax']}")

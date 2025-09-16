@@ -5,110 +5,161 @@
     <title>Loan Calculator</title>
     <style>
         body {
-        font-family: 'Segoe UI', sans-serif;
-        background: #f4f4f9;
-        margin: 0;
-        padding: 2rem;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        height: 100vh;
+            font-family: 'Segoe UI', sans-serif;
+            background: #f4f4f9;
+            margin: 0;
+            padding: 2rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
         }
 
         h2 {
-        text-align: center;
-        margin-bottom: 1.5rem;
-        color: #333;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            color: #333;
         }
 
         .form-group {
-        margin-bottom: 1rem;
+            margin-bottom: 1rem;
         }
 
         label {
-        display: block;
-        margin-bottom: 0.5rem;
-        font-weight: bold;
-        color: #555;
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+            color: #555;
         }
 
         input[type="number"], select {
-        width: 100%;
-        padding: 0.6rem;
-        border: 1px solid #ccc;
-        border-radius: 8px;
-        background: #f9f9f9;
-        font-size: 1rem;
+            width: 100%;
+            padding: 0.6rem;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            background: #f9f9f9;
+            font-size: 1rem;
         }
 
         input[type="number"]:focus, select:focus {
-        outline: none;
-        border-color: #6a67ff;
-        box-shadow: 0 0 0 2px rgba(106, 103, 255, 0.2);
+            outline: none;
+            border-color: #6a67ff;
+            box-shadow: 0 0 0 2px rgba(106, 103, 255, 0.2);
         }
 
         button {
-        /* width: 100%; */
-        padding: 0.8rem;
-        background-color: #6a67ff;
-        color: white;
-        border: none;
-        border-radius: 8px;
-        font-size: 1rem;
-        cursor: pointer;
+            padding: 0.8rem;
+            background-color: #6a67ff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
         }
 
         button:hover {
-        background-color: #5754d3;
+            background-color: #5754d3;
         }
 
-        #explanation {
-        display: none;
-        margin-top: 10px;
-        padding: 10px;
-        background-color: #f3f3f3;
-        border: 5px solid #ccc;
-        border-radius: 5px;
+        .explanation {
+            display: none;
+            margin-top: 0.5em;
+            color: #555;
+            background: #f8f8ff;
+            padding: 0.5em;
+            border-radius: 6px;
+            font-size: 0.95em;
         }
         
         .question-mark {
-        cursor: pointer;
-        font-weight: bold;
-        color: #007BFF;
+            cursor: pointer;
+            font-weight: bold;
+            color: #007BFF;
         }
 
         .input-group {
-        display: none;
-        margin-top: 10px;
+            display: none;
+            margin-top: 10px;
         }
 
         .form-container {
-        background: white;
-        padding: 2rem;
-        border-radius: 12px;
-        box-shadow: 0 8px 20px rgba(0,0,0,0.1);
-        max-width: 800px;
-        width: 100%;
-        position: relative; /* Add this */
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            max-width: 800px;
+            width: 100%;
+            position: relative; 
         }
 
         .fixed-button {
-        position: absolute; /* Change from fixed to absolute */
-        bottom: 10px;
-        right: 10px;
-        padding: 10px 20px;
-        background-color: #007BFF;
-        color: white;
-        border: none;
-        border-radius: 5px;
-        cursor: pointer;
-        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-        font-size: 16px;
+            position: absolute; /* Change from fixed to absolute */
+            bottom: 10px;
+            right: 10px;
+            padding: 10px 20px;
+            background-color: #007BFF;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            font-size: 16px;
         }
 
         .fixed-button:hover {
-        background-color: #0056b3;
+            background-color: #0056b3;
+            }
+        .input-with-icon {
+            position: relative;
+            display: flex;
+            align-items: center;  
         }
+            .input-with-icon input {
+            flex: 1;
+            padding-right: 2em;
+        }
+        .input-with-icon .question-mark {
+            position: absolute;
+            right: 10px;
+            cursor: pointer;
+            font-size: 1.0em;
+            color: #007BFF;
+            background: white;
+            padding-left: 0.5em;
+        }
+        .input-with-icon {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .dollar-sign {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #555;
+            font-size: 1.2em;
+            pointer-events: none;
+        }
+
+        .dollar-input {
+            padding-left: 2em; /* more space for the $ */
+            width: 100%;
+            font-size: 1.2em;
+            box-sizing: border-box;
+        }
+
+        .input-with-icon select {
+            flex: 1;
+            padding-left: 2em; /* match .dollar-input */
+            font-size: 1.2em;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            background: #f9f9f9;
+            box-sizing: border-box;
+        }
+
     </style>
 </head>
 
@@ -116,13 +167,75 @@
     <div class="form-container">
         <h2>Enter Loan Information</h2>
         <form method="POST" action="/calculate">
+            <div class="form-group">
+                <label for="loan_amount">Enter Loan Amount:</label>
+                <div class="input-with-icon">
+                    <span class="dollar-sign">$</span>
+                    <input type="text" inputmode="decimal" pattern="^\$?\d{1,3}(,\d{3})*(\.\d{0,2})?$"
+                           class="dollar-input" name="loan_amount" id="loan_amount" placeholder="0.00" required
+                           oninput="formatDollarInput(this)">
+                </div>
+            </div>  
+            
+            <div class="form-group">
+                <label for="rate"> Interest Rate (%): <input type="number" step="0.01" name="rate" required> </label><br>
+                    <!-- <div class="input-with-icon">
+                    <span class="dollar-sign">$</span>
+                    <input type="text" inputmode="decimal" pattern="^\$?\d{1,3}(,\d{3})*(\.\d{0,2})?$"
+                           class="dollar-input" name="loan_amount" id="loan_amount" placeholder="0.00" required
+                           oninput="formatDollarInput(this)"> -->
+                <!-- </div> -->
+            </div>              
+            
+            <div class="form-group">
+                <label for="term"> Loan Term (years): <input type="number" step="0.01" name="term" required> </label><br>
+                <!-- <input type="number" step="0.01" name="term" required></label><br> -->
+                <!-- <div class="input-with-icon">
+                    <span class="dollar-sign">$</span>
+                    <input type="text" inputmode="decimal" pattern="^\$?\d{1,3}(,\d{3})*(\.\d{0,2})?$"
+                           class="dollar-input" name="loan_amount" id="loan_amount" placeholder="0.00" required
+                           oninput="formatDollarInput(this)"> -->
+                <!-- </div> -->
+            </div>            
+            
+            <div class="form-group">
+                <label for="discountPts">Discount Points (in $$$):</label>
+                <div class="input-with-icon">
+                    <span class="dollar-sign">$</span>
+                    <input type="text" inputmode="decimal" pattern="^\$?\d{1,3}(,\d{3})*(\.\d{0,2})?$"
+                           class="dollar-input" name="discountPts" id="discountPts" placeholder="0.00" required
+                           oninput="formatDollarInput(this)">
+                </div>
+            </div>  
+            
+            <div class="form-group">
+                <label for="pmi">Private Mortgage Insurance (monthly):</label>
+                <div class="input-with-icon">
+                    <span class="dollar-sign">$</span>
+                    <input type="text" inputmode="decimal" pattern="^\$?\d{1,3}(,\d{3})*(\.\d{0,2})?$"
+                           class="dollar-input" name="pmi" id="pmi" placeholder="0.00" required
+                           oninput="formatDollarInput(this)">
+                </div>
+            </div>  
+
+            <div class="form-group">
+                <label for="prop_tax">Property Tax (monthly):</label>
+                <div class="input-with-icon">
+                    <span class="dollar-sign">$</span>
+                    <input type="text" inputmode="decimal" pattern="^\$?\d{1,3}(,\d{3})*(\.\d{0,2})?$"
+                           class="dollar-input" name="prop_tax" id="prop_tax" placeholder="0.00" required
+                           oninput="formatDollarInput(this)">
+                </div>
+            </div>  
+
+            
             <div class="form-group"> 
-                <label>Loan Amount: <input type="number" step="0.01" name="loan_amount" required></label><br>
-                <label>Interest Rate (%): <input type="number" step="0.01" name="rate" required></label><br>
-                <label>Loan Term (years): <input type="number" name="term" required></label><br>
-                <label>Discout Points (in $$$): <input type="number" step="0.01" name="discountPts" required></label><br>
-                <label>Private Mortgage Insurance (monthly): <input type="number" step="0.01" name="pmi" required></label><br>
-                <label>Property Tax (monthly): <input type="number" step="0.01" name="prop_tax" required> </label>
+                <!-- <label>Loan Amount: <input type="number" step="0.01" name="loan_amount" required></label><br> -->
+                <!-- <label>Interest Rate (%): <input type="number" step="0.01" name="rate" required></label><br> -->
+                <!-- <label>Loan Term (years): <input type="number" name="term" required></label><br> -->
+                <!-- <label>Discout Points (in $$$): <input type="number" step="0.01" name="discountPts" required></label><br> -->
+                <!-- <label>Private Mortgage Insurance (monthly): <input type="number" step="0.01" name="pmi" required></label><br> -->
+                <!-- <label>Property Tax (monthly): <input type="number" step="0.01" name="prop_tax" required> </label> -->
                 <button type="submit" class="fixed-button" > Calculate Mortgage Payments & Tax Savings</button>
             </div>
             <a href="/firstTimeHB">Back to Tax Entries Page</a>
@@ -137,6 +250,22 @@
             <li>Total Principal Paid: ${{ results.principal_paid }}</li> -->
         <!-- </ul>
     {% endif %} -->
-
+    <script>
+    function formatDollarInput(input) {
+      // Remove all non-digit and non-decimal characters except .
+      let value = input.value.replace(/[^0-9.]/g, '');
+      // Split on decimal
+      let parts = value.split('.');
+      // Format integer part with commas
+      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      // Limit to two decimal places
+      if (parts[1]) {
+        parts[1] = parts[1].slice(0,2);
+        input.value = parts[0] + '.' + parts[1];
+      } else {
+        input.value = parts[0];
+      }
+    }
+    </script>
 </body>
 </html>
