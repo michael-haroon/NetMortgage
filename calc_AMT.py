@@ -172,7 +172,7 @@ def main():
 
     # Compute values
     income = list(range(50_000,1_500_000+1,50_000))
-    add_backs = 10000  # Example add-backs
+    add_backs = 40000  # Example add-backs
     status = 'married_filing_separately'  # Example status
     year = 2025
 

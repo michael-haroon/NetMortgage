@@ -21,6 +21,23 @@ app = Flask(__name__)
 
 # Global dictionary to store tax and loan data
 tax_data = {}
+# tax data keys are: 
+#         'fileStatus'              --> Filing Status
+#         'itemize_Flag'            --> flag indicating whether filer itemized in previous filing ("YES") or not "NO" 
+#         'amt_Flag'                --> flag indicating whether filer paid AMT in previous filing ("YES") or not "NO"
+#         'amt_Income'              --> Alternative Minimum Tax (AMT) income
+#         'amt'                     --> Alternative Minimum Tax
+#         'agi'                     --> Adjusted Gross Income (AGI)
+#         'fed_Taxable_Income'      --> Federal Taxable Income
+#         'state_local_income_tax'  --> State and Local Income Tax Paid in previous filing
+#         'state_PersonalProp_Tax'  --> State Personal Property Tax Paid in previous filing
+#         'other_Deductions'        --> Other Deductions that the filer may take when they itemize (applies only if itemize_Flag = "NO" for previous year's filing)
+#         'other_salt'              --> SALT that is separate from property tax for house in question. Calulcated as the sum of state_local_income_tax and state_PersonalProp_Tax    
+#         'fed_Income_Tax'          --> Federal Income Tax Paid in previous filing (as listed in filing)
+#         'taxes_due'               --> Taxes Due based on fed_Taxable_Income and fileStatus (as calculated by code)
+#         'salt_cap'                --> SALT cap based on AGI, filing status, and filing year (as calculated by code)
+#         'deductible_prop_tax'     --> Deductible Property Tax (as calculated by code) for house in question
+
 loan_data = {}
 loan_deduct_interest = {}
 
@@ -28,6 +45,7 @@ loan_deduct_interest = {}
 def home():
     return render_template('frontPage.html')
 
+########################################################### FIRST TIME HOME BUYER ###############################################################
 @app.route('/firstTimeHB', methods=['GET','POST'])
 def firstTimeHB():
     return render_template('firstTimeHB.html')
@@ -54,7 +72,6 @@ def submit():
             if tax_data['agi']:
                 tax_data['agi'] = tax_data['agi'].replace(',', '').replace('$', '')
                 tax_data['agi'] = float(tax_data['agi'])
-            # tax_data['agi'] = float(request.form.get('agi'))
             tax_data['fed_Taxable_Income'] = request.form.get('fed_Taxable_Income')
             if tax_data['fed_Taxable_Income']:
                 tax_data['fed_Taxable_Income'] = tax_data['fed_Taxable_Income'].replace(',', '').replace('$', '')
@@ -74,6 +91,7 @@ def submit():
             tax_data['other_salt'] = tax_data['state_local_income_tax'] + tax_data['state_PersonalProp_Tax'] 
 
     elif tax_data['itemize_Flag'] == "NO":
+        tax_data['amt_Flag'] = "NO"
         tax_data['agi'] = request.form.get('agi_NoItemizing')
         if tax_data['agi']:
             tax_data['agi'] = tax_data['agi'].replace(',', '').replace('$', '')
@@ -101,7 +119,12 @@ def submit():
         tax_data['other_salt'] = tax_data['state_local_income_tax'] + tax_data['state_PersonalProp_Tax'] 
 
 
-
+    print("filing status: ", tax_data['fileStatus'])
+    print("Itemize Flag: ", tax_data['itemize_Flag'])
+    
+    print("State & Local Income Tax: ", tax_data['state_local_income_tax'])
+    print("State Personal Property Tax: ", tax_data['state_PersonalProp_Tax'])
+    print("AGI: ", tax_data['agi'])   
     # Calculate other_salt only if both components are available
     # state_local_income_tax = tax_data.get('state_local_income_tax', 0) 
     # state_PersonalProp_Tax = tax_data.get('state_PersonalProp_Tax', 0)
@@ -119,12 +142,9 @@ def submit():
     # tax_data['state_PersonalProp_Tax'] = request.form.get('state_PersonalProp_Tax')
     # tax_data['fed_income_tax'] = request.form.get('fed_income_tax')
     # tax_data['other_Deductions'] = request.form.get('other_Deductions')
-    print("filing status: ", tax_data['fileStatus'])
+    
     #print("federal taxable Income: ", tax_data['fed_Taxable_Income'])
-    print("Itemize Flag: ", tax_data['itemize_Flag'])
-    print("State & Local Income Tax: ", tax_data['state_local_income_tax'])
-    print("State Personal Property Tax: ", tax_data['state_PersonalProp_Tax'])   
-    print("AGI: ", tax_data['agi'])
+
     tax_data['taxes_due'] = calculate_tax(tax_data['fed_Taxable_Income'], tax_data['fileStatus'])
     
     return redirect(url_for('loan_form'))
