@@ -15,77 +15,85 @@ AMT rates: 26% up to $221,300 of AMT base, 28% above that.
 
 Regular tax brackets for 2025 are predefined here; adjust if IRS updates.
 """
-
+# https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2025
+# https://taxfoundation.org/data/all/federal/2025-tax-brackets/
 AMT_PARAMETERS = {
     2025: {
         'exemption': {
-            'single': 88100,
-            'married_filing_jointly': 137000,
-            'surviving_spouse': 137000,
-            'married_filing_separately': 68500,
-            'head_of_household': 88100
+            'single': 88_100,
+            'married_filing_jointly': 137_000,
+            'surviving_spouse': 137_000,
+            'married_filing_separately': 68_500,
+            'head_of_household': 88_100
         },
         'phase_out_start': {
-            'single': 626350,
-            'married_filing_jointly': 1252700,
-            'surviving_spouse': 1252700,
-            'married_filing_separately': 626350,
-            'head_of_household': 626350
+            'single': 626_350,
+            'married_filing_jointly': 1_252_700,
+            'surviving_spouse': 1_252_700,
+            'married_filing_separately': 626_350,
+            'head_of_household': 626_350
         },
-        'threshold_26': 221300,
+        'threshold_26':  {
+            'single': 239_100,
+            'married_filing_jointly': 239_100,
+            'surviving_spouse': 239_100,
+            'married_filing_separately': 119_550,
+            'head_of_household': 239_100
+        },
         'rates': {
             'low': 0.26,
             'high': 0.28
         }
     }
 }
-
+# https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2025
+# https://www.ameriprise.com/financial-goals-priorities/taxes/retirement-limits-tax-brackets
 REGULAR_TAX_BRACKETS = {
     2025: {
         'single': [
-            (11000, 0.10),
-            (44725, 0.12),
-            (95375, 0.22),
-            (182100, 0.24),
-            (231250, 0.32),
-            (578125, 0.35),
+            (11_925, 0.10),
+            (48_475, 0.12),
+            (103_350, 0.22),
+            (197_300, 0.24),
+            (250_525, 0.32),
+            (626_350, 0.35),
             (float('inf'), 0.37),
         ],
         'married_filing_jointly': [
-            (22000, 0.10),
-            (89450, 0.12),
-            (190750, 0.22),
-            (364200, 0.24),
-            (462500, 0.32),
-            (693750, 0.35),
+            (23_850, 0.10),
+            (96_950, 0.12),
+            (206_700, 0.22),
+            (394_600, 0.24),
+            (501_050, 0.32),
+            (751_600, 0.35),
             (float('inf'), 0.37),
         ],
         'surviving_spouse': [
-            (22000, 0.10),
-            (89450, 0.12),
-            (190750, 0.22),
-            (364200, 0.24),
-            (462500, 0.32),
-            (693750, 0.35),
+            (23_850, 0.10),
+            (96_950, 0.12),
+            (206_700, 0.22),
+            (394_600, 0.24),
+            (501_050, 0.32),
+            (751_600, 0.35),
             (float('inf'), 0.37),
         ],
 
         'married_filing_separately': [
-            (11000, 0.10),
-            (44725, 0.12),
-            (95375, 0.22),
-            (182100, 0.24),
-            (231250, 0.32),
-            (346875, 0.35),
+            (11_925, 0.10),
+            (48_475, 0.12),
+            (103_350, 0.22),
+            (197_300, 0.24),
+            (250_525, 0.32),
+            (375_800, 0.35),
             (float('inf'), 0.37),
         ],
         'head_of_household': [
-            (15700, 0.10),
-            (59850, 0.12),
-            (95350, 0.22),
-            (182100, 0.24),
-            (231250, 0.32),
-            (578100, 0.35),
+            (17_000, 0.10),
+            (64_850, 0.12),
+            (103_350, 0.22),
+            (197_300, 0.24),
+            (250_500, 0.32),
+            (626_350, 0.35),
             (float('inf'), 0.37),
         ]
     }
@@ -118,7 +126,7 @@ def compute_amt(liability_income, status, phase_out_rate, year):
     params = AMT_PARAMETERS[year]
     exem = params['exemption'][status]
     phase_start = params['phase_out_start'][status]
-    threshold = params['threshold_26']
+    threshold = params['threshold_26'][status]
     low_rate = params['rates']['low']
     high_rate = params['rates']['high']
 
@@ -171,9 +179,9 @@ def main():
     #     return
 
     # Compute values
-    income = list(range(50_000,1_500_000+1,50_000))
-    add_backs = 40000  # Example add-backs
-    status = 'married_filing_separately'  # Example status
+    income = list(range(50_000,2_500_000+1,50_000))
+    add_backs = 31_500  # Example add-backs
+    status = 'married_filing_jointly'  # Example status
     year = 2025
 
     phase_out_rate = 0.25  # 25% phase-out rate for exemption
@@ -202,7 +210,8 @@ def main():
     #print(f" Regular tax liability: ${regular_tax:,.2f}")
     print("regular tax", regular_tax)
     print("AMT Taxes Due", amt_tax)
-
+    print(type(AMT_PARAMETERS))
+    
     plt.plot(income, regular_tax, label='Regular Tax', marker='o')
     plt.plot(income, amt_tax, label='AMT Tax', marker='x')
     plt.xlabel('Taxable Income ($)')

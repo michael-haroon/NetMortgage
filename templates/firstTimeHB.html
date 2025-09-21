@@ -195,7 +195,7 @@
           </select>
           <span class="question-mark" onclick="toggleExplanation('explanation2')">❓</span>
           <div id="explanation2" class="explanation">
-            PLACE HOLDER - WHERE TO LOOK TO KNOW IF AMT WAS PAID
+            You paid AMT if you have a Form 6251 included in your tax return.
           </div>
         </div>
         <!-- AMT YES group -->
@@ -207,11 +207,10 @@
               <input type="text" inputmode="decimal" pattern="^\$?\d{1,3}(,\d{3})*(\.\d{0,2})?$"
                      class="dollar-input" name="AMT_Income" id="AMT_Income" placeholder="0.00" required
                      oninput="formatDollarInput(this)">
-              <!-- <input type="number" step="0.01" id="AMT_Income" name="AMT_Income" placeholder="enter number" required> -->
               <span class="question-mark" onclick="toggleExplanation('explanation3')">❓</span>
             </div>
             <div id="explanation3" class="explanation">
-              PLACE HOLDER - WHERE TO FIND THIS INFO ON TAX RETURN
+              Refer to Form 6251, Line #4.
             </div>
           </div>
           <div class="form-group">
@@ -221,11 +220,10 @@
               <input type="text" inputmode="decimal" pattern="^\$?\d{1,3}(,\d{3})*(\.\d{0,2})?$"
                      class="dollar-input" name="AMT" id="AMT" placeholder="0.00" required
                      oninput="formatDollarInput(this)">              
-              <!-- <input type="number" step="0.01" id="AMT" name="AMT" placeholder="enter number" required> -->
               <span class="question-mark" onclick="toggleExplanation('explanation4')">❓</span>
             </div>
             <div id="explanation4" class="explanation">
-              PLACE HOLDER - WHERE TO FIND THIS INFO ON TAX RETURN
+              Refer to Form 6251, Line #11.
             </div>
           </div>
         </div>
@@ -238,10 +236,9 @@
               <input type="text" inputmode="decimal" pattern="^\$?\d{1,3}(,\d{3})*(\.\d{0,2})?$"
                      class="dollar-input" name="agi" id="agi" placeholder="0.00" required
                      oninput="formatDollarInput(this)">
-              <!-- <input type="number" step="0.01" id="agi" name="agi" placeholder="enter number" required> -->
               <span class="question-mark" onclick="toggleExplanation('explanation5')">❓</span>
             </div>
-            <div id="explanation5" class="explanation">
+            <div id="explanation6" class="explanation">
               Refer to Form 1040, Line #11.
             </div>
           </div>  
@@ -252,10 +249,9 @@
               <input type="text" inputmode="decimal" pattern="^\$?\d{1,3}(,\d{3})*(\.\d{0,2})?$"
                      class="dollar-input" name="fed_Taxable_Income" id="fed_Taxable_Income" placeholder="0.00" required
                      oninput="formatDollarInput(this)">              
-              <!-- <input type="number" step="0.01" id="fed_Taxable_Income" name="fed_Taxable_Income" placeholder="enter number" required> -->
-              <span class="question-mark" onclick="toggleExplanation('explanation6')">❓</span>
+               <span class="question-mark" onclick="toggleExplanation('explanation6')">❓</span>
             </div>
-            <div id="explanation6" class="explanation">
+            <div id="explanation7" class="explanation">
               Refer to Form 1040, Line #15.
             </div>
           </div>                  
@@ -266,10 +262,9 @@
               <input type="text" inputmode="decimal" pattern="^\$?\d{1,3}(,\d{3})*(\.\d{0,2})?$"
                      class="dollar-input" name="state_income_tax" id="state_income_tax" placeholder="0.00" required
                      oninput="formatDollarInput(this)">        
-              <!-- <input type="number" step="0.01" id="state_income_tax" name="state_income_tax" placeholder="enter number" required> -->
-              <span class="question-mark" onclick="toggleExplanation('explanation7')">❓</span>
+                <span class="question-mark" onclick="toggleExplanation('explanation7')">❓</span>
             </div>
-            <div id="explanation7" class="explanation">
+            <div id="explanation8" class="explanation">
               Refer to Form 1040 >> Schedule A >> "Taxes You Paid" Section >> Line #5a
             </div>
           </div>         
@@ -280,10 +275,9 @@
               <input type="text" inputmode="decimal" pattern="^\$?\d{1,3}(,\d{3})*(\.\d{0,2})?$"
                      class="dollar-input" name="state_PersonalProp_Tax" id="state_PersonalProp_Tax" placeholder="0.00" required
                      oninput="formatDollarInput(this)">                
-              <!-- <input type="number" step="0.01" id="state_PersonalProp_Tax" name="state_PersonalProp_Tax" placeholder="enter number" required> -->
-              <span class="question-mark" onclick="toggleExplanation('explanation8')">❓</span>
+               <span class="question-mark" onclick="toggleExplanation('explanation8')">❓</span>
             </div>
-            <div id="explanation8" class="explanation">
+            <div id="explanation9" class="explanation">
               Refer to Form 1040 >> Schedule A >> "Taxes You Paid" Section >> Line #5c
             </div>
           </div>                
@@ -294,13 +288,25 @@
               <input type="text" inputmode="decimal" pattern="^\$?\d{1,3}(,\d{3})*(\.\d{0,2})?$"
                      class="dollar-input" name="fed_income_tax" id="fed_income_tax" placeholder="0.00" required
                      oninput="formatDollarInput(this)">  
-              <!-- <input type="number" step="0.01" id="fed_income_tax" name="fed_income_tax" placeholder="enter number" required> -->
-              <span class="question-mark" onclick="toggleExplanation('explanation9')">❓</span>
+               <span class="question-mark" onclick="toggleExplanation('explanation9')">❓</span>
             </div>
-            <div id="explanation9" class="explanation">
+            <div id="explanation10" class="explanation">
               PLACEHOLDER - FIND WHERE TO LOOK FOR THIS ON TAX RETURN
             </div>
-          </div>      
+          </div>  
+          <div class="form-group">
+            <label for="AMT_addback">Enter "Addback" Amount to Alternative Minimum Tax Paid (AMT):</label>
+            <div class="input-with-icon">
+              <span class="dollar-sign">$</span>
+              <input type="text" inputmode="decimal" pattern="^\$?\d{1,3}(,\d{3})*(\.\d{0,2})?$"
+                     class="dollar-input" name="AMT_addback" id="AMT_addback" placeholder="0.00" required
+                     oninput="formatDollarInput(this)">              
+              <span class="question-mark" onclick="toggleExplanation('explanation4')">❓</span>
+            </div>
+            <div id="explanation5" class="explanation">
+              Additions to AMT EXCLUDING state and local taxes. In the vast majority of cases this will be zero.
+            </div>
+          </div>    
         </div>
       </div>
 
@@ -313,10 +319,9 @@
             <input type="text" inputmode="decimal" pattern="^\$?\d{1,3}(,\d{3})*(\.\d{0,2})?$"
                    class="dollar-input" name="agi_NoItemizing" id="agi_NoItemizing" placeholder="0.00" required
                    oninput="formatDollarInput(this)">  
-            <!-- <input type="number" step="0.01" id="agi_NoItemizing" name="agi_NoItemizing" placeholder="enter number" required> -->
-            <span class="question-mark" onclick="toggleExplanation('explanation10')">❓</span>
+             <span class="question-mark" onclick="toggleExplanation('explanation10')">❓</span>
           </div>
-          <div id="explanation10" class="explanation">
+          <div id="explanation11" class="explanation">
             Refer to Form 1040, Line #11.
           </div>
         </div>
@@ -327,10 +332,9 @@
             <input type="text" inputmode="decimal" pattern="^\$?\d{1,3}(,\d{3})*(\.\d{0,2})?$"
                    class="dollar-input" name="fed_Taxable_Income_NoItemizing" id="fed_Taxable_Income_NoItemizing" placeholder="0.00" required
                    oninput="formatDollarInput(this)">              
-            <!-- <input type="number" step="0.01" id="fed_Taxable_Income_NoItemizing" name="fed_Taxable_Income_NoItemizing" placeholder="enter number" required> -->
-            <span class="question-mark" onclick="toggleExplanation('explanation11')">❓</span>
+             <span class="question-mark" onclick="toggleExplanation('explanation11')">❓</span>
           </div>  
-          <div id="explanation11" class="explanation">
+          <div id="explanation12" class="explanation">
             Refer to Form 1040, Line #15.
           </div>
         </div>
@@ -341,10 +345,8 @@
             <input type="text" inputmode="decimal" pattern="^\$?\d{1,3}(,\d{3})*(\.\d{0,2})?$"
                    class="dollar-input" name="state_income_tax_NoItemizing" id="state_income_tax_NoItemizing" placeholder="0.00" required
                    oninput="formatDollarInput(this)">             
-            <!-- <input type="number" id="state_income_tax_NoItemizing" name="state_income_tax_NoItemizing" placeholder="enter number " required><br> -->
-            <span class="question-mark" onclick="toggleExplanation('explanation12')">❓</span>
-          </div>
-          <div id="explanation12" class="explanation">
+           </div>
+          <div id="explanation13" class="explanation">
             PLACE HOLDER - MAKE A NOTE THAT THIS IS NOT IN THE TAX RETURN, SINCE INDIVIDUAL DID NOT ITEMIZE
           </div>
         </div>
@@ -355,10 +357,8 @@
             <input type="text" inputmode="decimal" pattern="^\$?\d{1,3}(,\d{3})*(\.\d{0,2})?$"
                    class="dollar-input" name="state_PersonalProp_Tax_NoItemizing" id="state_PersonalProp_Tax_NoItemizing" placeholder="0.00" required
                    oninput="formatDollarInput(this)">       
-            <!-- <input type="number" id="state_PersonalProp_Tax_NoItemizing" name="state_PersonalProp_Tax_NoItemizing" placeholder="enter number " required><br> -->
-            <span class="question-mark" onclick="toggleExplanation('explanation13')">❓</span>
-          </div>
-          <div id="explanation13" class="explanation">
+           </div>
+          <div id="explanation14" class="explanation">
             PLACE HOLDER - MAKE A NOTE THAT THIS IS NOT IN THE TAX RETURN, SINCE INDIVIDUAL DID NOT ITEMIZE
           </div>
         </div>
@@ -369,10 +369,9 @@
             <input type="text" inputmode="decimal" pattern="^\$?\d{1,3}(,\d{3})*(\.\d{0,2})?$"
                    class="dollar-input" name="other_Deductions_NoItemizing" id="other_Deductions_NoItemizing" placeholder="0.00" required
                    oninput="formatDollarInput(this)">                   
-            <!-- <input type="number" id="other_Deductions_NoItemizing" name="other_Deductions_NoItemizing" placeholder="enter number " required><br> -->
-            <span class="question-mark" onclick="toggleExplanation('explanation14')">❓</span>
+             <span class="question-mark" onclick="toggleExplanation('explanation14')">❓</span>
           </div>
-          <div id="explanation14" class="explanation">
+          <div id="explanation15" class="explanation">
             PLACE HOLDER - MAKE A NOTE THAT THIS IS NOT IN THE TAX RETURN, SINCE INDIVIDUAL DID NOT ITEMIZE
           </div>
         </div>
@@ -383,10 +382,9 @@
             <input type="text" inputmode="decimal" pattern="^\$?\d{1,3}(,\d{3})*(\.\d{0,2})?$"
                    class="dollar-input" name="other_Deductions_NoItemizing" id="other_Deductions_NoItemizing" placeholder="0.00" required
                    oninput="formatDollarInput(this)">               
-            <!-- <input type="number" id="fed_income_tax_NoItemizing" name="fed_income_tax_NoItemizing" placeholder="enter number " required><br> -->
-            <span class="question-mark" onclick="toggleExplanation('explanation15')">❓</span>
+             <span class="question-mark" onclick="toggleExplanation('explanation15')">❓</span>
           </div>
-          <div id="explanation15" class="explanation">
+          <div id="explanation16" class="explanation">
             Refer to Form 1040 >> Schedule A >> "Taxes You Paid" Section >> Line #5a
           </div>
         </div>
