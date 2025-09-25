@@ -10,6 +10,7 @@ import webbrowser
 import threading
 import os
 from taxCalc import calculate_tax
+from calc_AMT import compute_amt
 from calc_deduct_loan_interest import calculate_loan
 from calc_salt_cap import salt_cap_obbba    
 from calc_deduct_prop_tax import calculate_prop_tax_deduction
@@ -37,9 +38,19 @@ tax_data = {}
 #         'taxes_due'               --> Taxes Due based on fed_Taxable_Income and fileStatus (as calculated by code)
 #         'salt_cap'                --> SALT cap based on AGI, filing status, and filing year (as calculated by code)
 #         'deductible_prop_tax'     --> Deductible Property Tax (as calculated by code) for house in question
+#         'amt_addback'             --> AMT addback (as calculated by code) for house in question
 
 loan_data = {}
 loan_deduct_interest = {}
+std_deductions = {         # https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2025
+    2025: {
+            'single': 15_000,
+            'married_filing_jointly': 30_000,
+            'surviving_spouse': 30_000,
+            'married_filing_separately': 15_000,
+            'head_of_household': 22_500
+    }
+}
 
 @app.route('/')
 def home():
@@ -67,6 +78,8 @@ def submit():
             if tax_data['amt']:
                 tax_data['amt'] = tax_data['amt'].replace(',', '').replace('$', '')
                 tax_data['amt'] = float(tax_data['amt'])
+            tax_data['amt_addback'] = 0
+            
         elif tax_data['amt_Flag'] == "NO":
             tax_data['agi'] = request.form.get('agi')
             if tax_data['agi']:
@@ -88,7 +101,12 @@ def submit():
             if tax_data['state_PersonalProp_Tax']:
                 tax_data['state_PersonalProp_Tax'] = tax_data['state_PersonalProp_Tax'].replace(',', '').replace('$', '')
                 tax_data['state_PersonalProp_Tax'] = float(tax_data['state_PersonalProp_Tax'])
-            tax_data['other_salt'] = tax_data['state_local_income_tax'] + tax_data['state_PersonalProp_Tax'] 
+            tax_data['amt_addback'] = request.form.get('amt_addback')
+            if tax_data['amt_addback']:
+                tax_data['amt_addback'] = tax_data['amt_addback'].replace(',', '').replace('$', '')
+                tax_data['amt_addback'] = float(tax_data['amt_addback'])
+            tax_data['other_salt'] = tax_data['state_local_income_tax'] + tax_data['state_PersonalProp_Tax']
+
 
     elif tax_data['itemize_Flag'] == "NO":
         tax_data['amt_Flag'] = "NO"
@@ -116,15 +134,23 @@ def submit():
         if tax_data['other_Deductions']:
             tax_data['other_Deductions'] = tax_data['other_Deductions'].replace(',', '').replace('$', '')
             tax_data['other_Deductions'] = float(tax_data['other_Deductions'])
-        tax_data['other_salt'] = tax_data['state_local_income_tax'] + tax_data['state_PersonalProp_Tax'] 
+        tax_data['other_salt'] = tax_data['state_local_income_tax'] + tax_data['state_PersonalProp_Tax']
+        tax_data['amt_addback'] = std_deductions[2025][tax_data['fileStatus']]        # Seems to be the case, based on Form 6251 line 2a  
+    
+    if not tax_data.get('amt_Income'):  # If amt_Income was not set (i.e., amt_Flag was "NO"), 
+        if tax_data['itemize_Flag'] == "YES":  # set amt_Income to taxable income + other_salt + amt_addback if itemized last year
+            tax_data['amt_Income'] = tax_data['fed_Taxable_Income'] + tax_data['other_salt'] + tax_data['amt_addback']
+        elif tax_data['itemize_Flag'] == "NO":  # set amt_Income to taxable income + std_deductions if did not itemize last year
+            tax_data['amt_Income'] = tax_data['fed_Taxable_Income'] + std_deductions[2025][tax_data['fileStatus']]
 
-
+    print("AMT Addback: ", tax_data['amt_addback'])
+    print("AMT Income: ", tax_data['amt_Income'])
     print("filing status: ", tax_data['fileStatus'])
     print("Itemize Flag: ", tax_data['itemize_Flag'])
     
-    print("State & Local Income Tax: ", tax_data['state_local_income_tax'])
-    print("State Personal Property Tax: ", tax_data['state_PersonalProp_Tax'])
-    print("AGI: ", tax_data['agi'])   
+    # print("State & Local Income Tax: ", tax_data['state_local_income_tax'])
+    # print("State Personal Property Tax: ", tax_data['state_PersonalProp_Tax'])
+    # print("AGI: ", tax_data['agi'])   
     # Calculate other_salt only if both components are available
     # state_local_income_tax = tax_data.get('state_local_income_tax', 0) 
     # state_PersonalProp_Tax = tax_data.get('state_PersonalProp_Tax', 0)
@@ -145,7 +171,7 @@ def submit():
     
     #print("federal taxable Income: ", tax_data['fed_Taxable_Income'])
 
-    tax_data['taxes_due'] = calculate_tax(tax_data['fed_Taxable_Income'], tax_data['fileStatus'])
+    # tax_data['taxes_due'] = calculate_tax(tax_data['fed_Taxable_Income'], tax_data['fileStatus'])
     
     return redirect(url_for('loan_form'))
 
