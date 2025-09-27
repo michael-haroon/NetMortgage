@@ -9,5 +9,6 @@ pmi = 0  # annual PMI cost
 filing_status = 'married_filing_jointly'  # Example filing status, can be 'single', 'married', etc.
 
 # Calculate the loan details
-results = calculate_loan(loan_amount, rate, term, pmi, filing_status)
-print("returned value: ", results)
+loan_deduct_interest, mortgage_payment = calculate_loan(loan_amount, rate, term, filing_status)
+print("Loan Deductible Interest: ", loan_deduct_interest)
+print("Monthly Mortgage Payment: ", mortgage_payment)

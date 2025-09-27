@@ -6,10 +6,10 @@
 #    & 375,000 for married filing separately
  
 
-def calculate_loan(loan_amount, rate, term, pmi, filing_status):
+def calculate_loan(loan_amount, rate, term, filing_status):
     monthly_rate = rate / 100 / 12
     months = term * 12
-    monthly_pmi = pmi / 12
+    # monthly_pmi = pmi / 12
 
     interest = []
     principal_paid = []
@@ -19,7 +19,7 @@ def calculate_loan(loan_amount, rate, term, pmi, filing_status):
         monthly_payment = loan_amount / months
     else:
         monthly_payment = loan_amount * (monthly_rate * (1 + monthly_rate) ** months) / ((1 + monthly_rate) ** months - 1)
-    monthly_payment += monthly_pmi
+    #monthly_payment += monthly_pmi
 
     total_interest = 0
     total_principal = 0
@@ -27,7 +27,7 @@ def calculate_loan(loan_amount, rate, term, pmi, filing_status):
 
     for i in range(1, 12 + 1):  # Year #1 Interest
         interest.append (balance * monthly_rate)
-        principal_paid.append(monthly_payment - interest[i-1] - monthly_pmi)
+        principal_paid.append(monthly_payment - interest[i-1]) # - monthly_pmi)
         #principal_paid[i] = monthly_payment - interest[i] - monthly_pmi
         total_interest += interest[i-1]
         total_principal += principal_paid[i-1]
@@ -48,7 +48,7 @@ def calculate_loan(loan_amount, rate, term, pmi, filing_status):
     print("deductible mortgage interest paid in Year #1", yr1_total_interest_deduction)
 
 
-    return round(yr1_total_interest_deduction, 2)      
+    return round(yr1_total_interest_deduction, 2), round(monthly_payment, 2)      
     # return {
     #     "balance": f"{balance:,.2f}",
     #     "interest_paid": f"{total_interest:,.2f}",

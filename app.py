@@ -175,9 +175,11 @@ def submit():
     
     return redirect(url_for('loan_form'))
 
-# The following Function is used for Loan Form Calculation
+# The following Function is used for loan form calculations. 
+# Towards the end of the function, it computes loan payments & tax savings, and redirects to results page, where this info is displayed.
 @app.route("/calculate", methods=["POST"])
 def calculate():
+    # COLLECTING LOAN DATA FROM FORM
     loan_data['loan_amount'] = request.form.get('loan_amount')
     if loan_data['loan_amount']:
         loan_data['loan_amount'] = loan_data['loan_amount'].replace(',', '').replace('$', '')
@@ -200,21 +202,35 @@ def calculate():
     
     loan_data['rate'] = float(request.form.get('rate'))
     loan_data['term'] = float(request.form.get('term'))
-
-    loan_deduct_interest = calculate_loan(
+    
+    ######### CALCULATING LOAN PAYMENTS & TAX SAVINGS #########       
+    # 1. Calculate deductible loan interest & monthly mortgage payment
+    loan_deduct_interest, mortgage_payment = calculate_loan(
         loan_data['loan_amount'],
         loan_data['rate'],
         loan_data['term'],
-        loan_data['pmi'],
         tax_data['fileStatus']
     )
-    print("propety taxes: ", loan_data['prop_tax'])
-    tax_data['salt_cap'] = salt_cap_obbba(tax_data['agi'], tax_data['fileStatus'], 2025) # Note: ASSUMES AGI IS MAGI!!
-    tax_data['deductible_prop_tax'] = calculate_prop_tax_deduction(loan_data['prop_tax'],tax_data['salt_cap'], tax_data['other_salt'])
+    print("Deductible Loan Interest: ", loan_deduct_interest)
+    print("Monthly Mortgage Payment: ", mortgage_payment) 
     
-    print(f"SALT cap for {tax_data['fileStatus']} filer with ${tax_data['agi']} MAGI: ${tax_data['salt_cap']}")
-    print(f"Deductible property tax: ${tax_data['deductible_prop_tax']}")
-    print(f"Tax due for {tax_data['fileStatus']} filer with ${tax_data['fed_Taxable_Income']} income: ${tax_data['taxes_due']}")
+    # 2. Calculate deductible PMI
+    # pmi_deduct = calculate_loan(
+    #     loan_data['loan_amount'],
+    #     loan_data['rate'],
+    #     loan_data['term'],
+    #     tax_data['fileStatus']
+    # )
+    
+    #if tax_data['amt_Flag'] == "NO":
+
+    #print("propety taxes: ", loan_data['prop_tax'])
+    # tax_data['salt_cap'] = salt_cap_obbba(tax_data['agi'], tax_data['fileStatus'], 2025) # Note: ASSUMES AGI IS MAGI!!
+    # tax_data['deductible_prop_tax'] = calculate_prop_tax_deduction(loan_data['prop_tax'],tax_data['salt_cap'], tax_data['other_salt'])
+    
+    # print(f"SALT cap for {tax_data['fileStatus']} filer with ${tax_data['agi']} MAGI: ${tax_data['salt_cap']}")
+    # print(f"Deductible property tax: ${tax_data['deductible_prop_tax']}")
+    # print(f"Tax due for {tax_data['fileStatus']} filer with ${tax_data['fed_Taxable_Income']} income: ${tax_data['taxes_due']}")
     return render_template('results_simple.html', tax_data=tax_data)
     #return redirect(url_for('results_simple'))
 
