@@ -40,8 +40,17 @@ tax_data = {}
 #         'deductible_prop_tax'     --> Deductible Property Tax (as calculated by code) for house in question
 #         'amt_addback'             --> AMT addback (as calculated by code) for house in question
 
+
 loan_data = {}
-loan_deduct_interest = {}
+
+homeowner_deductions = {}
+# homeowner keys are: 
+#         'deduct_loan_int'         --> Portion of loan interest (in year #1) that is deductible from federal income taxes
+#         'deduct_prop_tax'         --> Portion of property taxes that is deductible from federal income taxes 
+#         'deduct_pmi'              --> Portion of PMI that is deductible from federal income taxes
+
+
+
 std_deductions = {         # https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2025
     2025: {
             'single': 15_000,
@@ -211,17 +220,44 @@ def calculate():
         loan_data['term'],
         tax_data['fileStatus']
     )
-    print("Deductible Loan Interest: ", loan_deduct_interest)
-    print("Monthly Mortgage Payment: ", mortgage_payment) 
+    homeowner_deductions['deduct_loan_int'] = loan_deduct_interest
+    loan_data['monthly_payment'] = mortgage_payment
+
+    print("Deductible Loan Interest (paid in Year #1): ", homeowner_deductions['deduct_loan_int'])
+    print("Monthly Mortgage Payment: ", loan_data['monthly_payment']) 
     
     # 2. Calculate deductible PMI
-    # pmi_deduct = calculate_loan(
-    #     loan_data['loan_amount'],
-    #     loan_data['rate'],
-    #     loan_data['term'],
-    #     tax_data['fileStatus']
-    # )
+    if tax_data['amt_Flag'] == "YES":
+        tax_data['agi'] = tax_data['amt_Income']  # If filer paid AMT last year, use AMT income as AGI. 
+                                                  # this is an approximation, but is unlikely to cause any issues, 
+                                                  # since AMT filers will likely never qualify for PMI deductions.
+                                                  # However, it may be worth revisiting at some point
+    pmi_deduct = pmi_deduction(
+        tax_data['agi'],
+        tax_data['fileStatus'],
+        2026,  # Deduction applies for 2026 onward
+        loan_data['pmi'] * 12 # if loan_data.get('pmi') else 0  # Total PMI paid annually
+    )
+    homeowner_deductions['pmi_deduct'] = pmi_deduct
+    print("Deductible PMI payments (annual): ", homeowner_deductions['pmi_deduct'])
+
+    # 3. Calculate deductible property taxes
+    homeowner_deductions['salt_cap'] = salt_cap_obbba(
+        tax_data['agi'], # Note: ASSUMES AGI IS MAGI!! NEED TO FIX IF WE WANT TO BE PRECISE
+        tax_data['fileStatus'],
+        2025  
+    )
+    if tax_data['amt_Flag'] == "NO" :
+        # Only need to calcualte this if filer did NOT pay AMT
+        homeowner_deductions['deduct_prop_tax'] = calculate_prop_tax_deduction(
+            loan_data['prop_tax'],
+            homeowner_deductions['salt_cap'],
+            tax_data['other_salt']
+        )
+        print ("SALT cap: ", homeowner_deductions['salt_cap'])
+        print("Deductible Property Tax: ", homeowner_deductions['deduct_prop_tax'])
     
+    # 4. Calculate AMT Income after house purchase
     #if tax_data['amt_Flag'] == "NO":
 
     #print("propety taxes: ", loan_data['prop_tax'])

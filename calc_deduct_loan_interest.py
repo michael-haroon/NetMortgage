@@ -44,8 +44,8 @@ def calculate_loan(loan_amount, rate, term, filing_status):
         else:
             yr1_total_interest_deduction = total_interest
 
-    print(f"Monthly payment is: {monthly_payment}") 
-    print("deductible mortgage interest paid in Year #1", yr1_total_interest_deduction)
+    # print(f"Monthly payment is: {monthly_payment}") 
+    # print("deductible mortgage interest paid in Year #1", yr1_total_interest_deduction)
 
 
     return round(yr1_total_interest_deduction, 2), round(monthly_payment, 2)      
