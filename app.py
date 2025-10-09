@@ -24,27 +24,31 @@ app = Flask(__name__)
 # Global dictionary to store tax and loan data
 tax_data = {}
 # tax data keys are: 
-#         'fileStatus'                      --> Filing Status
-#         'itemize_Flag'                    --> flag indicating whether filer itemized in previous filing ("YES") or not "NO" 
-#         'amt_Flag'                        --> flag indicating whether filer paid AMT in previous filing ("YES") or not "NO"
-#         'amt_Income'                      --> Alternative Minimum Tax (AMT) income
-#         'amt'                             --> Alternative Minimum Tax (entered)
-#         'amt_pre_house_calculated'        --> Alternative Minimum Tax (as calculated by code) before house purchase
-#         'agi'                             --> Adjusted Gross Income (AGI)
-#         'fed_Taxable_Income'              --> Federal Taxable Income
-#         'state_local_income_tax'          --> State and Local Income Tax Paid in previous filing
-#         'state_PersonalProp_Tax'          --> State Personal Property Tax Paid in previous filing
-#         'other_Deductions'                --> Other Deductions that the filer may take when they itemize (applies only if itemize_Flag = "NO" for previous year's filing)
-#         'other_salt'                      --> SALT that is separate from property tax for house in question. Calulcated as the sum of state_local_income_tax and state_PersonalProp_Tax    
-#         'fed_Income_Tax'                  --> Federal Income Tax Paid in previous filing (as listed in filing)
-#         'taxes_due_pre_house'             --> Taxes Due based on fed_Taxable_Income and fileStatus (as calculated by code)
-#         'salt_cap'                        --> SALT cap based on AGI, filing status, and filing year (as calculated by code)
-#         'deductible_prop_tax'             --> Deductible Property Tax (as calculated by code) for house in question
-#         'amt_addback'                     --> AMT addback (as calculated by code) for house in question
-#         'amt_Income_post_house'           --> AMT income after house purchase (as calculated by code) for house in question
-#         'amt_post_house'                  --> AMT after house purchase (as calculated by code) for house in question
-#         'fed_Taxable_Income_post_house'   --> Federal Taxable Income after house purchase (as calculated by code) for house in question
-#         'taxes_due_post_house'            --> Taxes Due after house purchase (as calculated by code) for house in question
+#         'fileStatus'                      --> [user-entered value] Filing Status                                                                 
+#         'itemize_Flag'                    --> [user-entered value] Flag indicating whether filer itemized in previous filing ("YES") or not "NO" 
+#         'amt_Flag'                        --> [user-entered value] Flag indicating whether filer paid AMT in previous filing ("YES") or not "NO" 
+#         'amt_Income'                      --> [user-entered value] Alternative Minimum Tax (AMT) income                                          
+#         'amt'                             --> [user-entered value] Alternative Minimum Tax - as listed in filing
+#         'agi'                             --> [user-entered value] Adjusted Gross Income (AGI) 
+#         'fed_Taxable_Income'              --> [user-entered value] Federal Taxable Income (as listed in filing) 
+#         'state_local_income_tax'          --> [user-entered value] State and Local Income Tax Paid in previous filing 
+#         'state_PersonalProp_Tax'          --> [user-entered value] State Personal Property Tax Paid in previous filing
+#         'other_Deductions'                --> [user-entered value] Other Deductions that the filer may take when they itemize (applies only if itemize_Flag = "NO" for previous year's filing) 
+#         'fed_Income_Tax'                  --> [user-entered value] Federal Income Tax Paid in previous filing (as listed in filing)
+#         'other_salt'                      --> [calculated value] SALT that is separate from property tax for house in question. Calulcated as the sum of state_local_income_tax and state_PersonalProp_Tax    
+#         'salt_cap'                        --> [calculated value] SALT cap based on AGI, filing status, and filing year (as calculated by code)
+#         'amt_addback'                     --> [calculated OR entered value] Entered if AMT was not paid but filer itemized; set to '0' if filer paid AMT; set to std_deduction if filer did not itemize
+#         'amt_Income_post_house'           --> [calculated value] AMT income after house purchase (as calculated by code) for house in question
+#         'amt_pre_house'                   --> [calculated value] Alternative Minimum Tax (as calculated by code) before house purchase
+#         'amt_post_house'                  --> [calculated value] Alternative Minimum Tax (as calculated by code) after house purchase for house in question 
+#         'fed_Taxable_Income_post_house'   --> [calculated value] Federal Taxable Income after house purchase (as calculated by code) for house in question 
+#         'std_taxes_pre_house'             --> [calculated value] Standard (non-AMT) Taxes before house purchase, based on fed_Taxable_Income and fileStatus (as calculated by code)
+#         'std_taxes_post_house'            --> [calculated value] Standard (non-AMT) Taxes after house purchase (as calculated by code) for house in question
+#         'actual_taxes_due_post_house'     --> [calculated value] Taxes due after house (larger of std tax & AMT) 
+
+
+
+
 
 loan_data = {}
 
@@ -162,30 +166,7 @@ def submit():
     print("filing status: ", tax_data['fileStatus'])
     print("Itemize Flag: ", tax_data['itemize_Flag'])
     
-    # print("State & Local Income Tax: ", tax_data['state_local_income_tax'])
-    # print("State Personal Property Tax: ", tax_data['state_PersonalProp_Tax'])
-    # print("AGI: ", tax_data['agi'])   
-    # Calculate other_salt only if both components are available
-    # state_local_income_tax = tax_data.get('state_local_income_tax', 0) 
-    # state_PersonalProp_Tax = tax_data.get('state_PersonalProp_Tax', 0)
-    # tax_data['other_salt'] = state_local_income_tax + state_PersonalProp_Tax 
-
-    # global tax_data
-    # tax_data['fileStatus'] = request.form.get('fileStatus')
-    # tax_data['itemize_Flag'] = request.form.get('itemize_Flag')
-    # tax_data['AMT_Flag'] = request.form.get('AMT_Flag')
-    # tax_data['AMT_Income'] = request.form.get('AMT_Income')
-    # tax_data['AMT'] = request.form.get('AMT')
-    # tax_data['agi'] = request.form.get('agi')
-    # tax_data['fed_Taxable_Income'] = request.form.get('fed_Taxable_Income')
-    # tax_data['state_income_tax'] = request.form.get('state_income_tax')
-    # tax_data['state_PersonalProp_Tax'] = request.form.get('state_PersonalProp_Tax')
-    # tax_data['fed_income_tax'] = request.form.get('fed_income_tax')
-    # tax_data['other_Deductions'] = request.form.get('other_Deductions')
     
-    #print("federal taxable Income: ", tax_data['fed_Taxable_Income'])
-
-    # tax_data['taxes_due'] = calculate_tax(tax_data['fed_Taxable_Income'], tax_data['fileStatus'])
     
     return redirect(url_for('loan_form'))
 
@@ -231,6 +212,7 @@ def calculate():
     print("Deductible Loan Interest (paid in Year #1): ", homeowner_deductions['deduct_loan_int'])
     print("Monthly Mortgage Payment: ", loan_data['monthly_payment']) 
     
+
     # 2. Calculate deductible PMI
     if tax_data['amt_Flag'] == "YES":
         tax_data['agi'] = tax_data['amt_Income']  # If filer paid AMT last year, use AMT income as AGI. 
@@ -245,6 +227,7 @@ def calculate():
     )
     homeowner_deductions['pmi_deduct'] = pmi_deduct
     print("Deductible PMI payments (annual): ", homeowner_deductions['pmi_deduct'])
+
 
     # 3. Calculate deductible property taxes
     homeowner_deductions['salt_cap'] = salt_cap_obbba(
@@ -262,45 +245,63 @@ def calculate():
         print ("SALT cap: ", homeowner_deductions['salt_cap'])
         print("Deductible Property Tax: ", homeowner_deductions['deduct_prop_tax'])
     
+    elif tax_data['amt_Flag'] == "YES":
+        homeowner_deductions['deduct_prop_tax'] = 0
+        print("Deductible Property Tax: ", homeowner_deductions['deduct_prop_tax'], " (not deductible since filer paid AMT last year)")
+    
+    
     # 4. AMT Income & AMT calculations before and after house purchase
-    tax_data['amt_base_pre_house_calculated'], tax_data['amt_pre_house_calculated'] = compute_amt(
+    tax_data['amt_Income_post_house'] = tax_data['amt_Income'] - homeowner_deductions['deduct_loan_int']
+    
+    tax_data['amt_base_pre_house'], tax_data['amt_pre_house'] = compute_amt(
         tax_data['amt_Income'], 
         tax_data['fileStatus'],
         phase_out_rate = 0.25,
         year = 2025    
     )
-    tax_data['amt_Income_post_house'] = tax_data['amt_Income'] - homeowner_deductions['deduct_loan_int']
+
     tax_data['amt_base_post_house'], tax_data['amt_post_house'] = compute_amt(
         tax_data['amt_Income_post_house'], 
         tax_data['fileStatus'],
         phase_out_rate = 0.25,
         year = 2025    
     )
-    #print("AMT Base before house purchase: ", tax_data['amt_base_pre_house_calculated'])
-    #print("AMT Base after house purchase: ", tax_data['amt_base_post_house'])
-    print("AMT before house purchase: ", tax_data['amt_pre_house_calculated'])
+
+    print("AMT before house purchase: ", tax_data['amt_pre_house'])
     print("AMT after house purchase: ", tax_data['amt_post_house'])
     print("AMT Income after house purchase: ", tax_data['amt_Income_post_house'])
 
     # 5. [Standard -non-AMT] Income & taxes due calculations before and after house purchase
     if tax_data['amt_Flag'] == "NO":
-        tax_data['taxes_due_pre_house'] = calculate_tax(
-            tax_data['fed_Taxable_Income'], 
-            tax_data['fileStatus']
-        )
-        #### TO-DO: Need to account for case where itemize_Flag = "NO" and filer did NOT pay AMT last year ###
-        #### In this case, need to recalculate taxable income based on standard deduction ###
-        tax_data['fed_Taxable_Income_post_house'] = tax_data['fed_Taxable_Income'] - homeowner_deductions['deduct_loan_int'] - homeowner_deductions['deduct_prop_tax'] - homeowner_deductions['pmi_deduct']
-        tax_data['taxes_due_post_house'] = calculate_tax(
-            tax_data['fed_Taxable_Income_post_house'], 
-            tax_data['fileStatus']
-        )
+        tax_data['std_taxes_pre_house'] = calculate_tax(tax_data['fed_Taxable_Income'], tax_data['fileStatus'])
+        
+        if tax_data['itemize_Flag'] == "YES":
+            tax_data['fed_Taxable_Income_post_house'] = tax_data['fed_Taxable_Income'] - homeowner_deductions['deduct_loan_int'] - homeowner_deductions['deduct_prop_tax'] - homeowner_deductions['pmi_deduct']
+        
+        elif tax_data['itemize_Flag'] == "NO":
+            ## Compare standard deduction vs itemized deduction after house purchase ##
+            itemized_deductions_post_house = homeowner_deductions['deduct_loan_int'] + homeowner_deductions['deduct_prop_tax'] + homeowner_deductions['pmi_deduct'] + tax_data['other_Deductions'] + tax_data['other_salt']
+            standard_deduction = std_deductions[2025][tax_data['fileStatus']]
+            tax_data['fed_Taxable_Income_post_house'] = min(tax_data['fed_Taxable_Income'], tax_data['fed_Taxable_Income'] + standard_deduction - itemized_deductions_post_house)    # fed_Taxable_Income already includes standard deduction
+        
+        tax_data['std_taxes_post_house'] = calculate_tax(tax_data['fed_Taxable_Income_post_house'], tax_data['fileStatus'])
+        tax_data['actual_taxes_due_post_house'] = max(tax_data['std_taxes_post_house'], tax_data['amt_post_house'])
+
         print("Taxable Income before house purchase: ", tax_data['fed_Taxable_Income'])
         print("Taxable Income after house purchase: ", tax_data['fed_Taxable_Income_post_house'])
-        print("Taxes Due before house purchase: ", tax_data['taxes_due_pre_house'])
-        print("Taxes Due after house purchase: ", tax_data['taxes_due_post_house'])
+        print("Std Taxes before house purchase: ", tax_data['std_taxes_pre_house'])
+        print("Std Taxes after house purchase: ", tax_data['std_taxes_post_house'])
+        print("AMT after house purchase: ", tax_data['amt_post_house'])
+        print("Actual Taxes due after house purchase: ", tax_data['actual_taxes_due_post_house'])
 
-    tax_data['fed_Taxable_Income_post_house'] = tax_data['fed_Taxable_Income'] - homeowner_deductions['deduct_loan_int'] - homeowner_deductions.get('deduct_prop_tax', 0) - homeowner_deductions['pmi_deduct']
+    elif tax_data['amt_Flag'] == "YES":
+        tax_data['actual_taxes_due_post_house'] = tax_data['amt_post_house']
+        #### In this case, need to recalculate taxable income based on standard deduction ###
+        print("Actual Taxes due after house purchase: ", tax_data['actual_taxes_due_post_house'])
+
+
+
+ 
     #if tax_data['amt_Flag'] == "NO":
 
     #print("propety taxes: ", loan_data['prop_tax'])

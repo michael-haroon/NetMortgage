@@ -58,5 +58,5 @@ def salt_cap_obbba(magi: float,
     return round(reduced_cap, 2)
 
 # --- Example usage ---
-print(salt_cap_obbba(550_000, "married_filing_jointly", 2025))  # → 10000.0 (hits floor)
-print(salt_cap_obbba(450_000, "single", 2026))  # → near full cap with 1% bump
+# print(salt_cap_obbba(550_000, "married_filing_jointly", 2025))  # → 10000.0 (hits floor)
+# print(salt_cap_obbba(450_000, "single", 2026))  # → near full cap with 1% bump
