@@ -311,7 +311,7 @@ def calculate():
     # print(f"SALT cap for {tax_data['fileStatus']} filer with ${tax_data['agi']} MAGI: ${tax_data['salt_cap']}")
     # print(f"Deductible property tax: ${tax_data['deductible_prop_tax']}")
     # print(f"Tax due for {tax_data['fileStatus']} filer with ${tax_data['fed_Taxable_Income']} income: ${tax_data['taxes_due']}")
-    return render_template('results_simple.html', tax_data=tax_data)
+    return render_template('results_simple.html', tax_data=tax_data, homeowner_deductions=homeowner_deductions, loan_data=loan_data)
     #return redirect(url_for('results_simple'))
 
 @app.route('/secondHome')

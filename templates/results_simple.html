@@ -50,12 +50,38 @@
     </header>
 
     <div class="cards">
-      {% if tax_data['deductible_prop_tax'] is not none %}
+      {% if tax_data['fed_Taxable_Income'] is not none %}
       <div class="card">
-        <div class="label">Deductible Property Tax</div>
-        <div class="value" data-format="currency">{{tax_data['deductible_prop_tax']}}</div>
+        <div class="label">Federal Taxable Income (before house)</div>
+        <div class="value" data-format="currency">{{tax_data['fed_Taxable_Income']}}</div>
       </div>
       {% endif %}
+
+      {% if homeowner_deductions['deduct_loan_int'] is not none %}
+      <div class="card">
+        <div class="label">Deductible Loan Interest (after house)</div>
+        <div class="value" data-format="currency">{{homeowner_deductions['deduct_loan_int']}}</div>
+      </div>
+      {% endif %}
+
+      {% if homeowner_deductions['deduct_prop_tax'] is not none %}
+      <div class="card">
+        <div class="label">Deductible Property Tax (after house)</div>
+        <div class="value" data-format="currency">{{homeowner_deductions['deduct_prop_tax']}}</div>
+      {% endif %}
+
+      {% if homeowner_deductions['pmi_deduct'] is not none %}
+      <div class="card">
+        <div class="label">Deductible PMI (after house)</div>
+        <div class="value" data-format="currency">{{homeowner_deductions['pmi_deduct']}}</div>
+      {% endif %}
+
+      {% if tax_data['fed_Taxable_Income_after_home'] is not none %}
+      <div class="card">
+        <div class="label">Federal Taxable Income (after house)</div>
+        <div class="value" data-format="currency">{{tax_data['fed_Taxable_Income_after_home']}}</div>
+      {% endif %}
+
     </div>
   </div>
 
