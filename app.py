@@ -274,6 +274,7 @@ def calculate():
     # 5. [Standard -non-AMT] Income & taxes due calculations before and after house purchase
     if tax_data['amt_Flag'] == "NO":
         tax_data['std_taxes_pre_house'] = calculate_tax(tax_data['fed_Taxable_Income'], tax_data['fileStatus'])
+        tax_data['actual_taxes_due_pre_house'] = tax_data['std_taxes_pre_house']
         
         if tax_data['itemize_Flag'] == "YES":
             tax_data['fed_Taxable_Income_post_house'] = tax_data['fed_Taxable_Income'] - homeowner_deductions['deduct_loan_int'] - homeowner_deductions['deduct_prop_tax'] - homeowner_deductions['pmi_deduct']
@@ -295,22 +296,14 @@ def calculate():
         print("Actual Taxes due after house purchase: ", tax_data['actual_taxes_due_post_house'])
 
     elif tax_data['amt_Flag'] == "YES":
+        tax_data['actual_taxes_due_pre_house'] = tax_data['amt_pre_house']
         tax_data['actual_taxes_due_post_house'] = tax_data['amt_post_house']
         #### In this case, need to recalculate taxable income based on standard deduction ###
         print("Actual Taxes due after house purchase: ", tax_data['actual_taxes_due_post_house'])
 
-
-
- 
-    #if tax_data['amt_Flag'] == "NO":
-
-    #print("propety taxes: ", loan_data['prop_tax'])
-    # tax_data['salt_cap'] = salt_cap_obbba(tax_data['agi'], tax_data['fileStatus'], 2025) # Note: ASSUMES AGI IS MAGI!!
-    # tax_data['deductible_prop_tax'] = calculate_prop_tax_deduction(loan_data['prop_tax'],tax_data['salt_cap'], tax_data['other_salt'])
+    tax_data ['tax_savings_annual_yr1'] = tax_data['actual_taxes_due_pre_house'] - tax_data['actual_taxes_due_post_house']
+    tax_data ['avg_tax_savings_monthly_yr1'] = tax_data ['tax_savings_annual_yr1'] / 12
     
-    # print(f"SALT cap for {tax_data['fileStatus']} filer with ${tax_data['agi']} MAGI: ${tax_data['salt_cap']}")
-    # print(f"Deductible property tax: ${tax_data['deductible_prop_tax']}")
-    # print(f"Tax due for {tax_data['fileStatus']} filer with ${tax_data['fed_Taxable_Income']} income: ${tax_data['taxes_due']}")
     return render_template('results_simple.html', tax_data=tax_data, homeowner_deductions=homeowner_deductions, loan_data=loan_data)
     #return redirect(url_for('results_simple'))
 

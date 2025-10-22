@@ -56,33 +56,65 @@
         <div class="value" data-format="currency">{{tax_data['fed_Taxable_Income']}}</div>
       </div>
       {% endif %}
+    </div>
 
+    <div class="cards">     
+      {% if tax_data['fed_Taxable_Income_post_house'] is not none %}
+      <div class="card">
+        <div class="label">Federal Taxable Income (after house)</div>
+        <div class="value" data-format="currency">{{tax_data['fed_Taxable_Income_post_house']}}</div>
+      </div>
+      {% endif %}
+      
       {% if homeowner_deductions['deduct_loan_int'] is not none %}
       <div class="card">
-        <div class="label">Deductible Loan Interest (after house)</div>
+        <div class="label">Deductible Loan Interest </div>
         <div class="value" data-format="currency">{{homeowner_deductions['deduct_loan_int']}}</div>
       </div>
       {% endif %}
 
       {% if homeowner_deductions['deduct_prop_tax'] is not none %}
       <div class="card">
-        <div class="label">Deductible Property Tax (after house)</div>
+        <div class="label">Deductible Property Tax </div>
         <div class="value" data-format="currency">{{homeowner_deductions['deduct_prop_tax']}}</div>
+      </div>
       {% endif %}
-
       {% if homeowner_deductions['pmi_deduct'] is not none %}
       <div class="card">
-        <div class="label">Deductible PMI (after house)</div>
+        <div class="label">Deductible PMI </div>
         <div class="value" data-format="currency">{{homeowner_deductions['pmi_deduct']}}</div>
+      </div>  
       {% endif %}
-
-      {% if tax_data['fed_Taxable_Income_after_home'] is not none %}
+    </div>
+      
+    <div class="cards">
+      {% if tax_data['actual_taxes_due_pre_house'] is not none %}
       <div class="card">
-        <div class="label">Federal Taxable Income (after house)</div>
-        <div class="value" data-format="currency">{{tax_data['fed_Taxable_Income_after_home']}}</div>
+        
+        <div class="label">Federal Taxes Due (before house)</div>
+        <div class="value" data-format="currency">{{tax_data['actual_taxes_due_pre_house']}}</div>
+        
+        <div class="label">Federal Taxes Due (after house)</div>
+        <div class="value" data-format="currency">{{tax_data['actual_taxes_due_post_house']}}</div>
+      
+      </div>
       {% endif %}
+      
+      {% if tax_data ['tax_savings_annual_yr1'] is not none %}
+      <div class="card">
+
+        <div class="label">Federal Annual Taxes Savings (in Year # 1)</div>
+        <div class="value" data-format="currency">{{tax_data ['tax_savings_annual_yr1']}}</div>
+
+        <div class="label">Average Monthly Tax Savings (in Year # 1)</div>
+        <div class="value" data-format="currency">{{tax_data ['avg_tax_savings_monthly_yr1']}}</div>
+
+      </div>
+      {% endif %}
+      
 
     </div>
+
   </div>
 
 
