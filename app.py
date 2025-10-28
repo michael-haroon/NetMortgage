@@ -9,13 +9,14 @@ from flask import Flask, render_template, redirect, url_for, request, jsonify
 import webbrowser
 import threading
 import os
-from taxCalc import calculate_tax
+from calc_tax import calculate_tax
 from calc_AMT import compute_amt
 from calc_deduct_loan_interest import calculate_loan
 from calc_salt_cap import salt_cap_obbba    
 from calc_deduct_prop_tax import calculate_prop_tax_deduction
 from calc_deduct_pmi import pmi_deduction
-from calc_AMT import REGULAR_TAX_BRACKETS, AMT_PARAMETERS, compute_amt  
+from calc_AMT import REGULAR_TAX_BRACKETS, AMT_PARAMETERS, compute_amt
+from brackets_and_numbers import std_deductions, CURRENT_TAX_YEAR  
 
 
 # Initialize Flask application
@@ -46,7 +47,7 @@ tax_data = {}
 #         'std_taxes_post_house'            --> [calculated value] Standard (non-AMT) Taxes after house purchase (as calculated by code) for house in question
 #         'actual_taxes_due_post_house'     --> [calculated value] Taxes due after house (larger of std tax & AMT) 
 
-
+filing_year = int(CURRENT_TAX_YEAR)
 
 
 
@@ -60,15 +61,15 @@ homeowner_deductions = {}
 
 
 
-std_deductions = {         # https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2025
-    2025: {
-            'single': 15_000,
-            'married_filing_jointly': 30_000,
-            'surviving_spouse': 30_000,
-            'married_filing_separately': 15_000,
-            'head_of_household': 22_500
-    }
-}
+# std_deductions = {         # https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2025
+#     2025: {
+#             'single': 15_000,
+#             'married_filing_jointly': 30_000,
+#             'surviving_spouse': 30_000,
+#             'married_filing_separately': 15_000,
+#             'head_of_household': 22_500
+#     }
+# }
 
 @app.route('/')
 def home():
@@ -273,7 +274,7 @@ def calculate():
 
     # 5. [Standard -non-AMT] Income & taxes due calculations before and after house purchase
     if tax_data['amt_Flag'] == "NO":
-        tax_data['std_taxes_pre_house'] = calculate_tax(tax_data['fed_Taxable_Income'], tax_data['fileStatus'])
+        tax_data['std_taxes_pre_house'] = calculate_tax(tax_data['fed_Taxable_Income'], tax_data['fileStatus'], filing_year)
         tax_data['actual_taxes_due_pre_house'] = tax_data['std_taxes_pre_house']
         
         if tax_data['itemize_Flag'] == "YES":
@@ -285,7 +286,7 @@ def calculate():
             standard_deduction = std_deductions[2025][tax_data['fileStatus']]
             tax_data['fed_Taxable_Income_post_house'] = min(tax_data['fed_Taxable_Income'], tax_data['fed_Taxable_Income'] + standard_deduction - itemized_deductions_post_house)    # fed_Taxable_Income already includes standard deduction
         
-        tax_data['std_taxes_post_house'] = calculate_tax(tax_data['fed_Taxable_Income_post_house'], tax_data['fileStatus'])
+        tax_data['std_taxes_post_house'] = calculate_tax(tax_data['fed_Taxable_Income_post_house'], tax_data['fileStatus'], filing_year)
         tax_data['actual_taxes_due_post_house'] = max(tax_data['std_taxes_post_house'], tax_data['amt_post_house'])
 
         print("Taxable Income before house purchase: ", tax_data['fed_Taxable_Income'])
