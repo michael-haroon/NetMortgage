@@ -119,5 +119,42 @@ std_deductions = {
 ###############################################################################################
 
 
+####################################### AMT PARAMETERS ########################################
+# Sources: 1. https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2025
+#          2.  https://taxfoundation.org/data/all/federal/2025-tax-brackets/
+AMT_PARAMETERS = {
+    2025: {
+        'exemption': {
+            'single': 88_100,
+            'married_filing_jointly': 137_000,
+            'surviving_spouse': 137_000,
+            'married_filing_separately': 68_500,
+            'head_of_household': 88_100
+        },
+        'phase_out_start': {
+            'single': 626_350,
+            'married_filing_jointly': 1_252_700,
+            'surviving_spouse': 1_252_700,
+            'married_filing_separately': 626_350,
+            'head_of_household': 626_350
+        },
+        'threshold_26':  {
+            'single': 239_100,
+            'married_filing_jointly': 239_100,
+            'surviving_spouse': 239_100,
+            'married_filing_separately': 119_550,
+            'head_of_household': 239_100
+        },
+        'rates': {
+            'low': 0.26,
+            'high': 0.28
+        }
+    }
+}
+
+AMT_PhaseOut_Rate = 0.25  # 25% phase-out rate for exemption
+###############################################################################################
+
+
 ###################################### FILING YEAR ##############################################
 CURRENT_TAX_YEAR = '2025'

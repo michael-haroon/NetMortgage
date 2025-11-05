@@ -1,3 +1,7 @@
+from brackets_and_numbers import AMT_PARAMETERS, tax_brackets, CURRENT_TAX_YEAR, AMT_PhaseOut_Rate
+
+year = int(CURRENT_TAX_YEAR)
+
 def pmi_deduction(agi, filing_status, year, total_pmi_paid):
     """
     Calculate deductible portion of mortgage insurance premiums (PMI)
