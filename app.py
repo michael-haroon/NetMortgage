@@ -15,7 +15,7 @@ from calc_deduct_loan_interest import calculate_loan
 from calc_salt_cap import salt_cap_obbba    
 from calc_deduct_prop_tax import calculate_prop_tax_deduction
 from calc_deduct_pmi import pmi_deduction
-from calc_AMT import REGULAR_TAX_BRACKETS, AMT_PARAMETERS, compute_amt
+from calc_AMT import AMT_PARAMETERS, compute_amt
 from brackets_and_numbers import std_deductions, CURRENT_TAX_YEAR  
 
 
