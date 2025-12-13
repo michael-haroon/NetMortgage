@@ -156,5 +156,43 @@ AMT_PhaseOut_Rate = 0.25  # 25% phase-out rate for exemption
 ###############################################################################################
 
 
+###################################### PMI PARAMETERS ###########################################
+# Source: One Big Beautiful Bill Act rules (effective 2026) -NEED OFFICIAL SOURCE
+PMI_PARAMETERS = {
+    2025: {
+        'full_limit': {
+            'single': 0,
+            'head_of_household': 0,
+            'married_filing_jointly': 0,
+            'surviving_spouse': 0,
+            'married_filing_separately': 0
+        },
+        'phaseout_limit': {
+            'single': 0,
+            'head_of_household': 0,
+            'married_filing_jointly': 0,
+            'surviving_spouse': 0,
+            'married_filing_separately': 0
+        }
+    },
+    2026: {
+        'full_limit': {
+            'single': 100_000,
+            'head_of_household': 100_000,
+            'married_filing_jointly': 100_000,
+            'surviving_spouse': 100_000,
+            'married_filing_separately': 50_000
+        },
+        'phaseout_limit': {
+            'single': 110_000,
+            'head_of_household': 110_000,
+            'married_filing_jointly': 110_000,
+            'surviving_spouse': 110_000,
+            'married_filing_separately': 55_000
+        }
+    }
+}
+###############################################################################################
+
 ###################################### FILING YEAR ##############################################
 CURRENT_TAX_YEAR = '2025'
