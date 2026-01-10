@@ -15,8 +15,7 @@ from calc_deduct_loan_interest import calculate_loan
 from calc_salt_cap import salt_cap_obbba    
 from calc_deduct_prop_tax import calculate_prop_tax_deduction
 from calc_deduct_pmi import pmi_deduction
-from calc_AMT import AMT_PARAMETERS, compute_amt
-from brackets_and_numbers import std_deductions, CURRENT_TAX_YEAR  
+from brackets_and_numbers import std_deductions, CURRENT_TAX_YEAR, AMT_PARAMETERS, AMT_PhaseOut_Rate  
 
 
 # Initialize Flask application
@@ -98,7 +97,7 @@ def submit():
                 tax_data['amt'] = tax_data['amt'].replace(',', '').replace('$', '')
                 tax_data['amt'] = float(tax_data['amt'])
             tax_data['amt_addback'] = 0
-            
+            # tax_data['fed_Taxable_Income'] = 
         elif tax_data['amt_Flag'] == "NO":
             tax_data['agi'] = request.form.get('agi')
             if tax_data['agi']:
@@ -299,6 +298,7 @@ def calculate():
     elif tax_data['amt_Flag'] == "YES":
         tax_data['actual_taxes_due_pre_house'] = tax_data['amt_pre_house']
         tax_data['actual_taxes_due_post_house'] = tax_data['amt_post_house']
+        #tax_data['fed_Taxable_Income_post_house'] = tax_data['fed_Taxable_Income'] - homeowner_deductions['deduct_loan_int']
         #### In this case, need to recalculate taxable income based on standard deduction ###
         print("Actual Taxes due after house purchase: ", tax_data['actual_taxes_due_post_house'])
 
