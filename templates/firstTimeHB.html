@@ -205,7 +205,7 @@
             <div class="input-with-icon">
               <span class="dollar-sign">$</span>
               <input type="text" inputmode="decimal" pattern="^\$?\d{1,3}(,\d{3})*(\.\d{0,2})?$"
-                     class="dollar-input" name="AMT_Income" id="AMT_Income" placeholder="0.00" required
+                     class="dollar-input" name="AMT_Income" id="AMT_Income" placeholder="0.00"
                      oninput="formatDollarInput(this)">
               <span class="question-mark" onclick="toggleExplanation('explanation3')">❓</span>
             </div>
@@ -218,7 +218,7 @@
             <div class="input-with-icon">
               <span class="dollar-sign">$</span>
               <input type="text" inputmode="decimal" pattern="^\$?\d{1,3}(,\d{3})*(\.\d{0,2})?$"
-                     class="dollar-input" name="AMT" id="AMT" placeholder="0.00" required
+                     class="dollar-input" name="AMT" id="AMT" placeholder="0.00"
                      oninput="formatDollarInput(this)">              
               <span class="question-mark" onclick="toggleExplanation('explanation4')">❓</span>
             </div>
@@ -234,7 +234,7 @@
             <div class="input-with-icon">
               <span class="dollar-sign">$</span>
               <input type="text" inputmode="decimal" pattern="^\$?\d{1,3}(,\d{3})*(\.\d{0,2})?$"
-                     class="dollar-input" name="agi" id="agi" placeholder="0.00" required
+                     class="dollar-input" name="agi" id="agi" placeholder="0.00"
                      oninput="formatDollarInput(this)">
               <span class="question-mark" onclick="toggleExplanation('explanation5')">❓</span>
             </div>
@@ -247,7 +247,7 @@
             <div class="input-with-icon">
               <span class="dollar-sign">$</span>
               <input type="text" inputmode="decimal" pattern="^\$?\d{1,3}(,\d{3})*(\.\d{0,2})?$"
-                     class="dollar-input" name="fed_Taxable_Income" id="fed_Taxable_Income" placeholder="0.00" required
+                     class="dollar-input" name="fed_Taxable_Income" id="fed_Taxable_Income" placeholder="0.00"
                      oninput="formatDollarInput(this)">              
                <span class="question-mark" onclick="toggleExplanation('explanation6')">❓</span>
             </div>
@@ -260,7 +260,7 @@
             <div class="input-with-icon">
               <span class="dollar-sign">$</span>
               <input type="text" inputmode="decimal" pattern="^\$?\d{1,3}(,\d{3})*(\.\d{0,2})?$"
-                     class="dollar-input" name="state_income_tax" id="state_income_tax" placeholder="0.00" required
+                     class="dollar-input" name="state_income_tax" id="state_income_tax" placeholder="0.00"
                      oninput="formatDollarInput(this)">        
                 <span class="question-mark" onclick="toggleExplanation('explanation7')">❓</span>
             </div>
@@ -273,7 +273,7 @@
             <div class="input-with-icon">
               <span class="dollar-sign">$</span>
               <input type="text" inputmode="decimal" pattern="^\$?\d{1,3}(,\d{3})*(\.\d{0,2})?$"
-                     class="dollar-input" name="state_PersonalProp_Tax" id="state_PersonalProp_Tax" placeholder="0.00" required
+                     class="dollar-input" name="state_PersonalProp_Tax" id="state_PersonalProp_Tax" placeholder="0.00"
                      oninput="formatDollarInput(this)">                
                <span class="question-mark" onclick="toggleExplanation('explanation8')">❓</span>
             </div>
@@ -286,7 +286,7 @@
             <div class="input-with-icon">
               <span class="dollar-sign">$</span>
               <input type="text" inputmode="decimal" pattern="^\$?\d{1,3}(,\d{3})*(\.\d{0,2})?$"
-                     class="dollar-input" name="fed_income_tax" id="fed_income_tax" placeholder="0.00" required
+                     class="dollar-input" name="fed_income_tax" id="fed_income_tax" placeholder="0.00"
                      oninput="formatDollarInput(this)">  
                <span class="question-mark" onclick="toggleExplanation('explanation9')">❓</span>
             </div>
@@ -299,8 +299,8 @@
             <div class="input-with-icon">
               <span class="dollar-sign">$</span>
               <input type="text" inputmode="decimal" pattern="^\$?\d{1,3}(,\d{3})*(\.\d{0,2})?$"
-                     class="dollar-input" name="amt_addback" id="amt_addback" placeholder="0.00" required
-                     oninput="formatDollarInput(this)">              
+                     class="dollar-input" name="amt_addback" id="amt_addback" placeholder="0.00" value="0.00"
+                     oninput="formatDollarInput(this)" onblur="resetToDefaultIfEmpty(this, '0.00')">              
               <span class="question-mark" onclick="toggleExplanation('explanation10')">❓</span>
             </div>
             <div id="explanation10" class="explanation">
@@ -317,7 +317,7 @@
           <div class="input-with-icon">
             <span class="dollar-sign">$</span>
             <input type="text" inputmode="decimal" pattern="^\$?\d{1,3}(,\d{3})*(\.\d{0,2})?$"
-                   class="dollar-input" name="agi_NoItemizing" id="agi_NoItemizing" placeholder="0.00" required
+                   class="dollar-input" name="agi_NoItemizing" id="agi_NoItemizing" placeholder="0.00"
                    oninput="formatDollarInput(this)">  
              <span class="question-mark" onclick="toggleExplanation('explanation11')">❓</span>
           </div>
@@ -330,7 +330,7 @@
           <div class="input-with-icon">
             <span class="dollar-sign">$</span>
             <input type="text" inputmode="decimal" pattern="^\$?\d{1,3}(,\d{3})*(\.\d{0,2})?$"
-                   class="dollar-input" name="fed_Taxable_Income_NoItemizing" id="fed_Taxable_Income_NoItemizing" placeholder="0.00" required
+                   class="dollar-input" name="fed_Taxable_Income_NoItemizing" id="fed_Taxable_Income_NoItemizing" placeholder="0.00"
                    oninput="formatDollarInput(this)">              
              <span class="question-mark" onclick="toggleExplanation('explanation12')">❓</span>
           </div>  
@@ -343,7 +343,7 @@
           <div class="input-with-icon">
             <span class="dollar-sign">$</span>
             <input type="text" inputmode="decimal" pattern="^\$?\d{1,3}(,\d{3})*(\.\d{0,2})?$"
-                   class="dollar-input" name="state_income_tax_NoItemizing" id="state_income_tax_NoItemizing" placeholder="0.00" required
+                   class="dollar-input" name="state_income_tax_NoItemizing" id="state_income_tax_NoItemizing" placeholder="0.00"
                    oninput="formatDollarInput(this)">
               <span class="question-mark" onclick="toggleExplanation('explanation13')">❓</span>             
            </div>
@@ -356,7 +356,7 @@
           <div class="input-with-icon">
             <span class="dollar-sign">$</span>
             <input type="text" inputmode="decimal" pattern="^\$?\d{1,3}(,\d{3})*(\.\d{0,2})?$"
-                   class="dollar-input" name="state_PersonalProp_Tax_NoItemizing" id="state_PersonalProp_Tax_NoItemizing" placeholder="0.00" required
+                   class="dollar-input" name="state_PersonalProp_Tax_NoItemizing" id="state_PersonalProp_Tax_NoItemizing" placeholder="0.00"
                    oninput="formatDollarInput(this)">  
               <span class="question-mark" onclick="toggleExplanation('explanation14')">❓</span>      
            </div>
@@ -369,7 +369,7 @@
           <div class="input-with-icon">
             <span class="dollar-sign">$</span>
             <input type="text" inputmode="decimal" pattern="^\$?\d{1,3}(,\d{3})*(\.\d{0,2})?$"
-                   class="dollar-input" name="other_Deductions_NoItemizing" id="other_Deductions_NoItemizing" placeholder="0.00" required
+                   class="dollar-input" name="other_Deductions_NoItemizing" id="other_Deductions_NoItemizing" placeholder="0.00"
                    oninput="formatDollarInput(this)">                   
              <span class="question-mark" onclick="toggleExplanation('explanation15')">❓</span>
           </div>
@@ -382,7 +382,7 @@
           <div class="input-with-icon">
             <span class="dollar-sign">$</span>
             <input type="text" inputmode="decimal" pattern="^\$?\d{1,3}(,\d{3})*(\.\d{0,2})?$"
-                   class="dollar-input" name="other_Deductions_NoItemizing" id="other_Deductions_NoItemizing" placeholder="0.00" required
+                   class="dollar-input" name="fed_income_tax_NoItemizing" id="fed_income_tax_NoItemizing" placeholder="0.00"
                    oninput="formatDollarInput(this)">               
              <span class="question-mark" onclick="toggleExplanation('explanation16')">❓</span>
           </div>
@@ -394,7 +394,7 @@
       </div>
 
       <a href="/">Back to Main Page</a>
-      <button type="button" class="fixed-button" onclick="submitAndRedirect()">Proceed to Entering Loan Information</button>
+      <button type="button" class="fixed-button" onclick="validateAndSubmit()">Proceed to Entering Loan Information</button>
     </form>
   </div>
 
@@ -446,11 +446,116 @@
       }
     }
 
-
-  // ...existing functions...
-
-    function submitAndRedirect() {
-    document.querySelector('form').submit();
+    function validateAndSubmit() {
+      const form = document.querySelector('form');
+      const fileStatus = document.getElementById("fileStatus").value;
+      const itemize_Flag = document.getElementById("itemize_Flag").value;
+      
+      // Check top-level fields
+      if (!fileStatus) {
+        alert("Please select a filing status.");
+        return false;
+      }
+      
+      if (!itemize_Flag) {
+        alert("Please select whether you itemized deductions.");
+        return false;
+      }
+      
+      // Determine which section is visible and validate those fields
+      const itemizedYes = document.getElementById("itemizedYes");
+      const itemizedNo = document.getElementById("itemizedNo");
+      
+      if (itemizedYes.style.display === "block") {
+        // Validate itemized section
+        const AMT_Flag = document.getElementById("AMT_Flag").value;
+        if (!AMT_Flag) {
+          alert("Please select whether you paid AMT.");
+          return false;
+        }
+        
+        const AMTYes = document.getElementById("AMTYes");
+        const AMTNo = document.getElementById("AMTNo");
+        
+        if (AMTYes.style.display === "block") {
+          // Validate AMT YES fields
+          const amt_income = document.getElementById("AMT_Income").value.replace(/[^0-9.]/g, '');
+          const amt = document.getElementById("AMT").value.replace(/[^0-9.]/g, '');
+          
+          if (!amt_income) {
+            alert("Please enter Alternative Minimum Tax Income (AMTI).");
+            return false;
+          }
+          if (!amt) {
+            alert("Please enter Alternative Minimum Tax Paid (AMT).");
+            return false;
+          }
+        } else if (AMTNo.style.display === "block") {
+          // Validate AMT NO fields
+          const agi = document.getElementById("agi").value.replace(/[^0-9.]/g, '');
+          const fed_taxable = document.getElementById("fed_Taxable_Income").value.replace(/[^0-9.]/g, '');
+          const state_tax = document.getElementById("state_income_tax").value.replace(/[^0-9.]/g, '');
+          const state_prop_tax = document.getElementById("state_PersonalProp_Tax").value.replace(/[^0-9.]/g, '');
+          const fed_income_tax = document.getElementById("fed_income_tax").value.replace(/[^0-9.]/g, '');
+          
+          if (!agi) {
+            alert("Please enter Adjusted Gross Income.");
+            return false;
+          }
+          if (!fed_taxable) {
+            alert("Please enter Federal Taxable Income.");
+            return false;
+          }
+          if (!state_tax) {
+            alert("Please enter state & local income tax.");
+            return false;
+          }
+          if (!state_prop_tax) {
+            alert("Please enter state & local personal property taxes.");
+            return false;
+          }
+          if (!fed_income_tax) {
+            alert("Please enter federal income tax paid.");
+            return false;
+          }
+        }
+      } else if (itemizedNo.style.display === "block") {
+        // Validate non-itemized section
+        const agi_no_itemizing = document.getElementById("agi_NoItemizing").value.replace(/[^0-9.]/g, '');
+        const fed_taxable_no_itemizing = document.getElementById("fed_Taxable_Income_NoItemizing").value.replace(/[^0-9.]/g, '');
+        const state_tax_no_itemizing = document.getElementById("state_income_tax_NoItemizing").value.replace(/[^0-9.]/g, '');
+        const state_prop_tax_no_itemizing = document.getElementById("state_PersonalProp_Tax_NoItemizing").value.replace(/[^0-9.]/g, '');
+        const other_deductions_no_itemizing = document.getElementById("other_Deductions_NoItemizing").value.replace(/[^0-9.]/g, '');
+        const fed_income_tax_no_itemizing = document.getElementById("fed_income_tax_NoItemizing").value.replace(/[^0-9.]/g, '');
+        
+        if (!agi_no_itemizing) {
+          alert("Please enter Adjusted Gross Income.");
+          return false;
+        }
+        if (!fed_taxable_no_itemizing) {
+          alert("Please enter Federal Taxable Income.");
+          return false;
+        }
+        if (!state_tax_no_itemizing) {
+          alert("Please enter state & local income tax.");
+          return false;
+        }
+        if (!state_prop_tax_no_itemizing) {
+          alert("Please enter state & local personal property taxes.");
+          return false;
+        }
+        if (!other_deductions_no_itemizing) {
+          alert("Please enter estimated other deductions.");
+          return false;
+        }
+        if (!fed_income_tax_no_itemizing) {
+          alert("Please enter federal income tax paid.");
+          return false;
+        }
+      }
+      
+      // If all validation passes, submit the form
+      form.submit();
     }
 
     function formatDollarInput(input) {
@@ -466,6 +571,15 @@
         input.value = parts[0] + '.' + parts[1];
       } else {
         input.value = parts[0];
+      }
+    }
+
+    function resetToDefaultIfEmpty(input, defaultValue) {
+      // Check if the field is empty (excluding formatting characters)
+      const cleanedValue = input.value.replace(/[^0-9.]/g, '');
+      if (!cleanedValue) {
+        // Reset to default if empty
+        input.value = defaultValue;
       }
     }
 
