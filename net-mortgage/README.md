@@ -1,3 +1,5 @@
+>[!WARNING]
+> Set DATABASE_URL as a Vercel environment variable pointing to Neon, Supabase, or Railway.
 # NetMortgage Calculator
 
 A Next.js 16 (App Router) TypeScript app that computes a first-time home buyer's
