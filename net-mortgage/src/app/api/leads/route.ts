@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import type { LeadEvent } from "@prisma/client";
 
 /** Simple token auth — set ADMIN_SECRET in .env */
 function authorized(req: NextRequest) {
@@ -39,8 +38,10 @@ export async function GET(req: NextRequest) {
     }),
   ]);
 
+  type LeadEvent = Awaited<ReturnType<typeof prisma.leadEvent.findFirst>>;
+
   // Parse JSON payload for each event so response is fully structured
-  const parsed = events.map((e: LeadEvent) => ({
+  const parsed = events.map((e: NonNullable<LeadEvent>) => ({
     ...e,
     payload: (() => {
       try {
