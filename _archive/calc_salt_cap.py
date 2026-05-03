@@ -1,4 +1,5 @@
-# PURPOSE: calculates the state and local taxes (SALT) deduction cap, based on the One Big Beautiful Bill Act (OBBBA)
+# NOTE: this is federal savings not state savings
+# # PURPOSE: calculates the state and local taxes (SALT) deduction cap, based on the One Big Beautiful Bill Act (OBBBA)
 
 # INPUTS (arguments):
 # 1. Modified Adjusted Gross Income (MAGI)

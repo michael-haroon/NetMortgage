@@ -1,0 +1,27 @@
+// This is your Prisma schema file.
+// To switch to Postgres: change provider to "postgresql" and update DATABASE_URL.
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model LeadEvent {
+  id          Int      @id @default(autoincrement())
+  anonymousId String   // gfs_visitor cookie value
+  eventType   String   // e.g. "calculator_complete", "page_view"
+  payload     String   // JSON blob: calculator inputs + outputs
+  ip          String?  // approximate location
+  userAgent   String?
+  referrer    String?
+  createdAt   DateTime @default(now())
+
+  @@index([anonymousId])
+  @@index([eventType])
+  @@index([createdAt])
+}
