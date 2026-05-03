@@ -350,10 +350,10 @@ export default function CalculatorClient() {
                       <TooltipLabel label="State Personal Property Tax Paid" tip="Schedule A, Line 5c." htmlFor="statePropTax" required />
                       <CurrencyInput id="statePropTax" name="statePropTax" value={tax.statePersonalPropTax} onChange={(v) => patchTax({ statePersonalPropTax: v })} />
                     </div>
-                    <div>
+{/*                     <div>
                       <TooltipLabel label="Federal Income Tax Paid" tip="Form 1040, Line 24." htmlFor="fedIncomeTax" required />
                       <CurrencyInput id="fedIncomeTax" name="fedIncomeTax" value={tax.fedIncomeTax} onChange={(v) => patchTax({ fedIncomeTax: v })} />
-                    </div>
+                    </div> */}
                     <div>
                       <TooltipLabel
                         label="AMT Add-back (other items)"
@@ -396,10 +396,10 @@ export default function CalculatorClient() {
                   />
                   <CurrencyInput id="statePropTax_no" name="statePropTax_no" value={tax.statePersonalPropTax} onChange={(v) => patchTax({ statePersonalPropTax: v })} />
                 </div>
-                <div>
+{/*                 <div>
                   <TooltipLabel label="Federal Income Tax Paid" tip="Form 1040, Line 24." htmlFor="fedIncomeTax_no" required />
                   <CurrencyInput id="fedIncomeTax_no" name="fedIncomeTax_no" value={tax.fedIncomeTax} onChange={(v) => patchTax({ fedIncomeTax: v })} />
-                </div>
+                </div> */}
                 <div>
                   <TooltipLabel
                     label="Other estimated deductions (if you itemize after buying)"
@@ -429,10 +429,10 @@ export default function CalculatorClient() {
               <NumberInput id="term" value={loan.term} onChange={(v) => patchLoan({ term: v })} step="1" placeholder="e.g. 30" min={1} />
             </div>
 
-            <div className="mb-3">
+            {/* <div className="mb-3">
               <TooltipLabel label="Discount Points ($)" tip="Dollar amount paid at closing to buy down the rate." htmlFor="discountPoints" />
               <CurrencyInput id="discountPoints" name="discountPoints" value={loan.discountPoints} onChange={(v) => patchLoan({ discountPoints: v })} />
-            </div>
+            </div> */}
 
             <div className="mb-3">
               <TooltipLabel label="PMI (monthly)" tip="Private Mortgage Insurance — typically required when down payment < 20%." htmlFor="pmi" />
@@ -484,14 +484,15 @@ export default function CalculatorClient() {
               {/* ── KEY NUMBERS ── */}
               <div className="grid grid-cols-2 sm:grid-cols-2 gap-3">
                 <ResultCard
-                  label="Monthly Mortgage (P&I)"
-                  value={fmt2(results.monthlyMortgagePayment)}
+                  label="Monthly Housing Payment (before tax savings)"
+                  value={fmt2(results.monthlyMortgagePayment + (loan.pmiMonthly || 0) + (loan.propTaxMonthly || 0))}
+                  sub="P&I + PMI + property tax"
                   highlight="blue"
                 />
                 <ResultCard
-                  label="Net Monthly Housing Cost"
+                  label="Net Monthly Housing Cost (after tax savings)"
                   value={fmt2(results.effectiveMonthlyHousingCost)}
-                  sub="P&I + prop tax + PMI − tax savings"
+                  sub="P&I + PMI + property tax − tax savings"
                   highlight="green"
                 />
                 <ResultCard
