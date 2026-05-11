@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import CookieBanner from "@/components/CookieBanner";
+// import CookieBanner from "@/components/CookieBanner"; // re-enable when LLC is formed
 import Link from "next/link";
 
 export const metadata: Metadata = {
@@ -21,6 +21,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <nav className="flex gap-5 text-sm text-gray-600">
               <Link href="/calculator" className="hover:text-blue-600 font-medium">
                 Calculator
+              </Link>
+              <Link href="/contact" className="hover:text-blue-600">
+                About
               </Link>
               <Link href="/privacy" className="hover:text-blue-600">
                 Privacy
@@ -44,7 +47,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </div>
         </footer>
 
-        <CookieBanner />
+        {/* <CookieBanner /> — re-enable when LLC is formed and tracking is active */}
       </body>
     </html>
   );

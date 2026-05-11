@@ -197,7 +197,9 @@ export default function CalculatorClient() {
       const r = runCalculations(tax, loan);
       setResults(r);
       setError(null);
-      // Fire tracking event (fire-and-forget)
+      /* ── FRAMEWORK: calculator event tracking ────────────────────────────────────
+         Uncomment when an LLC is formed and PII/data collection is legally covered.
+
       fetch("/api/track", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -211,13 +213,14 @@ export default function CalculatorClient() {
             loanAmount: loan.loanAmount,
             rate: loan.rate,
             term: loan.term,
-            // output highlights only (no PII)
             taxSavingsAnnualYr1: r.taxSavingsAnnualYr1,
             effectiveMonthlyHousingCost: r.effectiveMonthlyHousingCost,
             monthlyMortgagePayment: r.monthlyMortgagePayment,
           },
         }),
-      }).catch(() => {/* silent */});
+      }).catch(() => {});
+
+      ── END FRAMEWORK ── */
     } catch (e) {
       setError(e instanceof Error ? e.message : "Calculation error");
       setResults(null);
