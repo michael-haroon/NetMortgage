@@ -12,6 +12,7 @@ export type FilingStatus =
 export interface TaxInputs {
   fileStatus: FilingStatus | "";
   taxYear: number;
+  state: string; // State code (e.g. "CA", "NY") for state tax calculations
   itemizeFlag: "YES" | "NO" | "";
   amtFlag: "YES" | "NO" | "";
 
@@ -70,6 +71,7 @@ export interface CalculationResults {
 
   // Savings
   taxSavingsAnnualYr1: number;
+  federalTaxSavingsAnnual: number; // Annual federal tax savings from house purchase
   taxSavingsMonthlyYr1: number;
 
   // Loan
@@ -77,6 +79,16 @@ export interface CalculationResults {
 
   // Effective net housing cost (P&I + prop tax + PMI − monthly tax savings)
   effectiveMonthlyHousingCost: number;
+
+  // State income tax calculations
+  hasStateTax: boolean; // Whether the state has income tax
+  stateDeductionsPreHouse: number; // Homeowner deductions (mortgage interest, property tax, PMI) available for state purposes
+  stateDeductLoanInterest: number; // State-deductible mortgage interest
+  stateDeductPropTax: number; // State-deductible property tax
+  stateDeductPmi: number; // State-deductible PMI
+  stateTaxPreHouse: number; // State income tax before house purchase
+  stateTaxPostHouse: number; // State income tax after house purchase
+  stateTaxSavingsAnnual: number; // Annual state income tax savings from house purchase
 
   // Metadata
   asOfLabel: string; // e.g. "Tax parameters as of January 2025 (IRS 2025 inflation adjustments)"
