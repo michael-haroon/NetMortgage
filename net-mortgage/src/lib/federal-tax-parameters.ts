@@ -1,5 +1,5 @@
 /**
- * tax-parameters.ts
+ * federal-tax-parameters.ts
  * Single source of truth for all federal tax brackets, caps, phase-outs,
  * and deduction limits used in the Net Mortgage calculator.
  *

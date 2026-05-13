@@ -2,14 +2,15 @@
  * calculations.ts
  * Pure TypeScript ports of the six original Python calc modules.
  * All functions accept explicit year/status params and call getTaxParams(year)
- * so they stay in sync with the single tax-parameters source of truth.
+ * so they stay in sync with the single federal-tax-parameters source of truth.
  *
  * Ported from:
  *   calc_salt_cap.py, calc_deduct_prop_tax.py, calc_deduct_loan_interest.py,
  *   calc_deduct_pmi.py, calc_AMT.py, calc_tax.py
  */
 
-import { getTaxParams } from "@/lib/tax-parameters";
+import { getTaxParams } from "@/lib/federal-tax-parameters";
+import { getStateParams } from "@/lib/state-tax-parameters";
 import type { FilingStatus, TaxInputs, LoanInputs, CalculationResults } from "@/types";
 
 // ─── 1. SALT cap (OBBBA § 70201) ─────────────────────────────────────────────
@@ -228,6 +229,62 @@ export function calculateFederalTax(
   return Math.round(taxDue * 100) / 100;
 }
 
+// ─── 6.5. State income tax ─────────────────────────────────────────────────────
+/**
+ * Computes state income tax using bracket progression.
+ * Returns 0 if state has no income tax.
+ *
+ * Source: Individual state tax agencies
+ */
+export function calculateStateIncomeTax(
+  taxableIncome: number,
+  filingStatus: FilingStatus,
+  stateCode: string
+): number {
+  const stateParams = getStateParams(stateCode);
+  if (!stateParams || !stateParams.hasIncomeTax || !stateParams.brackets) return 0;
+
+  const brackets = stateParams.brackets[filingStatus];
+  if (!brackets) return 0;
+
+  let taxDue = 0;
+  let prevUpTo = 0;
+
+  for (const { upTo, rate } of brackets) {
+    if (taxableIncome <= prevUpTo) break;
+    const taxableInBracket = Math.min(taxableIncome, upTo) - prevUpTo;
+    taxDue += taxableInBracket * rate;
+    prevUpTo = upTo;
+    if (upTo === Infinity) break;
+  }
+
+  return Math.round(taxDue * 100) / 100;
+}
+
+// ─── 6.6. State deductions for homeowner ───────────────────────────────────────
+/**
+ * Calculates the total state deductions available to the homeowner.
+ * These are: mortgage interest + property tax + PMI (state limits apply).
+ */
+export function stateHomeownerDeductions(
+  deductLoanInterest: number,
+  deductPropTax: number,
+  deductPmi: number,
+  stateCode: string
+): number {
+  const stateParams = getStateParams(stateCode);
+  if (!stateParams || !stateParams.hasIncomeTax) return 0;
+
+  let totalDeductions = deductLoanInterest + deductPropTax + deductPmi;
+
+  // Apply state-specific limits if any
+  if (stateParams.mortgageInterestLimit && stateParams.mortgageInterestLimit !== Infinity) {
+    totalDeductions = Math.min(totalDeductions, stateParams.mortgageInterestLimit);
+  }
+
+  return Math.round(totalDeductions * 100) / 100;
+}
+
 // ─── 7. Full pipeline ─────────────────────────────────────────────────────────
 /**
  * Runs all calculations end-to-end given validated TaxInputs + LoanInputs.
@@ -354,11 +411,63 @@ export function runCalculations(
     actualTaxPostHouse = Math.max(stdTaxPostHouse, amtPostHouse);
   }
 
+  // ── State income tax calculations ─────────────────────────────────────────
+  const stateCode = tax.state;
+  const stateParams = getStateParams(stateCode);
+  const hasStateTax = stateParams?.hasIncomeTax ?? false;
+
+  let stateDeductionsPreHouse = 0;
+  let stateDeductLoanInterest = 0;
+  let stateDeductPropTax = 0;
+  let stateDeductPmi = 0;
+  let stateTaxPreHouse = 0;
+  let stateTaxPostHouse = 0;
+  let stateTaxSavingsAnnual = 0;
+
+  if (hasStateTax) {
+    // Calculate individual state deductions from homeownership
+    stateDeductLoanInterest = deductLoanInterest;
+    stateDeductPropTax = deductPropTax;
+    stateDeductPmi = deductPmiActual;
+
+    // Apply state-specific mortgage interest limit if any
+    if (stateParams && stateParams.mortgageInterestLimit && stateParams.mortgageInterestLimit !== Infinity) {
+      stateDeductLoanInterest = Math.min(stateDeductLoanInterest, stateParams.mortgageInterestLimit);
+    }
+
+    // Total state deductions (for backward compatibility)
+    stateDeductionsPreHouse = stateDeductLoanInterest + stateDeductPropTax + stateDeductPmi;
+
+    // State taxable income = federal taxable income - state deductions
+    // (approximation; most states conform to federal taxable income but allow deductions)
+    const stateTaxableIncomePreHouse = Math.max(0, (tax.fedTaxableIncome ?? 0));
+    const stateTaxableIncomePostHouse = Math.max(
+      0,
+      (tax.fedTaxableIncome ?? 0) - stateDeductionsPreHouse
+    );
+
+    // Calculate state income tax before and after house
+    stateTaxPreHouse = calculateStateIncomeTax(
+      stateTaxableIncomePreHouse,
+      status,
+      stateCode
+    );
+    stateTaxPostHouse = calculateStateIncomeTax(
+      stateTaxableIncomePostHouse,
+      status,
+      stateCode
+    );
+
+    // State tax savings from purchase
+    stateTaxSavingsAnnual = Math.max(0, stateTaxPreHouse - stateTaxPostHouse);
+  }
+
   // ── Savings ───────────────────────────────────────────────────────────────
-  const taxSavingsAnnualYr1 = Math.max(
+  const federalTaxSavingsAnnual = Math.max(
     0,
     actualTaxPreHouse - actualTaxPostHouse
   );
+  const taxSavingsAnnualYr1 = federalTaxSavingsAnnual + stateTaxSavingsAnnual;
   const taxSavingsMonthlyYr1 =
     Math.round((taxSavingsAnnualYr1 / 12) * 100) / 100;
 
@@ -386,9 +495,19 @@ export function runCalculations(
     actualTaxPreHouse,
     actualTaxPostHouse,
     taxSavingsAnnualYr1,
+    federalTaxSavingsAnnual,
     taxSavingsMonthlyYr1,
     monthlyMortgagePayment,
     effectiveMonthlyHousingCost: Math.round(effectiveMonthlyHousingCost * 100) / 100,
+    // State tax calculations
+    hasStateTax,
+    stateDeductionsPreHouse,
+    stateDeductLoanInterest,
+    stateDeductPropTax,
+    stateDeductPmi,
+    stateTaxPreHouse,
+    stateTaxPostHouse,
+    stateTaxSavingsAnnual,
     asOfLabel: p.asOfLabel,
   };
 }

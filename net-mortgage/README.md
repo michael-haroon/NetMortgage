@@ -17,7 +17,7 @@ A Next.js 16 (App Router) TypeScript app that computes a first-time home buyer's
 | AMT before & after house | IRC §§ 55-57; IRS Form 6251 |
 | Federal income tax | IRC § 1; IRS Rev. Proc. 2024-40 (2025 brackets) |
 
-All parameters live in **`src/lib/tax-parameters.ts`** — one file to update when new
+All parameters live in **`src/lib/federal-tax-parameters.ts`** — one file to update when new
 IRS guidance is published.
 
 ---
@@ -75,7 +75,7 @@ curl "http://localhost:3000/api/leads?secret=YOUR_SECRET&eventType=calculator_co
 
 ## Updating tax parameters
 
-Edit `src/lib/tax-parameters.ts`:
+Edit `src/lib/federal-tax-parameters.ts`:
 
 1. Add a new year block (copy `PARAMS_2025`, update values).
 2. Register it in `TAX_PARAMS_REGISTRY`.
