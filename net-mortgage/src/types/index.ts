@@ -40,6 +40,9 @@ export interface LoanInputs {
   discountPoints: number | null; // dollar amount paid at closing
   pmiMonthly: number | null; // monthly PMI premium
   propTaxMonthly: number | null; // monthly property tax
+  homeInsuranceMonthly: number | null; // monthly homeowners insurance
+  homeInsurancePercent: number | null; // percent of home value
+  homeValue: number | null; // total home value used to compute insurance from percent
 }
 
 // ─── Calculation outputs ──────────────────────────────────────────────────────
@@ -86,6 +89,7 @@ export interface CalculationResults {
   stateDeductLoanInterest: number; // State-deductible mortgage interest
   stateDeductPropTax: number; // State-deductible property tax
   stateDeductPmi: number; // State-deductible PMI
+  stateSaltCapAllowable: number; // State SALT cap (your allowable with phaseout applied)
   stateTaxPreHouse: number; // State income tax before house purchase
   stateTaxPostHouse: number; // State income tax after house purchase
   stateTaxSavingsAnnual: number; // Annual state income tax savings from house purchase
