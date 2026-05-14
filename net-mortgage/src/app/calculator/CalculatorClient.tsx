@@ -55,6 +55,9 @@ function emptyLoan(): LoanInputs {
     discountPoints: null,
     pmiMonthly: null,
     propTaxMonthly: null,
+    homeInsuranceMonthly: null,
+    homeInsurancePercent: null,
+    homeValue: null,
   };
 }
 
@@ -232,6 +235,27 @@ export default function CalculatorClient() {
   const showAmtYes     = showItemizeYes && tax.amtFlag === "YES";
   const showAmtNo      = showItemizeYes && tax.amtFlag === "NO";
   const ready = canCalculate(tax, loan);
+
+  const insuranceFromPercent =
+    loan.homeInsurancePercent !== null &&
+    loan.homeValue !== null &&
+    loan.homeValue > 0
+      ? (loan.homeInsurancePercent / 100) * loan.homeValue / 12
+      : 0;
+
+  const homeInsuranceMonthly =
+    loan.homeInsuranceMonthly !== null
+      ? loan.homeInsuranceMonthly
+      : insuranceFromPercent;
+
+  const monthlyHousingBeforeTaxSavings =
+    (results?.monthlyMortgagePayment ?? 0) +
+    (loan.propTaxMonthly ?? 0) +
+    (loan.pmiMonthly ?? 0) +
+    homeInsuranceMonthly;
+
+  const monthlyHousingAfterTaxSavings =
+    monthlyHousingBeforeTaxSavings - (results?.taxSavingsMonthlyYr1 ?? 0);
 
   // ── Render ──────────────────────────────────────────────────────────────────
   return (
@@ -459,6 +483,36 @@ export default function CalculatorClient() {
               <CurrencyInput id="propTax" name="propTax" value={loan.propTaxMonthly} onChange={(v) => patchLoan({ propTaxMonthly: v })} />
             </div>
 
+            <div className="mb-3">
+              <TooltipLabel label="Home Value" tip="Total house value used to calculate insurance when entered as a percentage." htmlFor="homeValue" />
+              <CurrencyInput id="homeValue" name="homeValue" value={loan.homeValue} onChange={(v) => patchLoan({ homeValue: v })} />
+            </div>
+
+            <div className="mb-3">
+              <TooltipLabel
+                label="Home Insurance (monthly)"
+                tip="Monthly homeowners insurance premium to include in housing cost. Use the percentage field if you prefer percent of home value."
+                htmlFor="homeInsuranceMonthly"
+              />
+              <CurrencyInput id="homeInsuranceMonthly" name="homeInsuranceMonthly" value={loan.homeInsuranceMonthly} onChange={(v) => patchLoan({ homeInsuranceMonthly: v })} />
+            </div>
+
+            <div className="mb-3">
+              <TooltipLabel
+                label="Home Insurance (% of home value)"
+                tip="Enter the annual homeowners insurance rate as a percentage of the home value. The app converts it to a monthly amount."
+                htmlFor="homeInsurancePercent"
+              />
+              <NumberInput
+                id="homeInsurancePercent"
+                value={loan.homeInsurancePercent}
+                onChange={(v) => patchLoan({ homeInsurancePercent: v })}
+                step="0.01"
+                placeholder="e.g. 0.35"
+                min={0}
+              />
+            </div>
+
             {/* Status indicator */}
             <div className="mt-4 text-center">
               {ready ? (
@@ -497,29 +551,56 @@ export default function CalculatorClient() {
               <p className="text-xs text-gray-400 italic">{results.asOfLabel}</p>
 
               {/* ── KEY NUMBERS ── */}
-              <div className="grid grid-cols-2 sm:grid-cols-2 gap-3">
-                <ResultCard
-                  label="Monthly Housing Payment (before tax savings)"
-                  value={fmt2(results.monthlyMortgagePayment + (loan.pmiMonthly || 0) + (loan.propTaxMonthly || 0))}
-                  sub="P&I + PMI + property tax"
-                  highlight="blue"
-                />
-                <ResultCard
-                  label="Net Monthly Housing Cost (after tax savings)"
-                  value={fmt2(results.effectiveMonthlyHousingCost)}
-                  sub="P&I + PMI + property tax − tax savings"
-                  highlight="green"
-                />
-                <ResultCard
-                  label="Annual Tax Savings (Yr 1)"
-                  value={fmt(results.taxSavingsAnnualYr1)}
-                  highlight="green"
-                />
-                <ResultCard
-                  label="Monthly Tax Savings (Yr 1)"
-                  value={fmt2(results.taxSavingsMonthlyYr1)}
-                  highlight="green"
-                />
+<div className="grid grid-cols-1 gap-3">
+                  <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5">
+                    <h3 className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-3">
+                      Monthly Housing Payment
+                    </h3>
+                    <table className="w-full text-sm">
+                      <tbody>
+                        <tr className="border-b border-gray-100">
+                          <td className="py-2 text-gray-600">Principal &amp; Interest</td>
+                          <td className="py-2 text-right font-semibold">{fmt2(results.monthlyMortgagePayment)}</td>
+                        </tr>
+                        <tr className="border-b border-gray-100">
+                          <td className="py-2 text-gray-600">Property Tax</td>
+                          <td className="py-2 text-right font-semibold">{fmt2(loan.propTaxMonthly ?? 0)}</td>
+                        </tr>
+                        <tr className="border-b border-gray-100">
+                          <td className="py-2 text-gray-600">PMI</td>
+                          <td className="py-2 text-right font-semibold">{fmt2(loan.pmiMonthly ?? 0)}</td>
+                        </tr>
+                        <tr className="border-b border-gray-100">
+                          <td className="py-2 text-gray-600">Home Insurance</td>
+                          <td className="py-2 text-right font-semibold">{fmt2(homeInsuranceMonthly)}</td>
+                        </tr>
+                        <tr className="border-b border-gray-100">
+                          <td className="py-2 text-gray-600">Total before tax savings</td>
+                          <td className="py-2 text-right font-semibold">{fmt2(monthlyHousingBeforeTaxSavings)}</td>
+                        </tr>
+                        <tr className="border-b border-gray-100">
+                          <td className="py-2 text-gray-600">Tax savings</td>
+                          <td className="py-2 text-right font-semibold text-green-700">{fmt2(results.taxSavingsMonthlyYr1)}</td>
+                        </tr>
+                        <tr>
+                          <td className="py-2 text-gray-600">Total after tax savings</td>
+                          <td className="py-2 text-right font-semibold">{fmt2(monthlyHousingAfterTaxSavings)}</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <ResultCard
+                      label="Annual Tax Savings (Yr 1)"
+                      value={fmt(results.taxSavingsAnnualYr1)}
+                      highlight="green"
+                    />
+                    <ResultCard
+                      label="Monthly Tax Savings (Yr 1)"
+                      value={fmt2(results.taxSavingsMonthlyYr1)}
+                      highlight="green"
+                    />
+                  </div>
               </div>
 
               {/* ── DEDUCTIONS ── */}
@@ -528,57 +609,64 @@ export default function CalculatorClient() {
                   Homeowner Deductions
                 </h3>
                 <table className="w-full text-sm">
+                  <thead>
+                    <tr className="text-xs text-gray-400 border-b border-gray-100">
+                      <th className="text-left pb-2"></th>
+                      <th className="text-right pb-2">Federal</th>
+                      {results.hasStateTax && <th className="text-right pb-2">State</th>}
+                    </tr>
+                  </thead>
                   <tbody>
                     <tr className="border-b border-gray-100">
-                      <td className="py-2 text-gray-600">Federal Deductible Mortgage Interest (Yr 1)</td>
+                      <td className="py-2 text-gray-600">Deductible Mortgage Interest (Yr 1)</td>
                       <td className="py-2 text-right font-semibold">{fmt(results.deductLoanInterest)}</td>
+                      {results.hasStateTax && <td className="py-2 text-right font-semibold text-gray-600">{fmt(results.stateDeductLoanInterest)}</td>}
                     </tr>
                     <tr className="border-b border-gray-100">
-                      <td className="py-2 text-gray-600">Federal Deductible Property Tax</td>
+                      <td className="py-2 text-gray-600">Deductible Property Tax</td>
                       <td className="py-2 text-right font-semibold">{fmt(results.deductPropTax)}</td>
+                      {results.hasStateTax && <td className="py-2 text-right font-semibold text-gray-600">{fmt(results.stateDeductPropTax)}</td>}
                     </tr>
                     <tr className="border-b border-gray-100">
                       <td className="py-2 text-gray-600">
-                        Federal Deductible PMI
+                        Deductible PMI
                         {results.deductPmi === 0 && tax.taxYear < 2026 && (
                           <span className="ml-1 text-xs text-gray-400">(available 2026+)</span>
                         )}
                       </td>
                       <td className="py-2 text-right font-semibold">{fmt(results.deductPmi)}</td>
+                      {results.hasStateTax && <td className="py-2 text-right font-semibold text-gray-600">{fmt(results.stateDeductPmi)}</td>}
                     </tr>
-                    <tr className="border-b border-gray-100">
-                      <td className="py-2 text-gray-600">Federal SALT Cap (your allowable)</td>
-                      <td className="py-2 text-right font-semibold">{fmt(results.saltCap)}</td>
+                    <tr>
+                      <td className="py-2 text-gray-600">Total Homeowner Deductions</td>
+                      <td className="py-2 text-right font-semibold">{fmt(results.deductLoanInterest + results.deductPropTax + results.deductPmi)}</td>
+                      {results.hasStateTax && <td className="py-2 text-right font-semibold text-gray-600">{fmt(results.stateDeductLoanInterest + results.stateDeductPropTax + results.stateDeductPmi)}</td>}
                     </tr>
-                    {results.hasStateTax && (
-                      <>
-                        <tr className="border-b border-gray-100">
-                          <td className="py-2 text-gray-600">State Deductible Mortgage Interest</td>
-                          <td className="py-2 text-right font-semibold text-blue-600">{fmt(results.stateDeductLoanInterest)}</td>
-                        </tr>
-                        <tr className="border-b border-gray-100">
-                          <td className="py-2 text-gray-600">State Deductible Property Tax</td>
-                          <td className="py-2 text-right font-semibold text-blue-600">{fmt(results.stateDeductPropTax)}</td>
-                        </tr>
-                        <tr>
-                          <td className="py-2 text-gray-600">State Deductible PMI</td>
-                          <td className="py-2 text-right font-semibold text-blue-600">{fmt(results.stateDeductPmi)}</td>
-                        </tr>
-                      </>
-                    )}
                   </tbody>
                 </table>
               </div>
 
-              {/* ── TAXABLE INCOME ── */}
+              {/* ── SALT CAP ── */}
               <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5">
                 <h3 className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-3">
-                  Federal Taxable Income
+                  SALT Cap (Your Allowable)
                 </h3>
-                <div className="grid grid-cols-2 gap-3">
-                  <ResultCard label="Before House Purchase" value={fmt(results.fedTaxableIncomePreHouse)} />
-                  <ResultCard label="After House Purchase" value={fmt(results.fedTaxableIncomePostHouse)} />
-                </div>
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="text-xs text-gray-400 border-b border-gray-100">
+                      <th className="text-left pb-2"></th>
+                      <th className="text-right pb-2">Federal</th>
+                      {results.hasStateTax && <th className="text-right pb-2">State</th>}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td className="py-2 text-gray-600">SALT Cap Limit</td>
+                      <td className="py-2 text-right font-semibold">{fmt(results.saltCap)}</td>
+                      {results.hasStateTax && <td className="py-2 text-right font-semibold text-gray-600">{results.stateSaltCapAllowable === Infinity ? "Unlimited" : fmt(results.stateSaltCapAllowable)}</td>}
+                    </tr>
+                  </tbody>
+                </table>
               </div>
 
               {/* ── TAX LIABILITY ── */}
@@ -610,7 +698,7 @@ export default function CalculatorClient() {
                     <tr>
                       <td className="py-2 text-gray-600">Taxes Owed (higher of both)</td>
                       <td className="py-2 text-right">{fmt(results.actualTaxPreHouse)}</td>
-                      <td className="py-2 text-right text-green-700">{fmt(results.actualTaxPostHouse)}</td>
+                      <td className="py-2 text-right text-gray-600">{fmt(results.actualTaxPostHouse)}</td>
                     </tr>
                     <tr className="font-semibold">
                       <td className="py-2 text-gray-800">Annual Federal Tax Savings</td>
@@ -623,7 +711,7 @@ export default function CalculatorClient() {
               {/* ── STATE TAX LIABILITY ── */}
               {results.hasStateTax && (
                 <div className="bg-white rounded-2xl border border-blue-200 shadow-sm p-5">
-                  <h3 className="text-xs font-bold uppercase tracking-widest text-blue-600 mb-3">
+                  <h3 className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-3">
                     State Tax Liability
                   </h3>
                   <table className="w-full text-sm">
@@ -642,7 +730,7 @@ export default function CalculatorClient() {
                       </tr>
                       <tr className="font-semibold">
                         <td className="py-2 text-gray-800">Annual State Tax Savings</td>
-                        <td colSpan={2} className="py-2 text-right text-blue-700">{fmt(results.stateTaxSavingsAnnual)}</td>
+                        <td colSpan={2} className="py-2 text-right text-green-700">{fmt(results.stateTaxSavingsAnnual)}</td>
                       </tr>
                     </tbody>
                   </table>

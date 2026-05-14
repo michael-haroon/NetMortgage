@@ -47,6 +47,35 @@ export function saltCapObbba(
   return Math.round(reducedCap * 100) / 100;
 }
 
+/**
+ * Applies federal SALT phaseout logic to a base limit (like mortgage interest limit).
+ * Used for state saltLimit phaseout.
+ */
+export function applySaltPhaseout(
+  baseLimit: number,
+  magi: number,
+  filingStatus: FilingStatus,
+  year: number
+): number {
+  const p = getTaxParams(year);
+  const { floor, threshold, phaseDownRate, annualGrowthRate, reversionYear } = p.salt;
+
+  // 2030+: flat floor (but since we're using mortgage limit as base, use 0 as floor)
+  if (year >= reversionYear) return baseLimit; // No phaseout after reversion
+
+  // Apply 1% annual growth for 2026-2029 to threshold
+  const yearsAfterBase = Math.max(0, year - 2025);
+  const growthFactor = Math.pow(1 + annualGrowthRate, yearsAfterBase);
+  const adjustedThreshold = threshold[filingStatus] * growthFactor;
+
+  // Phase-down: 30% of excess MAGI above threshold
+  const excessIncome = Math.max(0, magi - adjustedThreshold);
+  const reduction = phaseDownRate * excessIncome;
+  const reducedLimit = Math.max(0, baseLimit - reduction);
+
+  return Math.round(reducedLimit * 100) / 100;
+}
+
 // ─── 2. Property tax deduction ────────────────────────────────────────────────
 /**
  * Returns the deductible portion of property tax for the subject property.
@@ -121,6 +150,46 @@ export function loanInterestDeductible(
 
   return [
     Math.round(yr1DeductibleInterest * 100) / 100,
+    Math.round(monthlyPayment * 100) / 100,
+  ];
+}
+
+/**
+ * Calculates Year-1 mortgage interest without federal acquisition debt cap.
+ * Used for state tax calculations where states may allow unlimited deductions.
+ *
+ * Returns: [yr1FullInterest, monthlyPayment]
+ */
+function loanInterestFull(
+  loanAmount: number,
+  annualRate: number,
+  termYears: number
+): [number, number] {
+  const monthlyRate = annualRate / 100 / 12;
+  const months = termYears * 12;
+
+  // Monthly P&I payment (standard amortisation formula)
+  let monthlyPayment: number;
+  if (monthlyRate === 0) {
+    monthlyPayment = loanAmount / months;
+  } else {
+    monthlyPayment =
+      (loanAmount * (monthlyRate * Math.pow(1 + monthlyRate, months))) /
+      (Math.pow(1 + monthlyRate, months) - 1);
+  }
+
+  // Compute Year-1 interest by amortising month by month
+  let balance = loanAmount;
+  let totalInterestYr1 = 0;
+  for (let i = 0; i < 12; i++) {
+    const interestThisMonth = balance * monthlyRate;
+    const principalThisMonth = monthlyPayment - interestThisMonth;
+    totalInterestYr1 += interestThisMonth;
+    balance -= principalThisMonth;
+  }
+
+  return [
+    Math.round(totalInterestYr1 * 100) / 100,
     Math.round(monthlyPayment * 100) / 100,
   ];
 }
@@ -270,16 +339,23 @@ export function stateHomeownerDeductions(
   deductLoanInterest: number,
   deductPropTax: number,
   deductPmi: number,
-  stateCode: string
+  stateCode: string,
+  filingStatus: FilingStatus
 ): number {
   const stateParams = getStateParams(stateCode);
   if (!stateParams || !stateParams.hasIncomeTax) return 0;
 
   let totalDeductions = deductLoanInterest + deductPropTax + deductPmi;
 
-  // Apply state-specific limits if any
-  if (stateParams.mortgageInterestLimit && stateParams.mortgageInterestLimit !== Infinity) {
-    totalDeductions = Math.min(totalDeductions, stateParams.mortgageInterestLimit);
+  // Apply state-specific mortgage interest limit if any
+  if (stateParams.mortgageInterestLimit) {
+    const limit = typeof stateParams.mortgageInterestLimit === 'object' 
+      ? stateParams.mortgageInterestLimit[filingStatus] 
+      : stateParams.mortgageInterestLimit;
+    if (limit && limit !== Infinity) {
+      // For backward compatibility, apply mortgage interest limit to total
+      totalDeductions = Math.min(totalDeductions, limit);
+    }
   }
 
   return Math.round(totalDeductions * 100) / 100;
@@ -423,19 +499,70 @@ export function runCalculations(
   let stateTaxPreHouse = 0;
   let stateTaxPostHouse = 0;
   let stateTaxSavingsAnnual = 0;
+  let stateSaltCapAllowable = 0;
 
   if (hasStateTax) {
-    // Calculate individual state deductions from homeownership
-    stateDeductLoanInterest = deductLoanInterest;
-    stateDeductPropTax = deductPropTax;
-    stateDeductPmi = deductPmiActual;
+    // Calculate state deductions from full amounts (before federal caps), then apply state limits
 
-    // Apply state-specific mortgage interest limit if any
-    if (stateParams && stateParams.mortgageInterestLimit && stateParams.mortgageInterestLimit !== Infinity) {
-      stateDeductLoanInterest = Math.min(stateDeductLoanInterest, stateParams.mortgageInterestLimit);
+    // Mortgage interest: Calculate Year 1 interest with state-specific debt limit (like federal)
+    const fullMortgageInterestForState = loanInterestFull(
+      loan.loanAmount ?? 0,
+      loan.rate ?? 0,
+      loan.term ?? 30
+    )[0];
+
+    // Apply state mortgage interest debt limit with pro-rata reduction (like federal logic)
+    if (stateParams && stateParams.mortgageInterestLimit) {
+      const stateDebtLimit = typeof stateParams.mortgageInterestLimit === 'object'
+        ? stateParams.mortgageInterestLimit[status]
+        : stateParams.mortgageInterestLimit;
+      
+      if (stateDebtLimit && stateDebtLimit !== Infinity) {
+        // Pro-rata reduction: if loan exceeds limit, reduce interest proportionally
+        const loanAmount = loan.loanAmount ?? 0;
+        stateDeductLoanInterest =
+          loanAmount > stateDebtLimit
+            ? (stateDebtLimit / loanAmount) * fullMortgageInterestForState
+            : fullMortgageInterestForState;
+      } else {
+        stateDeductLoanInterest = fullMortgageInterestForState;
+      }
+    } else {
+      stateDeductLoanInterest = fullMortgageInterestForState;
     }
 
-    // Total state deductions (for backward compatibility)
+    // Property tax: full annual property tax without federal SALT cap
+    const fullAnnualPropTax = (loan.propTaxMonthly ?? 0) * 12;
+    stateDeductPropTax = fullAnnualPropTax;
+
+    // PMI: Use the federal deductible PMI (same AGI limits and phase-out apply to states)
+    const annualPmiForState = (loan.pmiMonthly ?? 0) * 12;
+    const pmiYearForState = year >= 2026 ? year : year + 1;
+    stateDeductPmi = pmiDeduction(effectiveAgi, status, pmiYearForState, annualPmiForState);
+
+    // Apply state-specific limits to each deduction type independently
+
+    // saltLimit caps property tax specifically (with federal SALT phaseout applied)
+    if (stateParams && stateParams.saltLimit) {
+      const baseLimit = typeof stateParams.saltLimit === 'object' 
+        ? stateParams.saltLimit[status] 
+        : stateParams.saltLimit;
+      if (baseLimit && baseLimit !== Infinity) {
+        // Apply federal SALT phaseout to the state saltLimit
+        const phasedLimit = applySaltPhaseout(baseLimit, effectiveAgi, status, year);
+        stateSaltCapAllowable = phasedLimit;
+        stateDeductPropTax = Math.min(stateDeductPropTax, phasedLimit);
+      } else if (baseLimit === Infinity) {
+        stateSaltCapAllowable = Infinity;
+      }
+    }
+
+    // pmiLimit caps PMI specifically
+    if (stateParams && stateParams.pmiLimit && stateParams.pmiLimit !== Infinity) {
+      stateDeductPmi = Math.min(stateDeductPmi, stateParams.pmiLimit);
+    }
+
+    // Total state deductions (after applying all limits)
     stateDeductionsPreHouse = stateDeductLoanInterest + stateDeductPropTax + stateDeductPmi;
 
     // State taxable income = federal taxable income - state deductions
@@ -505,6 +632,7 @@ export function runCalculations(
     stateDeductLoanInterest,
     stateDeductPropTax,
     stateDeductPmi,
+    stateSaltCapAllowable,
     stateTaxPreHouse,
     stateTaxPostHouse,
     stateTaxSavingsAnnual,
