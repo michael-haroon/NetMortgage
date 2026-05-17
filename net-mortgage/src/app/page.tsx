@@ -24,6 +24,146 @@ function GrainOverlay() {
   );
 }
 
+/* ── Custom SVG icons — thin-line, stroke-based, themed ─────────────────── */
+
+function IconMortgageInterest() {
+  return (
+    <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" width="20" height="20" aria-hidden>
+      {/* House outline */}
+      <path d="M4 14L16 4L28 14" stroke="var(--accent)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+      <path d="M7 12V26H25V12" stroke="var(--accent)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+      {/* Interest curve — downward arc inside house */}
+      <path d="M11 21C11 21 13 17 16 17C19 17 21 21 21 21" stroke="var(--accent)" strokeWidth="1.5" strokeLinecap="round"/>
+      {/* Small percent tick on curve */}
+      <circle cx="21" cy="21" r="1" fill="var(--accent)"/>
+      <circle cx="11" cy="21" r="1" fill="var(--accent)"/>
+    </svg>
+  );
+}
+
+function IconSaltCap() {
+  return (
+    <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" width="20" height="20" aria-hidden>
+      {/* Capitol dome */}
+      <path d="M8 18C8 12.477 11.582 8 16 8C20.418 8 24 12.477 24 18" stroke="var(--accent)" strokeWidth="1.5" strokeLinecap="round"/>
+      {/* Base columns */}
+      <line x1="6" y1="18" x2="26" y2="18" stroke="var(--accent)" strokeWidth="1.5" strokeLinecap="round"/>
+      <line x1="4" y1="22" x2="28" y2="22" stroke="var(--accent)" strokeWidth="1.5" strokeLinecap="round"/>
+      {/* Three columns */}
+      <line x1="11" y1="18" x2="11" y2="22" stroke="var(--accent)" strokeWidth="1.25" strokeLinecap="round"/>
+      <line x1="16" y1="18" x2="16" y2="22" stroke="var(--accent)" strokeWidth="1.25" strokeLinecap="round"/>
+      <line x1="21" y1="18" x2="21" y2="22" stroke="var(--accent)" strokeWidth="1.25" strokeLinecap="round"/>
+      {/* Cap line / ceiling */}
+      <line x1="10" y1="6" x2="22" y2="6" stroke="var(--accent)" strokeWidth="1.5" strokeLinecap="round" strokeDasharray="2 2"/>
+    </svg>
+  );
+}
+
+function IconPmiAmt() {
+  return (
+    <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" width="20" height="20" aria-hidden>
+      {/* Shield */}
+      <path d="M16 4L6 8V16C6 21.523 10.477 27 16 28C21.523 27 26 21.523 26 16V8L16 4Z"
+        stroke="var(--accent)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+      {/* AMT calculation lines inside shield */}
+      <line x1="11" y1="15" x2="15" y2="19" stroke="var(--accent)" strokeWidth="1.25" strokeLinecap="round"/>
+      <line x1="15" y1="19" x2="21" y2="12" stroke="var(--accent)" strokeWidth="1.25" strokeLinecap="round"/>
+      {/* Dot at check start */}
+      <circle cx="11" cy="15" r="1" fill="var(--accent)"/>
+    </svg>
+  );
+}
+
+function IconRentVsBuy() {
+  return (
+    <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" width="20" height="20" aria-hidden>
+      {/* Balance/scale arm */}
+      <line x1="16" y1="6" x2="16" y2="26" stroke="var(--accent)" strokeWidth="1.5" strokeLinecap="round"/>
+      <line x1="4" y1="13" x2="28" y2="13" stroke="var(--accent)" strokeWidth="1.5" strokeLinecap="round"/>
+      {/* Left pan — house */}
+      <path d="M4 17L8 13.5L12 17V22H4V17Z" stroke="var(--accent)" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round"/>
+      {/* Right pan — key */}
+      <circle cx="23" cy="18" r="3" stroke="var(--accent)" strokeWidth="1.25"/>
+      <line x1="26" y1="18" x2="29" y2="18" stroke="var(--accent)" strokeWidth="1.25" strokeLinecap="round"/>
+      <line x1="28" y1="18" x2="28" y2="20" stroke="var(--accent)" strokeWidth="1.25" strokeLinecap="round"/>
+      <line x1="27" y1="18" x2="27" y2="21" stroke="var(--accent)" strokeWidth="1.25" strokeLinecap="round"/>
+    </svg>
+  );
+}
+
+function IconTaxBracket() {
+  return (
+    <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" width="20" height="20" aria-hidden>
+      {/* Ascending bracket steps */}
+      <rect x="4" y="22" width="5" height="4" stroke="var(--accent)" strokeWidth="1.25" strokeLinejoin="round"/>
+      <rect x="9" y="17" width="5" height="9" stroke="var(--accent)" strokeWidth="1.25" strokeLinejoin="round"/>
+      <rect x="14" y="12" width="5" height="14" stroke="var(--accent)" strokeWidth="1.25" strokeLinejoin="round"/>
+      <rect x="19" y="7" width="5" height="19" stroke="var(--accent)" strokeWidth="1.25" strokeLinejoin="round"/>
+      {/* Percentage symbol above */}
+      <circle cx="26" cy="6" r="1" stroke="var(--accent)" strokeWidth="1"/>
+      <circle cx="29" cy="3" r="1" stroke="var(--accent)" strokeWidth="1"/>
+      <line x1="25" y1="7" x2="30" y2="2" stroke="var(--accent)" strokeWidth="1" strokeLinecap="round"/>
+    </svg>
+  );
+}
+
+function IconDownPayment() {
+  return (
+    <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" width="20" height="20" aria-hidden>
+      {/* Target/bullseye */}
+      <circle cx="16" cy="16" r="12" stroke="var(--accent)" strokeWidth="1.25" strokeOpacity="0.4"/>
+      <circle cx="16" cy="16" r="8" stroke="var(--accent)" strokeWidth="1.25" strokeOpacity="0.65"/>
+      <circle cx="16" cy="16" r="4" stroke="var(--accent)" strokeWidth="1.5"/>
+      {/* Arrow pointing to center from top-right */}
+      <line x1="24" y1="8" x2="19" y2="13" stroke="var(--accent)" strokeWidth="1.5" strokeLinecap="round"/>
+      <path d="M24 8L21 8L24 11" stroke="var(--accent)" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
+    </svg>
+  );
+}
+
+function IconGuides() {
+  return (
+    <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" width="20" height="20" aria-hidden>
+      {/* Open book */}
+      <path d="M4 8C4 8 10 7 16 10V26C16 26 10 23 4 24V8Z" stroke="var(--accent)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+      <path d="M28 8C28 8 22 7 16 10V26C16 26 22 23 28 24V8Z" stroke="var(--accent)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+      {/* Text lines on left page */}
+      <line x1="7" y1="14" x2="13" y2="13" stroke="var(--accent)" strokeWidth="1" strokeLinecap="round" strokeOpacity="0.7"/>
+      <line x1="7" y1="17" x2="13" y2="16" stroke="var(--accent)" strokeWidth="1" strokeLinecap="round" strokeOpacity="0.7"/>
+      <line x1="7" y1="20" x2="11" y2="19.5" stroke="var(--accent)" strokeWidth="1" strokeLinecap="round" strokeOpacity="0.7"/>
+      {/* Dollar sign on right page */}
+      <line x1="19" y1="13" x2="19" y2="21" stroke="var(--accent)" strokeWidth="1.25" strokeLinecap="round"/>
+      <path d="M17 15C17 15 17 13.5 19 13.5C21 13.5 22 14.5 21 16C20 17 17.5 17 17.5 18.5C17.5 20 19 20.5 21 19.5" stroke="var(--accent)" strokeWidth="1" strokeLinecap="round"/>
+    </svg>
+  );
+}
+
+/* Empty state icon for calculator */
+export function IconCalculatorEmpty() {
+  return (
+    <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" width="28" height="28" aria-hidden>
+      {/* Calculator body */}
+      <rect x="6" y="6" width="28" height="28" rx="4" stroke="var(--accent)" strokeWidth="1.5"/>
+      {/* Display area */}
+      <rect x="10" y="10" width="20" height="7" rx="1.5" stroke="var(--accent)" strokeWidth="1.25" strokeOpacity="0.6"/>
+      {/* Digit on display */}
+      <line x1="20" y1="12" x2="24" y2="12" stroke="var(--accent)" strokeWidth="1" strokeLinecap="round" strokeOpacity="0.5"/>
+      <line x1="22" y1="12" x2="22" y2="15" stroke="var(--accent)" strokeWidth="1" strokeLinecap="round" strokeOpacity="0.5"/>
+      {/* Button grid: 3x3 */}
+      {[
+        [10,21],[16,21],[22,21],[28,21],
+        [10,27],[16,27],[22,27],[28,27],
+      ].map(([cx, cy], i) => (
+        <circle key={i} cx={cx} cy={cy} r="1.75"
+          stroke="var(--accent)" strokeWidth="1"
+          opacity={i === 7 ? 1 : 0.4}
+          fill={i === 7 ? "rgba(200,168,75,0.12)" : "none"}
+        />
+      ))}
+    </svg>
+  );
+}
+
 /* ── Decorative number for the how-it-works section ─────────────────────── */
 function HiwNumber({ n }: { n: string }) {
   return (
@@ -66,7 +206,6 @@ function FeatureCell({
         alignItems: "center",
         justifyContent: "center",
         marginBottom: "1rem",
-        fontSize: "1rem",
       }}>{icon}</div>
       <h3 style={{
         fontFamily: "'Cormorant Garamond', Georgia, serif",
@@ -92,7 +231,7 @@ function SoonCard({
   desc,
   pill,
 }: {
-  icon: string;
+  icon: React.ReactNode;
   title: string;
   desc: string;
   pill?: string;
@@ -122,7 +261,17 @@ function SoonCard({
           borderRadius: "4px",
         }}>{pill}</span>
       )}
-      <span style={{ fontSize: "1.5rem", display: "block", marginBottom: "0.75rem" }}>{icon}</span>
+      <div style={{
+        width: "2rem",
+        height: "2rem",
+        borderRadius: "7px",
+        background: "var(--accent-dim)",
+        border: "1px solid var(--border-accent)",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        marginBottom: "0.875rem",
+      }}>{icon}</div>
       <h4 style={{
         fontFamily: "'Cormorant Garamond', Georgia, serif",
         fontSize: "1.1rem",
@@ -149,7 +298,6 @@ export default function LandingPage() {
         padding: "7rem 1.5rem 6rem",
         borderBottom: "1px solid var(--border)",
       }}>
-        {/* Background radial glow */}
         <div style={{
           position: "absolute",
           inset: 0,
@@ -232,7 +380,7 @@ export default function LandingPage() {
               style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}
             >
               <Link href="/calculator" className="btn-primary">
-                Calculate My Net Payment →
+                Calculate My Net Payment &rarr;
               </Link>
               <Link href="#how" className="btn-ghost">
                 How it works
@@ -279,9 +427,8 @@ export default function LandingPage() {
               textTransform: "uppercase",
               color: "var(--text-muted)",
               marginBottom: "1.25rem",
-            }}>Example — $600k loan · 6.75% · MFJ · CA</p>
+            }}>Example — $600k loan &middot; 6.75% &middot; MFJ &middot; CA</p>
 
-            {/* Big number */}
             <div style={{ marginBottom: "1.5rem" }}>
               <p style={{ fontSize: "0.8125rem", color: "var(--text-secondary)", marginBottom: "0.25rem" }}>True monthly housing cost</p>
               <p style={{
@@ -291,18 +438,17 @@ export default function LandingPage() {
                 color: "var(--text-primary)",
                 lineHeight: 1,
               }}>$3,821<span style={{ fontSize: "1.5rem", color: "var(--text-muted)" }}>/mo</span></p>
-              <p style={{ fontSize: "0.75rem", color: "var(--green)", marginTop: "0.25rem" }}>↓ $1,204/mo savings vs. gross payment</p>
+              <p style={{ fontSize: "0.75rem", color: "var(--green)", marginTop: "0.25rem" }}>&darr; $1,204/mo savings vs. gross payment</p>
             </div>
 
-            {/* Breakdown rows */}
             {[
               ["Principal & Interest", "$3,894"],
               ["Property Tax", "$625"],
               ["PMI", "$150"],
               ["Home Insurance", "$183"],
               ["Total before tax", "$4,852"],
-              ["Federal tax savings", "−$671"],
-              ["State tax savings", "−$360"],
+              ["Federal tax savings", "&minus;$671"],
+              ["State tax savings", "&minus;$360"],
             ].map(([label, val], i) => {
               const isSubtotal = label === "Total before tax";
               const isSaving = label.includes("savings");
@@ -321,14 +467,17 @@ export default function LandingPage() {
                     paddingBottom: isLast ? "0.75rem" : undefined,
                   }}
                 >
-                  <span style={{ fontSize: "0.8125rem", color: isSaving ? "var(--text-secondary)" : "var(--text-secondary)" }}>
+                  <span style={{ fontSize: "0.8125rem", color: "var(--text-secondary)" }}>
                     {label}
                   </span>
-                  <span style={{
-                    fontSize: "0.8125rem",
-                    fontWeight: isSubtotal ? 600 : 500,
-                    color: isSaving ? "var(--green)" : "var(--text-primary)",
-                  }}>{val}</span>
+                  <span
+                    style={{
+                      fontSize: "0.8125rem",
+                      fontWeight: isSubtotal ? 600 : 500,
+                      color: isSaving ? "var(--green)" : "var(--text-primary)",
+                    }}
+                    dangerouslySetInnerHTML={{ __html: val }}
+                  />
                 </div>
               );
             })}
@@ -341,17 +490,17 @@ export default function LandingPage() {
         <div style={{ maxWidth: "1120px", margin: "0 auto" }}>
           <div className="features-grid" style={{ borderLeft: "1px solid var(--border)" }}>
             <FeatureCell
-              icon="⌬"
+              icon={<IconMortgageInterest />}
               title="Mortgage Interest Deduction"
               body="Deductible on the first $750k of acquisition debt. We compute Year-1 interest precisely from your loan amount, rate, and term."
             />
             <FeatureCell
-              icon="◈"
+              icon={<IconSaltCap />}
               title="SALT Cap — OBBBA 2025"
               body="The One Big Beautiful Bill raised SALT to $40k with a 30% phase-down above $500k MAGI. We apply the exact statutory formula."
             />
             <FeatureCell
-              icon="◻"
+              icon={<IconPmiAmt />}
               title="PMI & AMT Aware"
               body="PMI deduction reinstated for 2026+ under OBBBA. AMT is computed before and after the purchase so you see the true marginal picture."
             />
@@ -386,10 +535,10 @@ export default function LandingPage() {
               marginBottom: "2rem",
               maxWidth: "280px",
             }}>
-              Results update live as you type — no submit button needed.
+              Results update live as you type &mdash; no submit button needed.
             </p>
             <Link href="/calculator" className="btn-primary" style={{ display: "inline-block" }}>
-              Open Calculator →
+              Open Calculator &rarr;
             </Link>
           </div>
 
@@ -403,7 +552,7 @@ export default function LandingPage() {
               {
                 n: "02",
                 title: "Enter your loan details",
-                desc: "Loan amount, interest rate, term, PMI, and monthly property tax for the home you&apos;re considering.",
+                desc: "Loan amount, interest rate, term, PMI, and monthly property tax for the home you're considering.",
               },
               {
                 n: "03",
@@ -436,7 +585,7 @@ export default function LandingPage() {
                     fontSize: "0.8625rem",
                     color: "var(--text-secondary)",
                     lineHeight: 1.7,
-                  }} dangerouslySetInnerHTML={{ __html: desc }} />
+                  }}>{desc}</p>
                 </div>
               </div>
             ))}
@@ -470,31 +619,31 @@ export default function LandingPage() {
               lineHeight: 1.75,
               maxWidth: "260px",
             }}>
-              We&apos;re building a complete personal finance and tax education platform —
+              We&apos;re building a complete personal finance and tax education platform &mdash;
               starting with the biggest financial decision most people ever make.
             </p>
           </div>
 
           <div className="soon-cards">
             <SoonCard
-              icon="🏠"
+              icon={<IconRentVsBuy />}
               title="Rent vs. Buy Analysis"
               desc="Compare the full 5-year and 10-year financial picture of renting versus buying in your market."
               pill="Q3 2025"
             />
             <SoonCard
-              icon="📊"
+              icon={<IconTaxBracket />}
               title="Tax Bracket Explorer"
               desc="Interactive visualization of how income, deductions, and life events shift your effective tax rate."
               pill="Q4 2025"
             />
             <SoonCard
-              icon="💰"
+              icon={<IconDownPayment />}
               title="Down Payment Optimizer"
               desc="Model the trade-off between larger down payments, eliminating PMI, and keeping liquidity invested."
             />
             <SoonCard
-              icon="📚"
+              icon={<IconGuides />}
               title="Home Finance Guides"
               desc="Plain-language explanations of Schedule A, SALT, AMT, and every deduction that affects homeowners."
             />
@@ -538,7 +687,7 @@ export default function LandingPage() {
             Free, no sign-up required. Your data never leaves your browser.
           </p>
           <Link href="/calculator" className="btn-primary">
-            Open the Calculator →
+            Open the Calculator &rarr;
           </Link>
         </div>
       </section>

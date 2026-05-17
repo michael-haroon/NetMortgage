@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import CurrencyInput from "@/components/CurrencyInput";
 import TooltipLabel from "@/components/TooltipLabel";
+import { IconCalculatorEmpty } from "@/app/page";
 import { runCalculations } from "@/lib/calculations";
 import { SUPPORTED_TAX_YEARS, CURRENT_TAX_YEAR } from "@/lib/federal-tax-parameters";
 import { getSupportedStates } from "@/lib/state-tax-parameters";
@@ -556,9 +557,8 @@ export default function CalculatorClient() {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                fontSize: "1.25rem",
                 marginBottom: "1.25rem",
-              }}>◈</div>
+              }}><IconCalculatorEmpty /></div>
               <h3 style={{
                 fontFamily: "'Cormorant Garamond', Georgia, serif",
                 fontSize: "1.375rem",
