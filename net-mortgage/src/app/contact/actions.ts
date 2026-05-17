@@ -15,7 +15,7 @@ export async function sendContactMessage(formData: FormData): Promise<{ ok: bool
     console.log("[contact] message from", email, "—", message.slice(0, 80));
     return { ok: true, error: undefined };
   }
-
+  // TODO
   /* ── FRAMEWORK: email delivery ──────────────────────────────────────────────
      Swap in your preferred transport (Resend, Nodemailer, SendGrid, etc.).
      CONTACT_EMAIL env var is set in Vercel and never shipped to the browser.
