@@ -1,4 +1,4 @@
-# NetMortgage Calculator
+# My Financial Sidekick (formerly NetMortgage) Calculator
 
 A Next.js 16 (App Router) TypeScript app that computes a first-time home buyer's
 **true net monthly housing cost** after federal tax savings.

@@ -25,7 +25,7 @@ export async function sendContactMessage(formData: FormData): Promise<{ ok: bool
     await resend.emails.send({
       from: "onboarding@resend.dev", // Keep as onboarding@resend.dev for the free tier testing
       to: TO_ARRAY,                  // Pass the converted array here
-      subject: `[NETMORTGAGE] Contact form from: ${name}`,
+      subject: `[MY FINANCIAL SIDEKICK] Contact form from: ${name}`,
       text: `From: ${name} <${email}>\n\n${message}`,
     });
 

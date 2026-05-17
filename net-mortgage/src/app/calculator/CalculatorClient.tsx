@@ -236,7 +236,7 @@ export default function CalculatorClient() {
           color: "var(--text-primary)",
           lineHeight: 1.15,
           marginBottom: "0.375rem",
-        }}>Net Mortgage Calculator</h1>
+        }}>Mortgage Calculator</h1>
         <p style={{ fontSize: "0.875rem", color: "var(--text-secondary)" }}>
           Federal & state tax savings included — results update as you type
         </p>

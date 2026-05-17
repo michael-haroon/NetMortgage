@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Privacy Policy — NetMortgage" };
+export const metadata: Metadata = { title: "Privacy Policy — My Financial Sidekick" };
 
 function ProseSection({ children }: { children: React.ReactNode }) {
   return (
@@ -93,7 +93,7 @@ export default function PrivacyPage() {
 
       <H2>1. Who we are</H2>
       <P>
-        This site (&ldquo;we,&rdquo; or &ldquo;us&rdquo;) operates the Net Mortgage Calculator as a
+        This site (&ldquo;we,&rdquo; or &ldquo;us&rdquo;) operates My Financial Sidekick as a
         free educational resource. We are not a licensed tax advisor, financial institution, or
         registered business. See our <A href="/contact">About page</A> for more context.
       </P>

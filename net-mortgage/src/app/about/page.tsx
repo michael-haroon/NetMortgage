@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "About — NetMortgage",
-  description: "Learn who built the Net Mortgage Calculator and why.",
+  title: "About — My Financial Sidekick",
+  description: "Learn who built My Financial Sidekick and why.",
 };
 
 export default function AboutPage() {
@@ -49,10 +49,10 @@ export default function AboutPage() {
 
         <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
           {[
-            `This calculator was built by two people who got curious about a question most mortgage calculators ignore: what does a home actually cost after you factor in the federal tax deductions?`,
+            `My Financial Sidekick was built by two people who got curious about a question most mortgage calculators ignore: what does a home actually cost after you factor in the federal tax deductions?`,
             `One of us is a young adult learning about personal finance and homeownership for the first time. The other has been doing his own taxes for over 14 years — and has consistently come out ahead of friends who paid for professional tax services by simply taking the time to understand how the numbers work.`,
             `We built this tool to make that understanding accessible. The math behind mortgage interest deductions, the SALT cap, AMT, and PMI is genuinely complicated — but it's not magic. We wanted a calculator that shows the real picture instead of hiding it behind a "contact a lender" button.`,
-            `This site is free, collects no personal data, and has no ads. It's just a tool we wanted to exist.`,
+            `MFS is free, collects no personal data, and has no ads. It's just a tool we wanted to exist.`,
           ].map((text, i) => (
             <p key={i} style={{
               fontSize: "0.9375rem",
