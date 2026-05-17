@@ -43,7 +43,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
             <nav style={{ display: "flex", gap: "1.75rem", alignItems: "center" }}>
               <Link href="/calculator" className="nav-link">Calculator</Link>
-              <Link href="/contact" className="nav-link">About</Link>
+              <Link href="/about" className="nav-link">About</Link>
+              <Link href="/contact" className="nav-link">Contact</Link>
               <Link href="/privacy" className="nav-link">Privacy</Link>
             </nav>
           </div>
@@ -96,6 +97,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   </div>
                 </div>
                 <div>
+                  <p style={{ fontSize: "0.7rem", fontWeight: 600, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--text-muted)", marginBottom: "0.75rem" }}>Company</p>
+                  <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+                    <Link href="/about" style={{ fontSize: "0.8125rem", color: "var(--text-secondary)", textDecoration: "none" }}>About</Link>
+                    <Link href="/contact" style={{ fontSize: "0.8125rem", color: "var(--text-secondary)", textDecoration: "none" }}>Contact</Link>
+                  </div>
+                </div>
+                <div>
                   <p style={{ fontSize: "0.7rem", fontWeight: 600, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--text-muted)", marginBottom: "0.75rem" }}>Legal</p>
                   <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
                     <Link href="/privacy" style={{ fontSize: "0.8125rem", color: "var(--text-secondary)", textDecoration: "none" }}>Privacy Policy</Link>
@@ -116,7 +124,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <span style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>
                 &copy; {new Date().getFullYear()} NetMortgage. For informational purposes only — not tax advice.
               </span>
-              <Link href="/contact" style={{ fontSize: "0.75rem", color: "var(--text-muted)", textDecoration: "none" }}>About</Link>
+              <Link href="/about" style={{ fontSize: "0.75rem", color: "var(--text-muted)", textDecoration: "none" }}>About</Link>
+              <Link href="/contact" style={{ fontSize: "0.75rem", color: "var(--text-muted)", textDecoration: "none" }}>Contact</Link>
             </div>
           </div>
         </footer>
