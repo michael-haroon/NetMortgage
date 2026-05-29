@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import Link from "next/link";
+import NavBar from "./NavBar";
 
 export const metadata: Metadata = {
   title: "My Financial Sidekick — True Cost of Homeownership",
@@ -20,34 +21,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           backdropFilter: "blur(12px)",
           backgroundColor: "rgba(12,14,20,0.88)",
         }}>
-          <div style={{
-            maxWidth: "1120px",
-            margin: "0 auto",
-            padding: "0 1.5rem",
-            height: "3.5rem",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-          }}>
-            <Link href="/" style={{ textDecoration: "none" }}>
-              <span style={{
-                fontFamily: "'Cormorant Garamond', Georgia, serif",
-                fontSize: "1.375rem",
-                fontWeight: 600,
-                color: "var(--text-primary)",
-                letterSpacing: "0.01em",
-              }}>
-                My Financial <span style={{ color: "var(--accent)" }}>Sidekick</span>
-              </span>
-            </Link>
-
-            <nav style={{ display: "flex", gap: "1.75rem", alignItems: "center" }}>
-              <Link href="/calculator" className="nav-link">Calculator</Link>
-              <Link href="/about" className="nav-link">About</Link>
-              <Link href="/contact" className="nav-link">Contact</Link>
-              <Link href="/privacy" className="nav-link">Privacy</Link>
-            </nav>
-          </div>
+          <NavBar />
         </header>
 
         <main style={{ flex: 1 }}>{children}</main>
