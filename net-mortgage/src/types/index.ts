@@ -16,9 +16,8 @@ export interface TaxInputs {
   itemizeFlag: "YES" | "NO" | "";
   amtFlag: "YES" | "NO" | "";
 
-  // Conditionally required (itemize=YES, amt=YES)
+  // Conditionally required (itemize=YES)
   amtIncome: number | null;
-  amt: number | null;
 
   // Conditionally required (itemize=YES, amt=NO  OR  itemize=NO)
   agi: number | null;
@@ -39,10 +38,12 @@ export interface LoanInputs {
   term: number | null; // years
   discountPoints: number | null; // dollar amount paid at closing
   pmiMonthly: number | null; // monthly PMI premium
-  propTaxMonthly: number | null; // monthly property tax
-  homeInsuranceMonthly: number | null; // monthly homeowners insurance
-  homeInsurancePercent: number | null; // percent of home value
-  homeValue: number | null; // total home value used to compute insurance from percent
+  propTaxMonthly: number | null; // monthly property tax (dollar amount)
+  propTaxPercent: number | null; // annual property tax as % of home value
+  homeInsuranceMonthly: number | null; // monthly homeowners insurance (dollar amount)
+  homeInsurancePercent: number | null; // annual insurance as % of home value
+  homeValue: number | null; // total home value used to compute taxes and insurance from percent
+  loanAmountPercent: number | null; // loan amount as percentage of home value (optional alternative input)
 }
 
 // ─── Calculation outputs ──────────────────────────────────────────────────────
@@ -84,15 +85,22 @@ export interface CalculationResults {
   effectiveMonthlyHousingCost: number;
 
   // State income tax calculations
-  hasStateTax: boolean; // Whether the state has income tax
-  stateDeductionsPreHouse: number; // Homeowner deductions (mortgage interest, property tax, PMI) available for state purposes
-  stateDeductLoanInterest: number; // State-deductible mortgage interest
-  stateDeductPropTax: number; // State-deductible property tax
-  stateDeductPmi: number; // State-deductible PMI
-  stateSaltCapAllowable: number; // State SALT cap (your allowable with phaseout applied)
-  stateTaxPreHouse: number; // State income tax before house purchase
-  stateTaxPostHouse: number; // State income tax after house purchase
-  stateTaxSavingsAnnual: number; // Annual state income tax savings from house purchase
+  hasStateTax: boolean;
+  stateHasAmt: boolean;
+  stateDeductionsPreHouse: number;
+  stateDeductLoanInterest: number;
+  stateDeductPropTax: number;
+  stateDeductPmi: number;
+  stateAmtBasePreHouse: number;
+  stateAmtPreHouse: number;
+  stateAmtBasePostHouse: number;
+  stateAmtPostHouse: number;
+  stateSaltCapAllowable: number;
+  stateTaxPreHouse: number;
+  stateTaxPostHouse: number;
+  stateActualTaxPreHouse: number;
+  stateActualTaxPostHouse: number;
+  stateTaxSavingsAnnual: number;
 
   // Metadata
   asOfLabel: string; // e.g. "Tax parameters as of January 2025 (IRS 2025 inflation adjustments)"

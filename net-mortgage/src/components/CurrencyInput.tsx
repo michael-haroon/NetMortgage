@@ -1,5 +1,5 @@
 "use client";
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 
 interface Props {
   id: string;
@@ -24,6 +24,7 @@ export default function CurrencyInput({
       : ""
   );
   const inputRef = useRef<HTMLInputElement>(null);
+  const [focused, setFocused] = useState(false);
 
   function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
     const raw = e.target.value.replace(/[^0-9.]/g, "");
@@ -35,6 +36,35 @@ export default function CurrencyInput({
     const numeric = raw === "" ? null : parseFloat(raw);
     onChange(isNaN(numeric as number) ? null : numeric);
   }
+
+  function handleFocus() {
+    setFocused(true);
+    if (value !== null) {
+      // show raw numeric without commas for easier editing
+      setDisplay((value as number).toFixed(2));
+    }
+  }
+
+  function handleBlur() {
+    setFocused(false);
+    if (display === "") {
+      setDisplay("");
+      return;
+    }
+    const numeric = parseFloat(display.replace(/[^0-9.]/g, ""));
+    if (!isNaN(numeric)) {
+      setDisplay(numeric.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+    } else {
+      setDisplay("");
+    }
+  }
+
+  // Keep local display in sync when parent updates the `value` prop,
+  // but avoid clobbering while the user is actively editing.
+  useEffect(() => {
+    if (focused) return;
+    setDisplay(value !== null ? value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "");
+  }, [value, focused]);
 
   return (
     <div className="currency-wrapper">
@@ -49,6 +79,8 @@ export default function CurrencyInput({
         placeholder={placeholder}
         value={display}
         onChange={handleChange}
+        onFocus={handleFocus}
+        onBlur={handleBlur}
         className="currency-input"
       />
     </div>

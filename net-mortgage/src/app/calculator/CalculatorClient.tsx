@@ -19,22 +19,31 @@ function fmt2(n: number) { return usd2.format(n); }
 function emptyTax(): TaxInputs {
   return {
     fileStatus: "", taxYear: CURRENT_TAX_YEAR, state: "", itemizeFlag: "", amtFlag: "",
-    amtIncome: null, amt: null, agi: null, fedTaxableIncome: null, fedIncomeTax: null,
+    amtIncome: null, agi: null, fedTaxableIncome: null, fedIncomeTax: null,
     stateLocalIncomeTax: null, statePersonalPropTax: null, amtAddback: 0, otherDeductions: null,
   };
 }
 function emptyLoan(): LoanInputs {
   return {
-    loanAmount: null, rate: null, term: null, discountPoints: null,
-    pmiMonthly: null, propTaxMonthly: null, homeInsuranceMonthly: null,
-    homeInsurancePercent: null, homeValue: null,
+    loanAmount: null, loanAmountPercent: null, rate: null, term: null, discountPoints: null,
+    pmiMonthly: null, propTaxMonthly: null, propTaxPercent: null,
+    homeInsuranceMonthly: null, homeInsurancePercent: null, homeValue: null,
   };
 }
 
 function canCalculate(tax: TaxInputs, loan: LoanInputs): boolean {
   if (!tax.fileStatus || !tax.itemizeFlag || !tax.state) return false;
   if (!loan.loanAmount || !loan.rate || !loan.term) return false;
-  if (tax.amtFlag === "YES") return tax.amtIncome !== null && tax.amt !== null;
+
+  if (tax.amtFlag === "YES") {
+    return (
+      tax.amtIncome !== null &&
+      tax.fedTaxableIncome !== null &&
+      tax.agi !== null
+    );
+  }
+
+  // Need at minimum: AGI + taxable income
   if (tax.agi === null || tax.fedTaxableIncome === null) return false;
   return true;
 }
@@ -208,21 +217,87 @@ export default function CalculatorClient() {
   const showAmtNo      = showItemizeYes && tax.amtFlag === "NO";
   const ready          = canCalculate(tax, loan);
 
-  const insuranceFromPercent =
-    loan.homeInsurancePercent !== null && loan.homeValue !== null && loan.homeValue > 0
-      ? (loan.homeInsurancePercent / 100) * loan.homeValue / 12 : 0;
+  const propTaxMonthlyEffective =
+    loan.propTaxMonthly !== null
+      ? loan.propTaxMonthly
+      : loan.propTaxPercent !== null && loan.homeValue && loan.homeValue > 0
+      ? (loan.propTaxPercent / 100) * loan.homeValue / 12
+      : 0;
 
   const homeInsuranceMonthly =
-    loan.homeInsuranceMonthly !== null ? loan.homeInsuranceMonthly : insuranceFromPercent;
+    loan.homeInsuranceMonthly !== null
+      ? loan.homeInsuranceMonthly
+      : loan.homeInsurancePercent !== null && loan.homeValue && loan.homeValue > 0
+      ? (loan.homeInsurancePercent / 100) * loan.homeValue / 12
+      : 0;
 
   const monthlyHousingBeforeTaxSavings =
     (results?.monthlyMortgagePayment ?? 0) +
-    (loan.propTaxMonthly ?? 0) +
+    propTaxMonthlyEffective +
     (loan.pmiMonthly ?? 0) +
     homeInsuranceMonthly;
 
   const monthlyHousingAfterTaxSavings =
     monthlyHousingBeforeTaxSavings - (results?.taxSavingsMonthlyYr1 ?? 0);
+
+  // When AMT is the binding constraint, property tax is not effectively deductible
+  const fedAmtBinding = !!results && results.amtPostHouse > results.stdTaxPostHouse;
+  const stateAmtBinding = !!results && results.stateHasAmt && results.stateAmtPostHouse > results.stateTaxPostHouse;
+  const displayFedPropTax = fedAmtBinding ? 0 : (results?.deductPropTax ?? 0);
+  const displayStatePropTax = stateAmtBinding ? 0 : (results?.stateDeductPropTax ?? 0);
+
+  // Collapsible UI state (persisted)
+  const [openHouse, setOpenHouse] = useState<boolean>(() => {
+    try {
+      if (typeof window === "undefined") return true;
+      const v = localStorage.getItem("netMortgage.openHouse");
+      return v === null ? true : v === "true";
+    } catch {
+      return true;
+    }
+  });
+  const [openLoan, setOpenLoan] = useState<boolean>(() => {
+    try {
+      if (typeof window === "undefined") return true;
+      const v = localStorage.getItem("netMortgage.openLoan");
+      return v === null ? true : v === "true";
+    } catch {
+      return true;
+    }
+  });
+  const [openTax, setOpenTax] = useState<boolean>(() => {
+    try {
+      if (typeof window === "undefined") return true;
+      const v = localStorage.getItem("netMortgage.openTax");
+      return v === null ? true : v === "true";
+    } catch {
+      return true;
+    }
+  });
+
+  const toggleHouse = useCallback(() => {
+    setOpenHouse((s) => {
+      const v = !s;
+      try { localStorage.setItem("netMortgage.openHouse", String(v)); } catch {}
+      return v;
+    });
+  }, []);
+
+  const toggleLoan = useCallback(() => {
+    setOpenLoan((s) => {
+      const v = !s;
+      try { localStorage.setItem("netMortgage.openLoan", String(v)); } catch {}
+      return v;
+    });
+  }, []);
+
+  const toggleTax = useCallback(() => {
+    setOpenTax((s) => {
+      const v = !s;
+      try { localStorage.setItem("netMortgage.openTax", String(v)); } catch {}
+      return v;
+    });
+  }, []);
 
   return (
     <div style={{ maxWidth: "1120px", margin: "0 auto", padding: "2.5rem 1.5rem 4rem" }}>
@@ -238,7 +313,7 @@ export default function CalculatorClient() {
           marginBottom: "0.375rem",
         }}>Mortgage Calculator</h1>
         <p style={{ fontSize: "0.875rem", color: "var(--text-secondary)" }}>
-          Federal & state tax savings included — results update as you type
+          Federal &amp; state tax savings included — results update as you type
         </p>
       </div>
 
@@ -340,12 +415,32 @@ export default function CalculatorClient() {
                     marginBottom: "0.875rem",
                   }}>
                     <FieldRow>
+                      <TooltipLabel label="Adjusted Gross Income (AGI)" tip="Form 1040, Line 11." htmlFor="agi" required />
+                      <CurrencyInput id="agi" name="agi" value={tax.agi} onChange={(v) => patchTax({ agi: v })} />
+                    </FieldRow>
+                    <FieldRow>
                       <TooltipLabel label="AMT Income (AMTI)" tip="Form 6251, Line 4." htmlFor="amtIncome" required />
                       <CurrencyInput id="amtIncome" name="amtIncome" value={tax.amtIncome} onChange={(v) => patchTax({ amtIncome: v })} />
                     </FieldRow>
                     <FieldRow>
-                      <TooltipLabel label="AMT Paid" tip="Form 6251, Line 11." htmlFor="amtPaid" required />
-                      <CurrencyInput id="amtPaid" name="amtPaid" value={tax.amt} onChange={(v) => patchTax({ amt: v })} />
+                      <TooltipLabel label="Federal Taxable Income" tip="Form 1040, Line 15." htmlFor="fedTaxable" required />
+                      <CurrencyInput id="fedTaxable" name="fedTaxable" value={tax.fedTaxableIncome} onChange={(v) => patchTax({ fedTaxableIncome: v })} />
+                    </FieldRow>
+                    <FieldRow>
+                      <TooltipLabel label="State & Local Income Tax Paid" tip="Schedule A, Line 5a." htmlFor="stateIncomeTax" required />
+                      <CurrencyInput id="stateIncomeTax" name="stateIncomeTax" value={tax.stateLocalIncomeTax} onChange={(v) => patchTax({ stateLocalIncomeTax: v })} />
+                    </FieldRow>
+                    <FieldRow>
+                      <TooltipLabel label="State Personal Property Tax Paid" tip="Schedule A, Line 5c." htmlFor="statePropTax" required />
+                      <CurrencyInput id="statePropTax" name="statePropTax" value={tax.statePersonalPropTax} onChange={(v) => patchTax({ statePersonalPropTax: v })} />
+                    </FieldRow>
+                    <FieldRow>
+                      <TooltipLabel
+                        label="AMT Add-back (other items)"
+                        tip="Additions to AMT income excluding SALT. In most cases this is $0. See Form 6251 Lines 2b–3."
+                        htmlFor="amtAddback"
+                      />
+                      <CurrencyInput id="amtAddback" name="amtAddback" value={tax.amtAddback} onChange={(v) => patchTax({ amtAddback: v ?? 0 })} />
                     </FieldRow>
                   </div>
                 )}
@@ -434,7 +529,13 @@ export default function CalculatorClient() {
 
             <FieldRow>
               <TooltipLabel label="Loan Amount" tip="The principal amount borrowed (not including down payment)." htmlFor="loanAmount" required />
-              <CurrencyInput id="loanAmount" name="loanAmount" value={loan.loanAmount} onChange={(v) => patchLoan({ loanAmount: v })} />
+              <CurrencyInput id="loanAmount" name="loanAmount" value={loan.loanAmount} onChange={(v) => {
+                if (v !== null && loan.homeValue && loan.homeValue > 0) {
+                  patchLoan({ loanAmount: v, loanAmountPercent: Math.round((v / loan.homeValue) * 100 * 1000) / 1000 });
+                } else {
+                  patchLoan({ loanAmount: v });
+                }
+              }} />
             </FieldRow>
 
             <FieldRow>
@@ -454,7 +555,13 @@ export default function CalculatorClient() {
 
             <FieldRow>
               <TooltipLabel label="Property Tax (monthly)" tip="Monthly property tax for the home being purchased." htmlFor="propTax" required />
-              <CurrencyInput id="propTax" name="propTax" value={loan.propTaxMonthly} onChange={(v) => patchLoan({ propTaxMonthly: v })} />
+              <CurrencyInput id="propTax" name="propTax" value={loan.propTaxMonthly} onChange={(v) => {
+                if (v !== null && loan.homeValue && loan.homeValue > 0) {
+                  patchLoan({ propTaxMonthly: v, propTaxPercent: Math.round((v * 12 / loan.homeValue) * 100 * 1000) / 1000 });
+                } else {
+                  patchLoan({ propTaxMonthly: v });
+                }
+              }} />
             </FieldRow>
 
             <FieldRow>
@@ -596,7 +703,7 @@ export default function CalculatorClient() {
               {/* ── Monthly breakdown ── */}
               <TableCard title="Monthly Housing Payment">
                 <ResultRow label="Principal & Interest" value={fmt2(results.monthlyMortgagePayment)} />
-                <ResultRow label="Property Tax" value={fmt2(loan.propTaxMonthly ?? 0)} />
+                <ResultRow label="Property Tax" value={fmt2(propTaxMonthlyEffective)} />
                 <ResultRow label="PMI" value={fmt2(loan.pmiMonthly ?? 0)} />
                 <ResultRow label="Home Insurance" value={fmt2(homeInsuranceMonthly)} />
                 <ResultRow label="Total before tax savings" value={fmt2(monthlyHousingBeforeTaxSavings)} variant="divider-above" bold />
@@ -711,18 +818,26 @@ export default function CalculatorClient() {
                     <span style={{ fontSize: "0.68rem", color: "var(--text-muted)", fontWeight: 600, textAlign: "right" }}>Before</span>
                     <span style={{ fontSize: "0.68rem", color: "var(--text-muted)", fontWeight: 600, textAlign: "right" }}>After</span>
                   </div>
-                  <div style={{
-                    display: "grid",
-                    gridTemplateColumns: "1fr auto auto",
-                    gap: "0 1rem",
-                    padding: "0.4rem 0",
-                    borderTop: "1px solid var(--border)",
-                    alignItems: "center",
-                  }}>
-                    <span style={{ fontSize: "0.8125rem", color: "var(--text-secondary)" }}>State Income Tax</span>
-                    <span style={{ fontSize: "0.8125rem", fontWeight: 500, color: "var(--text-primary)", textAlign: "right" }}>{fmt(results.stateTaxPreHouse)}</span>
-                    <span style={{ fontSize: "0.8125rem", fontWeight: 500, color: "var(--green)", textAlign: "right" }}>{fmt(results.stateTaxPostHouse)}</span>
-                  </div>
+                  {[
+                    [results.stateHasAmt ? "Standard Tax" : "State Income Tax", results.stateTaxPreHouse, results.stateTaxPostHouse],
+                    ...(results.stateHasAmt ? [
+                      ["Tentative AMT", results.stateAmtPreHouse, results.stateAmtPostHouse],
+                      ["Taxes Owed (higher)", results.stateActualTaxPreHouse, results.stateActualTaxPostHouse],
+                    ] : []),
+                  ].map(([label, before, after], i) => (
+                    <div key={String(label)} style={{
+                      display: "grid",
+                      gridTemplateColumns: "1fr auto auto",
+                      gap: "0 1rem",
+                      padding: "0.4rem 0",
+                      borderTop: "1px solid var(--border)",
+                      alignItems: "center",
+                    }}>
+                      <span style={{ fontSize: "0.8125rem", color: "var(--text-secondary)" }}>{label}</span>
+                      <span style={{ fontSize: "0.8125rem", fontWeight: 500, color: "var(--text-primary)", textAlign: "right" }}>{fmt(before as number)}</span>
+                      <span style={{ fontSize: "0.8125rem", fontWeight: 500, color: "var(--text-secondary)", textAlign: "right" }}>{fmt(after as number)}</span>
+                    </div>
+                  ))}
                   <div style={{
                     display: "flex",
                     justifyContent: "space-between",

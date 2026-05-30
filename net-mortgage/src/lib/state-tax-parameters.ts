@@ -21,9 +21,16 @@ export interface StateBracketEntry {
   rate: number; // marginal rate, e.g. 0.05
 }
 
+export interface StateAmtParams {
+  rate: number;
+  exemption?: Record<FilingStatus, number>;
+  phaseOutThreshold?: Record<FilingStatus, number>;
+}
+
 export interface StateParams {
   state: string; // e.g. "CA", "NY", "TX"
   hasIncomeTax: boolean; // false for non-income-tax states
+  amt?: StateAmtParams;
 
   // State income tax brackets by filing status (if applicable)
   brackets?: Record<FilingStatus, StateBracketEntry[]>;
@@ -257,6 +264,23 @@ export const STATE_PARAMS_2025: Record<string, StateParams> = {
     state: "CA",
     hasIncomeTax: true,
     label: "California",
+    amt: {
+      rate: 0.07,
+      exemption: {
+        single: 92_749,
+        married_filing_jointly: 123_667,
+        married_filing_separately: 61_830,
+        head_of_household: 92_749,
+        surviving_spouse: 123_667,
+      },
+      phaseOutThreshold: {
+        single: 347_808,
+        married_filing_jointly: 463_745,
+        married_filing_separately: 231_868,
+        head_of_household: 347_808,
+        surviving_spouse: 463_745,
+      },
+    },
     brackets: {
       single: [
         { upTo: 10_099, rate: 0.01 },
@@ -341,6 +365,7 @@ export const STATE_PARAMS_2025: Record<string, StateParams> = {
     state: "CO",
     hasIncomeTax: true,
     label: "Colorado",
+    amt: { rate: 0.0347 },
     brackets: {
       single: [{ upTo: Infinity, rate: 0.0435 }],
       married_filing_jointly: [{ upTo: Infinity, rate: 0.0435 }],
@@ -375,6 +400,23 @@ export const STATE_PARAMS_2025: Record<string, StateParams> = {
     state: "CT",
     hasIncomeTax: true,
     label: "Connecticut",
+    amt: {
+      rate: 0.055,
+      exemption: {
+        single: 88_100,
+        married_filing_jointly: 137_000,
+        married_filing_separately: 68_500,
+        head_of_household: 88_100,
+        surviving_spouse: 137_000,
+      },
+      phaseOutThreshold: {
+        single: 626_350,
+        married_filing_jointly: 1_252_700,
+        married_filing_separately: 626_350,
+        head_of_household: 626_350,
+        surviving_spouse: 1_252_700,
+      },
+    },
     brackets: {
       single: [
         { upTo: 21_600, rate: 0.03 },
@@ -1230,6 +1272,23 @@ export const STATE_PARAMS_2025: Record<string, StateParams> = {
     state: "MN",
     hasIncomeTax: true,
     label: "Minnesota",
+    amt: {
+      rate: 0.0675,
+      exemption: {
+        single: 71_470,
+        married_filing_jointly: 95_300,
+        married_filing_separately: 47_660,
+        head_of_household: 71_470,
+        surviving_spouse: 95_300,
+      },
+      phaseOutThreshold: {
+        single: 112_500,
+        married_filing_jointly: 150_000,
+        married_filing_separately: 75_000,
+        head_of_household: 112_500,
+        surviving_spouse: 150_000,
+      },
+    },
     brackets: {
       single: [
         { upTo: 29_750, rate: 0.0505 },

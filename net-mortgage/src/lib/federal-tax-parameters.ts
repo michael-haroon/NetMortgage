@@ -76,87 +76,7 @@ export interface TaxParams {
 }
 
 // ─── 2024 Parameters ──────────────────────────────────────────────────────────
-// Source: IRS Rev. Proc. 2023-34
-const PARAMS_2024: TaxParams = {
-  year: 2024,
-  brackets: {
-    single: [
-      { upTo: 11_600, rate: 0.10 },
-      { upTo: 47_150, rate: 0.12 },
-      { upTo: 100_525, rate: 0.22 },
-      { upTo: 191_950, rate: 0.24 },
-      { upTo: 243_725, rate: 0.32 },
-      { upTo: 609_350, rate: 0.35 },
-      { upTo: Infinity, rate: 0.37 },
-    ],
-    married_filing_separately: [
-      { upTo: 11_600, rate: 0.10 },
-      { upTo: 47_150, rate: 0.12 },
-      { upTo: 100_525, rate: 0.22 },
-      { upTo: 191_950, rate: 0.24 },
-      { upTo: 243_725, rate: 0.32 },
-      { upTo: 365_600, rate: 0.35 },
-      { upTo: Infinity, rate: 0.37 },
-    ],
-    married_filing_jointly: [
-      { upTo: 23_200, rate: 0.10 },
-      { upTo: 94_300, rate: 0.12 },
-      { upTo: 201_050, rate: 0.22 },
-      { upTo: 383_900, rate: 0.24 },
-      { upTo: 487_450, rate: 0.32 },
-      { upTo: 730_200, rate: 0.35 },
-      { upTo: Infinity, rate: 0.37 },
-    ],
-    surviving_spouse: [
-      { upTo: 23_200, rate: 0.10 },
-      { upTo: 94_300, rate: 0.12 },
-      { upTo: 201_050, rate: 0.22 },
-      { upTo: 383_900, rate: 0.24 },
-      { upTo: 487_450, rate: 0.32 },
-      { upTo: 731_200, rate: 0.35 },
-      { upTo: Infinity, rate: 0.37 },
-    ],
-    head_of_household: [
-      { upTo: 16_550, rate: 0.10 },
-      { upTo: 63_100, rate: 0.12 },
-      { upTo: 100_500, rate: 0.22 },
-      { upTo: 191_950, rate: 0.24 },
-      { upTo: 243_700, rate: 0.32 },
-      { upTo: 609_350, rate: 0.35 },
-      { upTo: Infinity, rate: 0.37 },
-    ],
-  },
-  standardDeduction: {
-    single: 14_600,
-    married_filing_jointly: 29_200,
-    surviving_spouse: 29_200,
-    married_filing_separately: 14_600,
-    head_of_household: 21_900,
-  },
-  salt: {
-    // Pre-OBBBA: flat $10k / $5k cap (TCJA 2017 § 11042)
-    baseCap: { single: 10_000, head_of_household: 10_000, married_filing_jointly: 10_000, surviving_spouse: 10_000, married_filing_separately: 5_000 },
-    floor:   { single: 10_000, head_of_household: 10_000, married_filing_jointly: 10_000, surviving_spouse: 10_000, married_filing_separately: 5_000 },
-    threshold: { single: Infinity, head_of_household: Infinity, married_filing_jointly: Infinity, surviving_spouse: Infinity, married_filing_separately: Infinity },
-    phaseDownRate: 0,
-    annualGrowthRate: 0,
-    reversionYear: 9999,
-  },
-  amt: {
-    exemption: { single: 85_700, married_filing_jointly: 133_300, surviving_spouse: 133_300, married_filing_separately: 66_650, head_of_household: 85_700 },
-    phaseOutStart: { single: 609_350, married_filing_jointly: 1_218_700, surviving_spouse: 1_218_700, married_filing_separately: 609_350, head_of_household: 609_350 },
-    phaseOutRate: 0.25,
-    threshold26: { single: 232_600, married_filing_jointly: 232_600, surviving_spouse: 232_600, married_filing_separately: 116_300, head_of_household: 232_600 },
-    rates: { low: 0.26, high: 0.28 },
-  },
-  pmi: {
-    fullLimit:    { single: 0, head_of_household: 0, married_filing_jointly: 0, surviving_spouse: 0, married_filing_separately: 0 },
-    phaseoutLimit:{ single: 0, head_of_household: 0, married_filing_jointly: 0, surviving_spouse: 0, married_filing_separately: 0 },
-    effectiveYear: 2026,
-  },
-  mortgageInterest: { limit: 750_000, limitMFS: 375_000 },
-  asOfLabel: "Tax parameters as of January 2024 (IRS 2024 inflation adjustments, Rev. Proc. 2023-34)",
-};
+// (2024 parameters removed — registry exposes only supported years)
 
 // ─── 2025 Parameters ──────────────────────────────────────────────────────────
 // Sources:
@@ -279,7 +199,6 @@ const PARAMS_2026: TaxParams = {
 // ─── Registry & accessor ─────────────────────────────────────────────────────
 
 const TAX_PARAMS_REGISTRY: Record<number, TaxParams> = {
-  2024: PARAMS_2024,
   2025: PARAMS_2025,
   2026: PARAMS_2026,
 };
