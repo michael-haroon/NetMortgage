@@ -36,7 +36,6 @@ function emptyTax(): TaxInputs {
     itemizeFlag: "",
     amtFlag: "",
     amtIncome: null,
-    amt: null,
     agi: null,
     fedTaxableIncome: null,
     fedIncomeTax: null,
@@ -50,11 +49,13 @@ function emptyTax(): TaxInputs {
 function emptyLoan(): LoanInputs {
   return {
     loanAmount: null,
+    loanAmountPercent: null,
     rate: null,
     term: null,
     discountPoints: null,
     pmiMonthly: null,
     propTaxMonthly: null,
+    propTaxPercent: null,
     homeInsuranceMonthly: null,
     homeInsurancePercent: null,
     homeValue: null,
@@ -68,7 +69,11 @@ function canCalculate(tax: TaxInputs, loan: LoanInputs): boolean {
   if (!loan.loanAmount || !loan.rate || !loan.term) return false;
 
   if (tax.amtFlag === "YES") {
-    return tax.amtIncome !== null && tax.amt !== null;
+    return (
+      tax.amtIncome !== null &&
+      tax.fedTaxableIncome !== null &&
+      tax.agi !== null
+    );
   }
 
   // Need at minimum: AGI + taxable income
@@ -108,11 +113,20 @@ function ResultCard({
 
 // ─── Section heading ─────────────────────────────────────────────────────────
 
-function SectionHeading({ title }: { title: string }) {
+
+function CollapsibleHeader({ title, open, onToggle }: { title: string; open: boolean; onToggle: () => void }) {
   return (
-    <h3 className="text-xs font-bold uppercase tracking-widest text-gray-400 mt-5 mb-3 border-b border-gray-100 pb-1">
-      {title}
-    </h3>
+    <div className="flex items-center justify-between">
+      <h3 className="text-xs font-bold uppercase tracking-widest text-gray-400 mt-2 mb-3">{title}</h3>
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={onToggle}
+        className="ml-2 text-sm text-gray-600 bg-gray-50 border border-gray-200 rounded px-2 py-1 hover:bg-gray-100"
+      >
+        {open ? "−" : "+"}
+      </button>
+    </div>
   );
 }
 
@@ -229,6 +243,8 @@ export default function CalculatorClient() {
     }
   }, [tax, loan]);
 
+  // Derived display / effective values for Property Tax and Home Insurance
+
   // ── Derived UI flags ────────────────────────────────────────────────────────
   const showItemizeYes = tax.itemizeFlag === "YES";
   const showItemizeNo  = tax.itemizeFlag === "NO";
@@ -236,36 +252,97 @@ export default function CalculatorClient() {
   const showAmtNo      = showItemizeYes && tax.amtFlag === "NO";
   const ready = canCalculate(tax, loan);
 
-  const insuranceFromPercent =
-    loan.homeInsurancePercent !== null &&
-    loan.homeValue !== null &&
-    loan.homeValue > 0
-      ? (loan.homeInsurancePercent / 100) * loan.homeValue / 12
+  // Property tax conversions
+  const propTaxMonthlyEffective =
+    loan.propTaxMonthly !== null
+      ? loan.propTaxMonthly
+      : loan.propTaxPercent !== null && loan.homeValue && loan.homeValue > 0
+      ? (loan.propTaxPercent / 100) * loan.homeValue / 12
       : 0;
 
+  // Home insurance conversions
   const homeInsuranceMonthly =
     loan.homeInsuranceMonthly !== null
       ? loan.homeInsuranceMonthly
-      : insuranceFromPercent;
+      : loan.homeInsurancePercent !== null && loan.homeValue && loan.homeValue > 0
+      ? (loan.homeInsurancePercent / 100) * loan.homeValue / 12
+      : 0;
 
   const monthlyHousingBeforeTaxSavings =
     (results?.monthlyMortgagePayment ?? 0) +
-    (loan.propTaxMonthly ?? 0) +
+    propTaxMonthlyEffective +
     (loan.pmiMonthly ?? 0) +
     homeInsuranceMonthly;
 
   const monthlyHousingAfterTaxSavings =
     monthlyHousingBeforeTaxSavings - (results?.taxSavingsMonthlyYr1 ?? 0);
 
+  // When AMT is the binding constraint, property tax is not effectively deductible
+  const fedAmtBinding = !!results && results.amtPostHouse > results.stdTaxPostHouse;
+  const stateAmtBinding = !!results && results.stateHasAmt && results.stateAmtPostHouse > results.stateTaxPostHouse;
+  const displayFedPropTax = fedAmtBinding ? 0 : (results?.deductPropTax ?? 0);
+  const displayStatePropTax = stateAmtBinding ? 0 : (results?.stateDeductPropTax ?? 0);
+
+  // Collapsible UI state (persisted)
+  const [openHouse, setOpenHouse] = useState<boolean>(() => {
+    try {
+      if (typeof window === "undefined") return true;
+      const v = localStorage.getItem("netMortgage.openHouse");
+      return v === null ? true : v === "true";
+    } catch {
+      return true;
+    }
+  });
+  const [openLoan, setOpenLoan] = useState<boolean>(() => {
+    try {
+      if (typeof window === "undefined") return true;
+      const v = localStorage.getItem("netMortgage.openLoan");
+      return v === null ? true : v === "true";
+    } catch {
+      return true;
+    }
+  });
+  const [openTax, setOpenTax] = useState<boolean>(() => {
+    try {
+      if (typeof window === "undefined") return true;
+      const v = localStorage.getItem("netMortgage.openTax");
+      return v === null ? true : v === "true";
+    } catch {
+      return true;
+    }
+  });
+
+  const toggleHouse = useCallback(() => {
+    setOpenHouse((s) => {
+      const v = !s;
+      try { localStorage.setItem("netMortgage.openHouse", String(v)); } catch {}
+      return v;
+    });
+  }, []);
+
+  const toggleLoan = useCallback(() => {
+    setOpenLoan((s) => {
+      const v = !s;
+      try { localStorage.setItem("netMortgage.openLoan", String(v)); } catch {}
+      return v;
+    });
+  }, []);
+
+  const toggleTax = useCallback(() => {
+    setOpenTax((s) => {
+      const v = !s;
+      try { localStorage.setItem("netMortgage.openTax", String(v)); } catch {}
+      return v;
+    });
+  }, []);
+
   // ── Render ──────────────────────────────────────────────────────────────────
   return (
     <div className="max-w-6xl mx-auto px-4 py-8">
       {/* Page header */}
       <div className="mb-6">
-        <h1 className="text-2xl font-extrabold text-gray-900">Net Mortgage Calculator</h1>
-        <p className="text-sm text-gray-500 mt-1">
-          First-time home buyer &mdash; federal and state tax savings included
-        </p>
+        <h1 className="text-2xl font-extrabold text-gray-900">Net Mortgage Calculator &mdash; First Home</h1>
+        <p className="text-sm text-gray-500 mt-1">Use this calculator if you are buying your first (or only) home</p>
       </div>
 
       <div className="flex flex-col lg:flex-row gap-6">
@@ -273,244 +350,370 @@ export default function CalculatorClient() {
         <div className="lg:w-[420px] shrink-0 space-y-0">
           <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5">
 
-            {/* ── TAX SECTION ─────────────────────────────────────── */}
-            <SectionHeading title="Tax Information" />
-
-            {/* Filing Status */}
-            <div className="mb-3">
-              <TooltipLabel label="Filing Status" tip="Your IRS filing status from Form 1040." htmlFor="fileStatus" required />
-              <Select id="fileStatus" required value={tax.fileStatus} onChange={(v) => patchTax({ fileStatus: v as FilingStatus | "" })}>
-                <option value="">-- Choose one --</option>
-                <option value="single">Single</option>
-                <option value="married_filing_jointly">Married Filing Jointly</option>
-                <option value="married_filing_separately">Married Filing Separately</option>
-                <option value="head_of_household">Head of Household</option>
-                <option value="surviving_spouse">Surviving Spouse</option>
-              </Select>
-            </div>
-
-            {/* State */}
-            <div className="mb-3">
-              <TooltipLabel label="State of Residence" tip="The state where you file income taxes." htmlFor="state" required />
-              <Select id="state" required value={tax.state} onChange={(v) => patchTax({ state: v })}>
-                <option value="">-- Choose one --</option>
-                {getSupportedStates().map((s) => (
-                  <option key={s.state} value={s.state}>
-                    {s.label}
-                  </option>
-                ))}
-              </Select>
-            </div>
-
-            {/* Tax Year */}
-            <div className="mb-3">
-              <TooltipLabel label="Tax Year" tip="The tax year whose rates and parameters are used." htmlFor="taxYear" />
-              <Select id="taxYear" value={String(tax.taxYear)} onChange={(v) => patchTax({ taxYear: Number(v) })}>
-                {SUPPORTED_TAX_YEARS.map((y) => (
-                  <option key={y} value={y}>{y}</option>
-                ))}
-              </Select>
-            </div>
-
-            {/* Did you itemize? */}
-            <div className="mb-3">
-              <TooltipLabel
-                label="Did you itemize deductions last year?"
-                tip="If you have a Schedule A in your tax return, you itemized. If not, you took the standard deduction."
-                htmlFor="itemizeFlag"
-                required
-              />
-              <Select
-                id="itemizeFlag"
-                required
-                value={tax.itemizeFlag}
-                onChange={(v) => {
-                  patchTax({ itemizeFlag: v as "YES" | "NO" | "", amtFlag: "" });
-                }}
-              >
-                <option value="">-- Choose one --</option>
-                <option value="YES">Yes — I had a Schedule A</option>
-                <option value="NO">No — I took the standard deduction</option>
-              </Select>
-            </div>
-
-            {/* ── Itemized = YES branch ──────────────────────────── */}
-            {showItemizeYes && (
-              <>
-                <div className="mb-3">
-                  <TooltipLabel
-                    label="Did you pay Alternative Minimum Tax (AMT) last year?"
-                    tip="You paid AMT if Form 6251 is included in your tax return."
-                    htmlFor="amtFlag"
-                    required
-                  />
-                  <Select
-                    id="amtFlag"
-                    required
-                    value={tax.amtFlag}
-                    onChange={(v) => patchTax({ amtFlag: v as "YES" | "NO" | "" })}
-                  >
-                    <option value="">-- Choose one --</option>
-                    <option value="YES">Yes — I paid AMT</option>
-                    <option value="NO">No AMT</option>
-                  </Select>
-                </div>
-
-                {/* AMT = YES */}
-                {showAmtYes && (
-                  <div className="pl-3 border-l-2 border-amber-300 space-y-3 mb-3">
-                    <div>
-                      <TooltipLabel label="AMT Income (AMTI)" tip="Form 6251, Line 4." htmlFor="amtIncome" required />
-                      <CurrencyInput id="amtIncome" name="amtIncome" value={tax.amtIncome} onChange={(v) => patchTax({ amtIncome: v })} />
-                    </div>
-                    <div>
-                      <TooltipLabel label="AMT Paid" tip="Form 6251, Line 11." htmlFor="amtPaid" required />
-                      <CurrencyInput id="amtPaid" name="amtPaid" value={tax.amt} onChange={(v) => patchTax({ amt: v })} />
-                    </div>
-                  </div>
-                )}
-
-                {/* AMT = NO */}
-                {showAmtNo && (
-                  <div className="pl-3 border-l-2 border-blue-300 space-y-3 mb-3">
-                    <div>
-                      <TooltipLabel label="Adjusted Gross Income (AGI)" tip="Form 1040, Line 11." htmlFor="agi" required />
-                      <CurrencyInput id="agi" name="agi" value={tax.agi} onChange={(v) => patchTax({ agi: v })} />
-                    </div>
-                    <div>
-                      <TooltipLabel label="Federal Taxable Income" tip="Form 1040, Line 15." htmlFor="fedTaxable" required />
-                      <CurrencyInput id="fedTaxable" name="fedTaxable" value={tax.fedTaxableIncome} onChange={(v) => patchTax({ fedTaxableIncome: v })} />
-                    </div>
-                    <div>
-                      <TooltipLabel label="State & Local Income Tax Paid" tip="Schedule A, Line 5a." htmlFor="stateIncomeTax" required />
-                      <CurrencyInput id="stateIncomeTax" name="stateIncomeTax" value={tax.stateLocalIncomeTax} onChange={(v) => patchTax({ stateLocalIncomeTax: v })} />
-                    </div>
-                    <div>
-                      <TooltipLabel label="State Personal Property Tax Paid" tip="Schedule A, Line 5c." htmlFor="statePropTax" required />
-                      <CurrencyInput id="statePropTax" name="statePropTax" value={tax.statePersonalPropTax} onChange={(v) => patchTax({ statePersonalPropTax: v })} />
-                    </div>
-{/*                     <div>
-                      <TooltipLabel label="Federal Income Tax Paid" tip="Form 1040, Line 24." htmlFor="fedIncomeTax" required />
-                      <CurrencyInput id="fedIncomeTax" name="fedIncomeTax" value={tax.fedIncomeTax} onChange={(v) => patchTax({ fedIncomeTax: v })} />
-                    </div> */}
-                    <div>
-                      <TooltipLabel
-                        label="AMT Add-back (other items)"
-                        tip="Additions to AMT income excluding SALT. In most cases this is $0. See Form 6251 Lines 2b–3."
-                        htmlFor="amtAddback"
+            <div className="space-y-4">
+              {/* House Info */}
+              <div>
+                <CollapsibleHeader title="House Info" open={openHouse} onToggle={toggleHouse} />
+                {openHouse && (
+                  <>
+                    <div className="mb-3">
+                      <TooltipLabel label="Home Value" tip="Total house value used to calculate property tax and insurance percentages." htmlFor="homeValue" required />
+                      <CurrencyInput
+                        id="homeValue"
+                        name="homeValue"
+                        value={loan.homeValue}
+                        onChange={(v) => {
+                          if (v !== null && v > 0) {
+                            const next: Partial<LoanInputs> = { homeValue: v };
+                            if (loan.propTaxPercent !== null) {
+                              next.propTaxMonthly = (loan.propTaxPercent / 100) * v / 12;
+                            }
+                            if (loan.homeInsurancePercent !== null) {
+                              next.homeInsuranceMonthly = (loan.homeInsurancePercent / 100) * v / 12;
+                            }
+                            if (loan.loanAmountPercent !== null) {
+                              next.loanAmount = (loan.loanAmountPercent / 100) * v;
+                            }
+                            patchLoan(next);
+                          } else {
+                            patchLoan({ homeValue: v });
+                          }
+                        }}
                       />
-                      <CurrencyInput id="amtAddback" name="amtAddback" value={tax.amtAddback} onChange={(v) => patchTax({ amtAddback: v ?? 0 })} />
                     </div>
-                  </div>
+
+                    {/* Property Tax: dual-input (annual % or monthly $) side-by-side */}
+                    <div className="mb-4">
+                      <TooltipLabel label="Property Tax" tip="Enter as either an annual percentage of home value or a monthly dollar amount." htmlFor="propTaxOption" />
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2">
+                        <div>
+                          <label htmlFor="propTaxPercent" className="text-xs text-gray-600 block mb-1">Annual % of home value</label>
+                          <NumberInput
+                            id="propTaxPercent"
+                            value={loan.propTaxPercent}
+                            onChange={(v) => {
+                              const rounded = v === null ? null : Math.round(v * 1000) / 1000;
+                              if (rounded !== null && loan.homeValue && loan.homeValue > 0) {
+                                const monthly = (rounded / 100) * loan.homeValue / 12;
+                                patchLoan({ propTaxPercent: rounded, propTaxMonthly: monthly });
+                              } else {
+                                patchLoan({ propTaxPercent: rounded });
+                              }
+                            }}
+                            step="0.01"
+                            placeholder="e.g. 1.2"
+                            min={0}
+                          />
+                        </div>
+                        <div>
+                          <label htmlFor="propTaxMonthly" className="text-xs text-gray-600 block mb-1">Monthly $ amount</label>
+                          <CurrencyInput
+                            id="propTaxMonthly"
+                            name="propTaxMonthly"
+                            value={loan.propTaxMonthly}
+                            onChange={(v) => {
+                              if (v !== null && loan.homeValue && loan.homeValue > 0) {
+                                const percent = (v * 12 / loan.homeValue) * 100;
+                                patchLoan({ propTaxMonthly: v, propTaxPercent: percent });
+                              } else {
+                                patchLoan({ propTaxMonthly: v });
+                              }
+                            }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Home Insurance: dual-input (annual % or monthly $) side-by-side */}
+                    <div className="mb-3">
+                      <TooltipLabel label="Home Insurance" tip="Enter as either an annual percentage of home value or a monthly dollar amount." htmlFor="homeInsuranceOption" />
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2">
+                        <div>
+                          <label htmlFor="homeInsurancePercent" className="text-xs text-gray-600 block mb-1">Annual % of home value</label>
+                          <NumberInput
+                            id="homeInsurancePercent"
+                            value={loan.homeInsurancePercent}
+                            onChange={(v) => {
+                              const rounded = v === null ? null : Math.round(v * 1000) / 1000;
+                              if (rounded !== null && loan.homeValue && loan.homeValue > 0) {
+                                const monthly = (rounded / 100) * loan.homeValue / 12;
+                                patchLoan({ homeInsurancePercent: rounded, homeInsuranceMonthly: monthly });
+                              } else {
+                                patchLoan({ homeInsurancePercent: rounded });
+                              }
+                            }}
+                            step="0.01"
+                            placeholder="e.g. 0.5"
+                            min={0}
+                          />
+                        </div>
+                        <div>
+                          <label htmlFor="homeInsuranceMonthly" className="text-xs text-gray-600 block mb-1">Monthly $ amount</label>
+                          <CurrencyInput
+                            id="homeInsuranceMonthly"
+                            name="homeInsuranceMonthly"
+                            value={loan.homeInsuranceMonthly}
+                            onChange={(v) => {
+                              if (v !== null && loan.homeValue && loan.homeValue > 0) {
+                                const percent = (v * 12 / loan.homeValue) * 100;
+                                patchLoan({ homeInsuranceMonthly: v, homeInsurancePercent: percent });
+                              } else {
+                                patchLoan({ homeInsuranceMonthly: v });
+                              }
+                            }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </>
                 )}
-              </>
-            )}
-
-            {/* ── Itemized = NO branch ───────────────────────────── */}
-            {showItemizeNo && (
-              <div className="pl-3 border-l-2 border-gray-300 space-y-3 mb-3">
-                <div>
-                  <TooltipLabel label="Adjusted Gross Income (AGI)" tip="Form 1040, Line 11." htmlFor="agi_no" required />
-                  <CurrencyInput id="agi_no" name="agi_no" value={tax.agi} onChange={(v) => patchTax({ agi: v })} />
-                </div>
-                <div>
-                  <TooltipLabel label="Federal Taxable Income" tip="Form 1040, Line 15." htmlFor="fedTaxable_no" required />
-                  <CurrencyInput id="fedTaxable_no" name="fedTaxable_no" value={tax.fedTaxableIncome} onChange={(v) => patchTax({ fedTaxableIncome: v })} />
-                </div>
-                <div>
-                  <TooltipLabel
-                    label="State & Local Income Tax (estimated)"
-                    tip="Since you took the standard deduction, this won't be on your return — enter an estimate for SALT cap purposes."
-                    htmlFor="stateIncomeTax_no"
-                    required
-                  />
-                  <CurrencyInput id="stateIncomeTax_no" name="stateIncomeTax_no" value={tax.stateLocalIncomeTax} onChange={(v) => patchTax({ stateLocalIncomeTax: v })} />
-                </div>
-                <div>
-                  <TooltipLabel
-                    label="State Personal Property Tax (estimated)"
-                    tip="Estimated state personal property tax you pay (e.g. on vehicles). Used for SALT cap calculation."
-                    htmlFor="statePropTax_no"
-                    required
-                  />
-                  <CurrencyInput id="statePropTax_no" name="statePropTax_no" value={tax.statePersonalPropTax} onChange={(v) => patchTax({ statePersonalPropTax: v })} />
-                </div>
-{/*                 <div>
-                  <TooltipLabel label="Federal Income Tax Paid" tip="Form 1040, Line 24." htmlFor="fedIncomeTax_no" required />
-                  <CurrencyInput id="fedIncomeTax_no" name="fedIncomeTax_no" value={tax.fedIncomeTax} onChange={(v) => patchTax({ fedIncomeTax: v })} />
-                </div> */}
-                <div>
-                  <TooltipLabel
-                    label="Other estimated deductions (if you itemize after buying)"
-                    tip="Charitable contributions, medical expenses, etc. Used to compare standard vs itemised after house purchase."
-                    htmlFor="otherDeductions_no"
-                  />
-                  <CurrencyInput id="otherDeductions_no" name="otherDeductions_no" value={tax.otherDeductions} onChange={(v) => patchTax({ otherDeductions: v })} />
-                </div>
               </div>
-            )}
 
-            {/* ── LOAN SECTION ─────────────────────────────────────── */}
-            <SectionHeading title="Loan Information" />
+              {/* Loan Info */}
+              <div>
+                <CollapsibleHeader title="Loan Info" open={openLoan} onToggle={toggleLoan} />
+                {openLoan && (
+                  <>
+                    <div className="mb-3">
+                      <TooltipLabel label="Loan Amount" tip="Enter loan amount as either a dollar amount or a percentage of home value." htmlFor="loanAmount" required />
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2">
+                        <div>
+                          <label htmlFor="loanAmountPercent" className="text-xs text-gray-600 block mb-1">% of home value</label>
+                          <NumberInput
+                            id="loanAmountPercent"
+                            value={loan.loanAmountPercent}
+                            onChange={(v) => {
+                              const rounded = v === null ? null : Math.round(v * 1000) / 1000;
+                              if (rounded !== null && loan.homeValue && loan.homeValue > 0) {
+                                const amount = (rounded / 100) * loan.homeValue;
+                                patchLoan({ loanAmountPercent: rounded, loanAmount: amount });
+                              } else {
+                                patchLoan({ loanAmountPercent: rounded });
+                              }
+                            }}
+                            step="0.001"
+                            placeholder="e.g. 80.0"
+                            min={0}
+                          />
+                        </div>
+                        <div>
+                          <label htmlFor="loanAmount" className="text-xs text-gray-600 block mb-1">Dollar amount</label>
+                          <CurrencyInput id="loanAmount" name="loanAmount" value={loan.loanAmount} onChange={(v) => {
+                            if (v !== null && loan.homeValue && loan.homeValue > 0) {
+                              const pct = (v / loan.homeValue) * 100;
+                              const roundedPct = Math.round(pct * 1000) / 1000;
+                              patchLoan({ loanAmount: v, loanAmountPercent: roundedPct });
+                            } else {
+                              patchLoan({ loanAmount: v });
+                            }
+                          }} />
+                        </div>
+                      </div>
+                    </div>
 
-            <div className="mb-3">
-              <TooltipLabel label="Loan Amount" tip="The principal amount borrowed (not including down payment)." htmlFor="loanAmount" required />
-              <CurrencyInput id="loanAmount" name="loanAmount" value={loan.loanAmount} onChange={(v) => patchLoan({ loanAmount: v })} />
-            </div>
+                    <div className="mb-3">
+                      <TooltipLabel label="Interest Rate (%)" tip="Annual interest rate, e.g. 6.75." htmlFor="rate" required />
+                      <NumberInput id="rate" value={loan.rate} onChange={(v) => patchLoan({ rate: v })} step="0.01" placeholder="e.g. 6.75" min={0} />
+                    </div>
 
-            <div className="mb-3">
-              <TooltipLabel label="Interest Rate (%)" tip="Annual interest rate, e.g. 6.75." htmlFor="rate" required />
-              <NumberInput id="rate" value={loan.rate} onChange={(v) => patchLoan({ rate: v })} step="0.01" placeholder="e.g. 6.75" min={0} />
-            </div>
+                    <div className="mb-3">
+                      <TooltipLabel label="Loan Term (years)" tip="Typically 15 or 30 years." htmlFor="term" required />
+                      <NumberInput id="term" value={loan.term} onChange={(v) => patchLoan({ term: v })} step="1" placeholder="e.g. 30" min={1} />
+                    </div>
 
-            <div className="mb-3">
-              <TooltipLabel label="Loan Term (years)" tip="Typically 15 or 30 years." htmlFor="term" required />
-              <NumberInput id="term" value={loan.term} onChange={(v) => patchLoan({ term: v })} step="1" placeholder="e.g. 30" min={1} />
-            </div>
+                    <div className="mb-3">
+                      <TooltipLabel label="PMI (monthly)" tip="Private Mortgage Insurance — typically required when down payment < 20%." htmlFor="pmi" />
+                      <CurrencyInput id="pmi" name="pmi" value={loan.pmiMonthly} onChange={(v) => patchLoan({ pmiMonthly: v })} />
+                    </div>
+                  </>
+                )}
+              </div>
 
-            {/* <div className="mb-3">
-              <TooltipLabel label="Discount Points ($)" tip="Dollar amount paid at closing to buy down the rate." htmlFor="discountPoints" />
-              <CurrencyInput id="discountPoints" name="discountPoints" value={loan.discountPoints} onChange={(v) => patchLoan({ discountPoints: v })} />
-            </div> */}
+              {/* Income Tax Info */}
+              <div>
+                <CollapsibleHeader title="Income Tax Info" open={openTax} onToggle={toggleTax} />
+                {openTax && (
+                  <>
+                    <div className="mb-3">
+                      <TooltipLabel label="Filing Status" tip="Your IRS filing status from Form 1040." htmlFor="fileStatus" required />
+                      <Select id="fileStatus" required value={tax.fileStatus} onChange={(v) => patchTax({ fileStatus: v as FilingStatus | "" })}>
+                        <option value="">-- Choose one --</option>
+                        <option value="single">Single</option>
+                        <option value="married_filing_jointly">Married Filing Jointly</option>
+                        <option value="married_filing_separately">Married Filing Separately</option>
+                        <option value="head_of_household">Head of Household</option>
+                        <option value="surviving_spouse">Surviving Spouse</option>
+                      </Select>
+                    </div>
 
-            <div className="mb-3">
-              <TooltipLabel label="PMI (monthly)" tip="Private Mortgage Insurance — typically required when down payment < 20%." htmlFor="pmi" />
-              <CurrencyInput id="pmi" name="pmi" value={loan.pmiMonthly} onChange={(v) => patchLoan({ pmiMonthly: v })} />
-            </div>
+                    <div className="mb-3">
+                      <TooltipLabel label="State of Residence" tip="The state where you file income taxes." htmlFor="state" required />
+                      <Select id="state" required value={tax.state} onChange={(v) => patchTax({ state: v })}>
+                        <option value="">-- Choose one --</option>
+                        {getSupportedStates().map((s) => (
+                          <option key={s.state} value={s.state}>
+                            {s.label}
+                          </option>
+                        ))}
+                      </Select>
+                    </div>
 
-            <div className="mb-3">
-              <TooltipLabel label="Property Tax (monthly)" tip="Monthly property tax for the home being purchased." htmlFor="propTax" required />
-              <CurrencyInput id="propTax" name="propTax" value={loan.propTaxMonthly} onChange={(v) => patchLoan({ propTaxMonthly: v })} />
-            </div>
+                    <div className="mb-3">
+                      <TooltipLabel label="Tax Year" tip="The tax year whose rates and parameters are used." htmlFor="taxYear" />
+                      <Select id="taxYear" value={String(tax.taxYear)} onChange={(v) => patchTax({ taxYear: Number(v) })}>
+                        {SUPPORTED_TAX_YEARS.map((y) => (
+                          <option key={y} value={y}>{y}</option>
+                        ))}
+                      </Select>
+                    </div>
 
-            <div className="mb-3">
-              <TooltipLabel label="Home Value" tip="Total house value used to calculate insurance when entered as a percentage." htmlFor="homeValue" />
-              <CurrencyInput id="homeValue" name="homeValue" value={loan.homeValue} onChange={(v) => patchLoan({ homeValue: v })} />
-            </div>
+                    <div className="mb-3">
+                      <TooltipLabel
+                        label="Did you itemize deductions last year?"
+                        tip={'If you have a "Schedule A" form in your tax returns, you itemized. If not, you took the standard deduction.'}
+                        htmlFor="itemizeFlag"
+                        required
+                      />
+                      <Select
+                        id="itemizeFlag"
+                        required
+                        value={tax.itemizeFlag}
+                        onChange={(v) => {
+                          patchTax({ itemizeFlag: v as "YES" | "NO" | "", amtFlag: "" });
+                        }}
+                      >
+                        <option value="">-- Choose one --</option>
+                        <option value="YES">Yes — I had a Schedule A</option>
+                        <option value="NO">No — I took the standard deduction</option>
+                      </Select>
+                    </div>
 
-            <div className="mb-3">
-              <TooltipLabel
-                label="Home Insurance (monthly)"
-                tip="Monthly homeowners insurance premium to include in housing cost. Use the percentage field if you prefer percent of home value."
-                htmlFor="homeInsuranceMonthly"
-              />
-              <CurrencyInput id="homeInsuranceMonthly" name="homeInsuranceMonthly" value={loan.homeInsuranceMonthly} onChange={(v) => patchLoan({ homeInsuranceMonthly: v })} />
-            </div>
+                    {showItemizeYes && (
+                      <>
+                        <div className="mb-3">
+                          <TooltipLabel
+                            label="Did you pay Alternative Minimum Tax (AMT) last year?"
+                            tip={'You paid AMT if Form 6251 is included in your tax returns, otherwise you did not. Most taxpayers do not pay AMT, so the more likely answer is "No"'}
+                            htmlFor="amtFlag"
+                            required
+                          />
+                          <Select
+                            id="amtFlag"
+                            required
+                            value={tax.amtFlag}
+                            onChange={(v) => patchTax({ amtFlag: v as "YES" | "NO" | "" })}
+                          >
+                            <option value="">-- Choose one --</option>
+                            <option value="YES">Yes</option>
+                            <option value="NO">No</option>
+                          </Select>
+                        </div>
 
-            <div className="mb-3">
-              <TooltipLabel
-                label="Home Insurance (% of home value)"
-                tip="Enter the annual homeowners insurance rate as a percentage of the home value. The app converts it to a monthly amount."
-                htmlFor="homeInsurancePercent"
-              />
-              <NumberInput
-                id="homeInsurancePercent"
-                value={loan.homeInsurancePercent}
-                onChange={(v) => patchLoan({ homeInsurancePercent: v })}
-                step="0.01"
-                placeholder="e.g. 0.35"
-                min={0}
-              />
+                        {showAmtYes && (
+                          <div className="pl-3 border-l-2 border-amber-300 space-y-3 mb-3">
+                            <div>
+                              <TooltipLabel label="Adjusted Gross Income (AGI)" tip="Form 1040, Line 11." htmlFor="agi" required />
+                              <CurrencyInput id="agi" name="agi" value={tax.agi} onChange={(v) => patchTax({ agi: v })} />
+                            </div>
+                            <div>
+                              <TooltipLabel label="AMT Income (AMTI)" tip="Form 6251, Line 4." htmlFor="amtIncome" required />
+                              <CurrencyInput id="amtIncome" name="amtIncome" value={tax.amtIncome} onChange={(v) => patchTax({ amtIncome: v })} />
+                            </div>
+                            <div>
+                              <TooltipLabel label="Federal Taxable Income" tip="Form 1040, Line 15." htmlFor="fedTaxable" required />
+                              <CurrencyInput id="fedTaxable" name="fedTaxable" value={tax.fedTaxableIncome} onChange={(v) => patchTax({ fedTaxableIncome: v })} />
+                            </div>
+                            <div>
+                              <TooltipLabel label="State & Local Income Tax Paid" tip="Schedule A, Line 5a." htmlFor="stateIncomeTax" required />
+                              <CurrencyInput id="stateIncomeTax" name="stateIncomeTax" value={tax.stateLocalIncomeTax} onChange={(v) => patchTax({ stateLocalIncomeTax: v })} />
+                            </div>
+                            <div>
+                              <TooltipLabel label="State Personal Property Tax Paid" tip="Schedule A, Line 5c." htmlFor="statePropTax" required />
+                              <CurrencyInput id="statePropTax" name="statePropTax" value={tax.statePersonalPropTax} onChange={(v) => patchTax({ statePersonalPropTax: v })} />
+                            </div>
+                            <div>
+                              <TooltipLabel
+                                label="AMT Add-back (other items)"
+                                tip="Additions to AMT income excluding SALT. In most cases this is $0. See IRS Form 6251 Lines 2b–3 for details."
+                                htmlFor="amtAddback"
+                              />
+                              <CurrencyInput id="amtAddback" name="amtAddback" value={tax.amtAddback} onChange={(v) => patchTax({ amtAddback: v ?? 0 })} />
+                            </div>
+                          </div>
+                        )}
+
+                        {showAmtNo && (
+                          <div className="pl-3 border-l-2 border-blue-300 space-y-3 mb-3">
+                            <div>
+                              <TooltipLabel label="Adjusted Gross Income (AGI)" tip="Form 1040, Line 11." htmlFor="agi" required />
+                              <CurrencyInput id="agi" name="agi" value={tax.agi} onChange={(v) => patchTax({ agi: v })} />
+                            </div>
+                            <div>
+                              <TooltipLabel label="Federal Taxable Income" tip="Form 1040, Line 15." htmlFor="fedTaxable" required />
+                              <CurrencyInput id="fedTaxable" name="fedTaxable" value={tax.fedTaxableIncome} onChange={(v) => patchTax({ fedTaxableIncome: v })} />
+                            </div>
+                            <div>
+                              <TooltipLabel label="State & Local Income Tax Paid" tip="Schedule A, Line 5a." htmlFor="stateIncomeTax" required />
+                              <CurrencyInput id="stateIncomeTax" name="stateIncomeTax" value={tax.stateLocalIncomeTax} onChange={(v) => patchTax({ stateLocalIncomeTax: v })} />
+                            </div>
+                            <div>
+                              <TooltipLabel label="State Personal Property Tax Paid" tip="Schedule A, Line 5c." htmlFor="statePropTax" required />
+                              <CurrencyInput id="statePropTax" name="statePropTax" value={tax.statePersonalPropTax} onChange={(v) => patchTax({ statePersonalPropTax: v })} />
+                            </div>
+                            <div>
+                              <TooltipLabel
+                                label="AMT Add-back (other items)"
+                                tip="Additions to AMT income excluding SALT. In most cases this is $0. See IRS Form 6251 Lines 2b–3 for details."
+                                htmlFor="amtAddback"
+                              />
+                              <CurrencyInput id="amtAddback" name="amtAddback" value={tax.amtAddback} onChange={(v) => patchTax({ amtAddback: v ?? 0 })} />
+                            </div>
+                          </div>
+                        )}
+                      </>
+                    )}
+
+                    {showItemizeNo && (
+                      <div className="pl-3 border-l-2 border-gray-300 space-y-3 mb-3">
+                        <div>
+                          <TooltipLabel label="Adjusted Gross Income (AGI)" tip="Form 1040, Line 11." htmlFor="agi_no" required />
+                          <CurrencyInput id="agi_no" name="agi_no" value={tax.agi} onChange={(v) => patchTax({ agi: v })} />
+                        </div>
+                        <div>
+                          <TooltipLabel label="Federal Taxable Income" tip="Form 1040, Line 15." htmlFor="fedTaxable_no" required />
+                          <CurrencyInput id="fedTaxable_no" name="fedTaxable_no" value={tax.fedTaxableIncome} onChange={(v) => patchTax({ fedTaxableIncome: v })} />
+                        </div>
+                        <div>
+                          <TooltipLabel
+                            label="State & Local Income Tax (estimated)"
+                            tip="Since you took the standard deduction, this won't be on your return — enter an estimate for SALT cap purposes."
+                            htmlFor="stateIncomeTax_no"
+                            required
+                          />
+                          <CurrencyInput id="stateIncomeTax_no" name="stateIncomeTax_no" value={tax.stateLocalIncomeTax} onChange={(v) => patchTax({ stateLocalIncomeTax: v })} />
+                        </div>
+                        <div>
+                          <TooltipLabel
+                            label="State Personal Property Tax (estimated)"
+                            tip="Estimated state personal property tax you pay (e.g. on vehicles). Used for SALT cap calculation."
+                            htmlFor="statePropTax_no"
+                            required
+                          />
+                          <CurrencyInput id="statePropTax_no" name="statePropTax_no" value={tax.statePersonalPropTax} onChange={(v) => patchTax({ statePersonalPropTax: v })} />
+                        </div>
+                        <div>
+                          <TooltipLabel
+                            label="Other estimated deductions (if you itemize after buying)"
+                            tip="Charitable contributions, medical expenses, etc. Used to compare standard vs itemised after house purchase."
+                            htmlFor="otherDeductions_no"
+                          />
+                          <CurrencyInput id="otherDeductions_no" name="otherDeductions_no" value={tax.otherDeductions} onChange={(v) => patchTax({ otherDeductions: v })} />
+                        </div>
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
             </div>
 
             {/* Status indicator */}
@@ -564,7 +767,7 @@ export default function CalculatorClient() {
                         </tr>
                         <tr className="border-b border-gray-100">
                           <td className="py-2 text-gray-600">Property Tax</td>
-                          <td className="py-2 text-right font-semibold">{fmt2(loan.propTaxMonthly ?? 0)}</td>
+                          <td className="py-2 text-right font-semibold">{fmt2(propTaxMonthlyEffective)}</td>
                         </tr>
                         <tr className="border-b border-gray-100">
                           <td className="py-2 text-gray-600">PMI</td>
@@ -574,17 +777,17 @@ export default function CalculatorClient() {
                           <td className="py-2 text-gray-600">Home Insurance</td>
                           <td className="py-2 text-right font-semibold">{fmt2(homeInsuranceMonthly)}</td>
                         </tr>
-                        <tr className="border-b border-gray-100">
-                          <td className="py-2 text-gray-600">Total before tax savings</td>
-                          <td className="py-2 text-right font-semibold">{fmt2(monthlyHousingBeforeTaxSavings)}</td>
+                        <tr className="border-b-2 border-gray-300 bg-gray-50">
+                          <td className="py-3 text-gray-700 font-semibold">Total before tax savings</td>
+                          <td className="py-3 text-right font-bold text-lg">{fmt2(monthlyHousingBeforeTaxSavings)}</td>
                         </tr>
                         <tr className="border-b border-gray-100">
                           <td className="py-2 text-gray-600">Tax savings</td>
                           <td className="py-2 text-right font-semibold text-green-700">{fmt2(results.taxSavingsMonthlyYr1)}</td>
                         </tr>
-                        <tr>
-                          <td className="py-2 text-gray-600">Total after tax savings</td>
-                          <td className="py-2 text-right font-semibold">{fmt2(monthlyHousingAfterTaxSavings)}</td>
+                        <tr className="bg-gradient-to-r from-blue-50 to-blue-100 border-t-2 border-b-2 border-blue-300">
+                          <td className="py-4 text-blue-900 font-bold text-lg">Total after tax savings</td>
+                          <td className="py-4 text-right font-bold text-xl text-blue-700">{fmt2(monthlyHousingAfterTaxSavings)}</td>
                         </tr>
                       </tbody>
                     </table>
@@ -624,8 +827,16 @@ export default function CalculatorClient() {
                     </tr>
                     <tr className="border-b border-gray-100">
                       <td className="py-2 text-gray-600">Deductible Property Tax</td>
-                      <td className="py-2 text-right font-semibold">{fmt(results.deductPropTax)}</td>
-                      {results.hasStateTax && <td className="py-2 text-right font-semibold text-gray-600">{fmt(results.stateDeductPropTax)}</td>}
+                      <td className="py-2 text-right font-semibold">
+                        {fmt(displayFedPropTax)}
+                        {fedAmtBinding && <span className="ml-1 text-xs text-amber-500">(AMT applies)</span>}
+                      </td>
+                      {results.hasStateTax && (
+                        <td className="py-2 text-right font-semibold text-gray-600">
+                          {fmt(displayStatePropTax)}
+                          {stateAmtBinding && <span className="ml-1 text-xs text-amber-500">(AMT applies)</span>}
+                        </td>
+                      )}
                     </tr>
                     <tr className="border-b border-gray-100">
                       <td className="py-2 text-gray-600">
@@ -639,8 +850,8 @@ export default function CalculatorClient() {
                     </tr>
                     <tr>
                       <td className="py-2 text-gray-600">Total Homeowner Deductions</td>
-                      <td className="py-2 text-right font-semibold">{fmt(results.deductLoanInterest + results.deductPropTax + results.deductPmi)}</td>
-                      {results.hasStateTax && <td className="py-2 text-right font-semibold text-gray-600">{fmt(results.stateDeductLoanInterest + results.stateDeductPropTax + results.stateDeductPmi)}</td>}
+                      <td className="py-2 text-right font-semibold">{fmt(results.deductLoanInterest + displayFedPropTax + results.deductPmi)}</td>
+                      {results.hasStateTax && <td className="py-2 text-right font-semibold text-gray-600">{fmt(results.stateDeductLoanInterest + displayStatePropTax + results.stateDeductPmi)}</td>}
                     </tr>
                   </tbody>
                 </table>
@@ -724,10 +935,26 @@ export default function CalculatorClient() {
                     </thead>
                     <tbody>
                       <tr className="border-b border-gray-100">
-                        <td className="py-2 text-gray-600">State Income Tax</td>
+                        <td className="py-2 text-gray-600">
+                          {results.stateHasAmt ? "Standard Tax" : "State Income Tax"}
+                        </td>
                         <td className="py-2 text-right">{fmt(results.stateTaxPreHouse)}</td>
                         <td className="py-2 text-right">{fmt(results.stateTaxPostHouse)}</td>
                       </tr>
+                      {results.stateHasAmt && (
+                        <>
+                          <tr className="border-b border-gray-100">
+                            <td className="py-2 text-gray-600">Tentative AMT</td>
+                            <td className="py-2 text-right">{fmt(results.stateAmtPreHouse)}</td>
+                            <td className="py-2 text-right">{fmt(results.stateAmtPostHouse)}</td>
+                          </tr>
+                          <tr className="border-b border-gray-100">
+                            <td className="py-2 text-gray-600">Taxes Owed (higher of both)</td>
+                            <td className="py-2 text-right">{fmt(results.stateActualTaxPreHouse)}</td>
+                            <td className="py-2 text-right text-gray-600">{fmt(results.stateActualTaxPostHouse)}</td>
+                          </tr>
+                        </>
+                      )}
                       <tr className="font-semibold">
                         <td className="py-2 text-gray-800">Annual State Tax Savings</td>
                         <td colSpan={2} className="py-2 text-right text-green-700">{fmt(results.stateTaxSavingsAnnual)}</td>
@@ -739,7 +966,7 @@ export default function CalculatorClient() {
 
               {/* Disclaimer */}
               <p className="text-xs text-gray-400 leading-relaxed">
-                Estimates are for Year 1 only. Calculations are federal only. This is not tax advice.
+                Estimates are for Year 1 only. This is not tax advice.
                 Consult a qualified tax professional. Deduction amounts depend on your actual tax situation.
               </p>
             </div>

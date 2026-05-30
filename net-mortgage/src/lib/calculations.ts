@@ -160,7 +160,7 @@ export function loanInterestDeductible(
  *
  * Returns: [yr1FullInterest, monthlyPayment]
  */
-function loanInterestFull(
+export function loanInterestFull(
   loanAmount: number,
   annualRate: number,
   termYears: number
@@ -267,6 +267,48 @@ export function computeAmt(
     Math.round(amtBase * 100) / 100,
     Math.round(amtTax * 100) / 100,
   ];
+}
+
+/**
+ * Computes state-level tentative minimum tax.
+ * Uses state-specific exemption/phase-out thresholds when defined (CA, MN, CT);
+ * falls back to federal AMT exemption values for states that piggyback on federal AMTI (CO).
+ */
+export function computeStateAmt(
+  amtIncome: number,
+  filingStatus: FilingStatus,
+  year: number,
+  stateCode: string
+): [number, number] {
+  const stateParams = getStateParams(stateCode);
+  const amtParams = stateParams?.amt;
+  if (!amtParams?.rate) return [0, 0];
+
+  const { rate } = amtParams;
+  const phaseOutRate = 0.25;
+
+  let baseExemption: number;
+  let phaseOutStart: number;
+
+  if (amtParams.exemption && amtParams.phaseOutThreshold) {
+    baseExemption = amtParams.exemption[filingStatus];
+    phaseOutStart = amtParams.phaseOutThreshold[filingStatus];
+  } else {
+    const p = getTaxParams(year);
+    baseExemption = p.amt.exemption[filingStatus];
+    phaseOutStart = p.amt.phaseOutStart[filingStatus];
+  }
+
+  let adjustedExemption = baseExemption;
+  if (amtIncome > phaseOutStart) {
+    const reduction = phaseOutRate * (amtIncome - phaseOutStart);
+    adjustedExemption = Math.max(0, adjustedExemption - reduction);
+  }
+
+  const amtBase = Math.max(0, amtIncome - adjustedExemption);
+  const amtTax = amtBase * rate;
+
+  return [Math.round(amtBase * 100) / 100, Math.round(amtTax * 100) / 100];
 }
 
 // ─── 6. Federal income tax (bracket progression) ──────────────────────────────
@@ -391,6 +433,7 @@ export function runCalculations(
       ? tax.amtIncome! // AMT filers: use AMTI as AGI approximation
       : tax.agi!;
 
+  const stateSaltAgi = tax.agi ?? effectiveAgi;
   const saltCap = saltCapObbba(effectiveAgi, status, year);
 
   // ── PMI deduction ─────────────────────────────────────────────────────────
@@ -498,6 +541,13 @@ export function runCalculations(
   let stateDeductPmi = 0;
   let stateTaxPreHouse = 0;
   let stateTaxPostHouse = 0;
+  let stateAmtBasePreHouse = 0;
+  let stateAmtPreHouse = 0;
+  let stateAmtBasePostHouse = 0;
+  let stateAmtPostHouse = 0;
+  let stateActualTaxPreHouse = 0;
+  let stateActualTaxPostHouse = 0;
+  let stateHasAmt = false;
   let stateTaxSavingsAnnual = 0;
   let stateSaltCapAllowable = 0;
 
@@ -548,8 +598,8 @@ export function runCalculations(
         ? stateParams.saltLimit[status] 
         : stateParams.saltLimit;
       if (baseLimit && baseLimit !== Infinity) {
-        // Apply federal SALT phaseout to the state saltLimit
-        const phasedLimit = applySaltPhaseout(baseLimit, effectiveAgi, status, year);
+        // Apply federal SALT phaseout to the state saltLimit using AGI when available
+        const phasedLimit = applySaltPhaseout(baseLimit, stateSaltAgi, status, year);
         stateSaltCapAllowable = phasedLimit;
         stateDeductPropTax = Math.min(stateDeductPropTax, phasedLimit);
       } else if (baseLimit === Infinity) {
@@ -585,8 +635,34 @@ export function runCalculations(
       stateCode
     );
 
-    // State tax savings from purchase
-    stateTaxSavingsAnnual = Math.max(0, stateTaxPreHouse - stateTaxPostHouse);
+    // State AMTI: use the same base as federal AMTI (already incorporates AMT add-back or
+    // entered AMTI for AMT payers). Post-house reduces only by mortgage interest — property
+    // tax and PMI are not deductible under AMT, same as federal rules.
+    const stateAmtIncomePreHouse = amtIncomePreHouse;
+    const stateAmtIncomePostHouse = Math.max(0, amtIncomePreHouse - stateDeductLoanInterest);
+
+    [stateAmtBasePreHouse, stateAmtPreHouse] = computeStateAmt(
+      stateAmtIncomePreHouse,
+      status,
+      year,
+      stateCode
+    );
+    [stateAmtBasePostHouse, stateAmtPostHouse] = computeStateAmt(
+      stateAmtIncomePostHouse,
+      status,
+      year,
+      stateCode
+    );
+
+    stateHasAmt = !!(stateParams?.amt?.rate);
+    stateActualTaxPreHouse = stateHasAmt
+      ? Math.max(stateTaxPreHouse, stateAmtPreHouse)
+      : stateTaxPreHouse;
+    stateActualTaxPostHouse = stateHasAmt
+      ? Math.max(stateTaxPostHouse, stateAmtPostHouse)
+      : stateTaxPostHouse;
+
+    stateTaxSavingsAnnual = Math.max(0, stateActualTaxPreHouse - stateActualTaxPostHouse);
   }
 
   // ── Savings ───────────────────────────────────────────────────────────────
@@ -628,13 +704,20 @@ export function runCalculations(
     effectiveMonthlyHousingCost: Math.round(effectiveMonthlyHousingCost * 100) / 100,
     // State tax calculations
     hasStateTax,
+    stateHasAmt,
     stateDeductionsPreHouse,
     stateDeductLoanInterest,
     stateDeductPropTax,
     stateDeductPmi,
+    stateAmtBasePreHouse,
+    stateAmtPreHouse,
+    stateAmtBasePostHouse,
+    stateAmtPostHouse,
     stateSaltCapAllowable,
     stateTaxPreHouse,
     stateTaxPostHouse,
+    stateActualTaxPreHouse,
+    stateActualTaxPostHouse,
     stateTaxSavingsAnnual,
     asOfLabel: p.asOfLabel,
   };
