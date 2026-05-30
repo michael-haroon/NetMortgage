@@ -154,13 +154,13 @@ function CollapsibleHeader({
   onToggle: () => void;
 }) {
   return (
-    <div className="flex items-center justify-between">
-      <h3 className="text-xs font-bold uppercase tracking-widest text-gray-400 mt-2 mb-3">{title}</h3>
+    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+      <h3 style={{ fontSize: "0.68rem", fontWeight: 600, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--text-muted)", marginTop: "0.5rem", marginBottom: "0.75rem" }}>{title}</h3>
       <button
         type="button"
         aria-expanded={open}
         onClick={onToggle}
-        className="ml-2 text-sm text-gray-600 bg-gray-50 border border-gray-200 rounded px-2 py-1 hover:bg-gray-100"
+        style={{ fontSize: "0.8125rem", color: "var(--text-secondary)", background: "var(--bg-input)", border: "1px solid var(--border-strong)", borderRadius: "4px", padding: "0.25rem 0.5rem", cursor: "pointer" }}
       >
         {open ? "−" : "+"}
       </button>
@@ -187,7 +187,7 @@ function Select({
       required={required}
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="w-full py-2 px-3 border border-gray-300 rounded-lg bg-gray-50 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+      className="dark-select"
     >
       {children}
     </select>
@@ -585,20 +585,20 @@ function CalculatorClientCurrent() {
   return (
     <div className="max-w-6xl mx-auto px-4 py-8">
       <div className="mb-6">
-        <h1 className="text-2xl font-extrabold text-gray-900">Net Mortgage Calculator — Current Home(s)</h1>
-        <p className="text-sm text-gray-500 mt-1">Use this calculator if you currently own one or more homes.</p>
+        <h1 style={{ fontFamily: "'Cormorant Garamond', Georgia, serif", fontSize: "2.25rem", fontWeight: 500, color: "var(--text-primary)", lineHeight: 1.15 }}>Current Homeowner Calculator</h1>
+        <p style={{ fontSize: "0.875rem", color: "var(--text-secondary)" }}>Use this calculator if you currently own one or more homes.</p>
       </div>
 
       <div className="flex flex-col lg:flex-row gap-6">
         <div className="lg:w-[420px] shrink-0 space-y-0">
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5">
+          <div style={{ background: "var(--bg-card)", border: "1px solid var(--border)", borderRadius: "12px", padding: "1.5rem" }}>
             <div className="space-y-4">
               <div>
                 <CollapsibleHeader title="Current Home(s) Info" open={openHome1} onToggle={() => setOpenHome1((prev) => !prev)} />
                 {openHome1 && (
                   <>
-                    <div className="mb-4 pl-3 border-l-2 border-gray-200">
-                      <h4 className="text-sm font-semibold text-gray-700 mb-2">First Home</h4>
+                    <div style={{ marginBottom: "1rem", paddingLeft: "0.75rem", borderLeft: "2px solid var(--border-strong)" }}>
+                      <h4 style={{ fontSize: "0.875rem", fontWeight: 600, color: "var(--text-secondary)", marginBottom: "0.5rem" }}>First Home</h4>
                       <div className="space-y-3">
                         <div>
                           <TooltipLabel
@@ -648,8 +648,8 @@ function CalculatorClientCurrent() {
                         </div>
                       </div>
                     </div>
-                    <div className="mb-4 pl-3 border-l-2 border-gray-200">
-                      <h4 className="text-sm font-semibold text-gray-700 mb-2">Second Home</h4>
+                    <div style={{ marginBottom: "1rem", paddingLeft: "0.75rem", borderLeft: "2px solid var(--border-strong)" }}>
+                      <h4 style={{ fontSize: "0.875rem", fontWeight: 600, color: "var(--text-secondary)", marginBottom: "0.5rem" }}>Second Home</h4>
                       <div className="space-y-3">
                         <div>
                           <TooltipLabel
@@ -703,8 +703,8 @@ function CalculatorClientCurrent() {
                 <CollapsibleHeader title="Loan Info" open={openLoan1} onToggle={() => setOpenLoan1((prev) => !prev)} />
                 {openLoan1 && (
                   <>
-                    <div className="mb-4 pl-3 border-l-2 border-gray-200">
-                      <h4 className="text-sm font-semibold text-gray-700 mb-2">First Home Loan</h4>
+                    <div style={{ marginBottom: "1rem", paddingLeft: "0.75rem", borderLeft: "2px solid var(--border-strong)" }}>
+                      <h4 style={{ fontSize: "0.875rem", fontWeight: 600, color: "var(--text-secondary)", marginBottom: "0.5rem" }}>First Home Loan</h4>
                       <div className="space-y-3">
                         <div>
                           <TooltipLabel
@@ -777,8 +777,8 @@ function CalculatorClientCurrent() {
                         </div>
                       </div>
                     </div>
-                    <div className="mb-4 pl-3 border-l-2 border-gray-200">
-                      <h4 className="text-sm font-semibold text-gray-700 mb-2">Second Home Loan</h4>
+                    <div style={{ marginBottom: "1rem", paddingLeft: "0.75rem", borderLeft: "2px solid var(--border-strong)" }}>
+                      <h4 style={{ fontSize: "0.875rem", fontWeight: 600, color: "var(--text-secondary)", marginBottom: "0.5rem" }}>Second Home Loan</h4>
                       <div className="space-y-3">
                         <div>
                           <TooltipLabel
@@ -933,7 +933,7 @@ function CalculatorClientCurrent() {
                         </div>
 
                         {tax.amtFlag === "YES" && (
-                          <div className="pl-3 border-l-2 border-amber-300 space-y-3 mb-3">
+                          <div style={{ paddingLeft: "0.75rem", borderLeft: "2px solid rgba(200,168,75,0.3)", marginBottom: "0.75rem" }}>
                             <div>
                               <TooltipLabel label="Adjusted Gross Income (AGI)" tip="Form 1040, Line 11." htmlFor="agi" required />
                               <CurrencyInput id="agi" name="agi" value={tax.agi} onChange={(v) => patchTax({ agi: v })} />
@@ -971,7 +971,7 @@ function CalculatorClientCurrent() {
                         )}
 
                         {tax.amtFlag === "NO" && (
-                          <div className="pl-3 border-l-2 border-blue-300 space-y-3 mb-3">
+                          <div style={{ paddingLeft: "0.75rem", borderLeft: "2px solid rgba(107,156,240,0.25)", marginBottom: "0.75rem" }}>
                             <div>
                               <TooltipLabel label="Adjusted Gross Income (AGI)" tip="Form 1040, Line 11." htmlFor="agi" required />
                               <CurrencyInput id="agi" name="agi" value={tax.agi} onChange={(v) => patchTax({ agi: v })} />
@@ -1002,7 +1002,7 @@ function CalculatorClientCurrent() {
                     )}
 
                     {tax.itemizeFlag === "NO" && (
-                      <div className="pl-3 border-l-2 border-gray-300 space-y-3 mb-3">
+                      <div style={{ paddingLeft: "0.75rem", borderLeft: "2px solid var(--border-strong)", marginBottom: "0.75rem" }}>
                         <div>
                           <TooltipLabel label="Adjusted Gross Income (AGI)" tip="Form 1040, Line 11." htmlFor="agi_no" required />
                           <CurrencyInput id="agi_no" name="agi_no" value={tax.agi} onChange={(v) => patchTax({ agi: v })} />
@@ -1046,12 +1046,12 @@ function CalculatorClientCurrent() {
 
             <div className="mt-4 text-center">
               {canCalculate() && !isSecondPartiallyFilled ? (
-                <span className="inline-flex items-center gap-1.5 text-xs text-green-700 bg-green-50 border border-green-200 rounded-full px-3 py-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-green-500 inline-block" />
+                <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem", fontSize: "0.75rem", color: "var(--green)", background: "var(--green-dim)", border: "1px solid rgba(82,201,138,0.2)", borderRadius: "999px", padding: "0.25rem 0.875rem" }}>
+                  <span style={{ width: "6px", height: "6px", borderRadius: "50%", background: "var(--green)", display: "inline-block" }} />
                   Calculating automatically
                 </span>
               ) : (
-                <span className="text-xs text-gray-400">Fill in required fields (*) to see results</span>
+                <span style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>Fill in required fields (*) to see results</span>
               )}
             </div>
           </div>
@@ -1059,16 +1059,16 @@ function CalculatorClientCurrent() {
 
         <div className="flex-1 min-w-0">
           {error && (
-            <div className="bg-red-50 border border-red-200 text-red-700 rounded-xl p-4 mb-4 text-sm">
+            <div style={{ background: "var(--red-dim)", border: "1px solid rgba(224,112,112,0.25)", color: "var(--red)", borderRadius: "10px", padding: "1rem 1.25rem", marginBottom: "1rem", fontSize: "0.875rem" }}>
               <strong>Error:</strong> {error}
             </div>
           )}
 
           {!results && !error && (
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-8 flex flex-col items-center justify-center text-center min-h-[300px]">
+            <div style={{ background: "var(--bg-card)", border: "1px solid var(--border)", borderRadius: "12px", padding: "2rem", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", minHeight: "300px" }}>
               <div className="text-4xl mb-4">🏠</div>
-              <h3 className="font-semibold text-gray-700 mb-2">Results will appear here</h3>
-              <p className="text-sm text-gray-400 max-w-xs">
+              <h3 style={{ fontWeight: 600, color: "var(--text-secondary)", marginBottom: "0.5rem" }}>Results will appear here</h3>
+              <p style={{ fontSize: "0.875rem", color: "var(--text-muted)", maxWidth: "260px" }}>
                 Complete the required fields on the left — results update automatically as you type.
               </p>
             </div>
@@ -1076,195 +1076,195 @@ function CalculatorClientCurrent() {
 
           {results && (
             <div className="space-y-4">
-              <p className="text-xs text-gray-400 italic">{results.asOfLabel}</p>
+              <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", fontStyle: "italic" }}>{results.asOfLabel}</p>
 
-              <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5">
-                <h3 className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-3">
+              <div style={{ background: "var(--bg-card)", border: "1px solid var(--border)", borderRadius: "12px", padding: "1.5rem" }}>
+                <h3 style={{ fontSize: "0.68rem", fontWeight: 600, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--text-muted)", marginBottom: "0.75rem" }}>
                   Monthly Housing Payment
                 </h3>
                 <table className="w-full text-sm">
                   <tbody>
-                    <tr className="border-b border-gray-100">
-                      <td className="py-2 text-gray-600">Principal &amp; Interest</td>
-                      <td className="py-2 text-right font-semibold">{fmt2(results.monthlyPrincipalInterestPayment)}</td>
+                    <tr style={{ borderBottom: "1px solid var(--border)" }}>
+                      <td style={{ padding: "0.5rem 0", color: "var(--text-secondary)" }}>Principal &amp; Interest</td>
+                      <td style={{ padding: "0.5rem 0", textAlign: "right", fontWeight: 600, color: "var(--text-primary)" }}>{fmt2(results.monthlyPrincipalInterestPayment)}</td>
                     </tr>
-                    <tr className="border-b border-gray-100">
-                      <td className="py-2 text-gray-600">Property Tax</td>
-                      <td className="py-2 text-right font-semibold">{fmt2(results.monthlyPropertyTax)}</td>
+                    <tr style={{ borderBottom: "1px solid var(--border)" }}>
+                      <td style={{ padding: "0.5rem 0", color: "var(--text-secondary)" }}>Property Tax</td>
+                      <td style={{ padding: "0.5rem 0", textAlign: "right", fontWeight: 600, color: "var(--text-primary)" }}>{fmt2(results.monthlyPropertyTax)}</td>
                     </tr>
-                    <tr className="border-b border-gray-100">
-                      <td className="py-2 text-gray-600">PMI</td>
-                      <td className="py-2 text-right font-semibold">{fmt2(results.monthlyPmi)}</td>
+                    <tr style={{ borderBottom: "1px solid var(--border)" }}>
+                      <td style={{ padding: "0.5rem 0", color: "var(--text-secondary)" }}>PMI</td>
+                      <td style={{ padding: "0.5rem 0", textAlign: "right", fontWeight: 600, color: "var(--text-primary)" }}>{fmt2(results.monthlyPmi)}</td>
                     </tr>
-                    <tr className="border-b border-gray-100">
-                      <td className="py-2 text-gray-600">Home Insurance</td>
-                      <td className="py-2 text-right font-semibold">{fmt2(results.monthlyHomeInsurance)}</td>
+                    <tr style={{ borderBottom: "1px solid var(--border)" }}>
+                      <td style={{ padding: "0.5rem 0", color: "var(--text-secondary)" }}>Home Insurance</td>
+                      <td style={{ padding: "0.5rem 0", textAlign: "right", fontWeight: 600, color: "var(--text-primary)" }}>{fmt2(results.monthlyHomeInsurance)}</td>
                     </tr>
-                    <tr className="border-b-2 border-gray-300 bg-gray-50">
-                      <td className="py-3 text-gray-700 font-semibold">Total before tax savings</td>
-                      <td className="py-3 text-right font-bold text-lg">{fmt2(results.monthlyHousingBeforeTaxSavings)}</td>
+                    <tr style={{ borderBottom: "2px solid var(--border-strong)", background: "var(--bg-input)" }}>
+                      <td style={{ padding: "0.75rem 0", color: "var(--text-primary)", fontWeight: 600 }}>Total before tax savings</td>
+                      <td style={{ padding: "0.75rem 0", textAlign: "right", fontWeight: 700, fontSize: "1.125rem", color: "var(--text-primary)" }}>{fmt2(results.monthlyHousingBeforeTaxSavings)}</td>
                     </tr>
-                    <tr className="border-b border-gray-100">
-                      <td className="py-2 text-gray-600">Tax savings</td>
-                      <td className="py-2 text-right font-semibold text-green-700">{fmt2(results.taxSavingsMonthlyYr1)}</td>
+                    <tr style={{ borderBottom: "1px solid var(--border)" }}>
+                      <td style={{ padding: "0.5rem 0", color: "var(--text-secondary)" }}>Tax savings</td>
+                      <td style={{ padding: "0.5rem 0", textAlign: "right", fontWeight: 600, color: "var(--green)" }}>{fmt2(results.taxSavingsMonthlyYr1)}</td>
                     </tr>
-                    <tr className="bg-gradient-to-r from-blue-50 to-blue-100 border-t-2 border-b-2 border-blue-300">
-                      <td className="py-4 text-blue-900 font-bold text-lg">Total after tax savings</td>
-                      <td className="py-4 text-right font-bold text-xl text-blue-700">{fmt2(results.monthlyHousingAfterTaxSavings)}</td>
+                    <tr style={{ borderTop: "2px solid var(--border-accent)", borderBottom: "2px solid var(--border-accent)", background: "var(--accent-dim)" }}>
+                      <td style={{ padding: "1rem 0", color: "var(--accent)", fontWeight: 700, fontSize: "1.125rem" }}>Total after tax savings</td>
+                      <td style={{ padding: "1rem 0", textAlign: "right", fontWeight: 700, fontSize: "1.25rem", color: "var(--accent)" }}>{fmt2(results.monthlyHousingAfterTaxSavings)}</td>
                     </tr>
                   </tbody>
                 </table>
               </div>
 
               <div className="grid grid-cols-1 gap-3">
-                <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5">
-                  <h3 className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-3">
+                <div style={{ background: "var(--bg-card)", border: "1px solid var(--border)", borderRadius: "12px", padding: "1.5rem" }}>
+                  <h3 style={{ fontSize: "0.68rem", fontWeight: 600, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--text-muted)", marginBottom: "0.75rem" }}>
                     Homeowner Deductions
                   </h3>
                   <table className="w-full text-sm">
                     <thead>
-                      <tr className="text-xs text-gray-400 border-b border-gray-100">
-                        <th className="text-left pb-2"></th>
-                        <th className="text-right pb-2">Federal</th>
-                        {results.hasStateTax && <th className="text-right pb-2">State</th>}
+                      <tr style={{ fontSize: "0.75rem", color: "var(--text-muted)", borderBottom: "1px solid var(--border)" }}>
+                        <th style={{ textAlign: "left", paddingBottom: "0.5rem" }}></th>
+                        <th style={{ textAlign: "right", paddingBottom: "0.5rem" }}>Federal</th>
+                        {results.hasStateTax && <th style={{ textAlign: "right", paddingBottom: "0.5rem" }}>State</th>}
                       </tr>
                     </thead>
                     <tbody>
-                      <tr className="border-b border-gray-100">
-                        <td className="py-2 text-gray-600">Deductible Mortgage Interest (Yr 1)</td>
-                        <td className="py-2 text-right font-semibold">{fmt(results.deductLoanInterest)}</td>
-                        {results.hasStateTax && <td className="py-2 text-right font-semibold text-gray-600">{fmt(results.stateDeductLoanInterest)}</td>}
+                      <tr style={{ borderBottom: "1px solid var(--border)" }}>
+                        <td style={{ padding: "0.5rem 0", color: "var(--text-secondary)" }}>Deductible Mortgage Interest (Yr 1)</td>
+                        <td style={{ padding: "0.5rem 0", textAlign: "right", fontWeight: 600, color: "var(--text-primary)" }}>{fmt(results.deductLoanInterest)}</td>
+                        {results.hasStateTax && <td style={{ padding: "0.5rem 0", textAlign: "right", fontWeight: 600, color: "var(--text-secondary)" }}>{fmt(results.stateDeductLoanInterest)}</td>}
                       </tr>
-                      <tr className="border-b border-gray-100">
-                        <td className="py-2 text-gray-600">Deductible Property Tax</td>
-                        <td className="py-2 text-right font-semibold">
+                      <tr style={{ borderBottom: "1px solid var(--border)" }}>
+                        <td style={{ padding: "0.5rem 0", color: "var(--text-secondary)" }}>Deductible Property Tax</td>
+                        <td style={{ padding: "0.5rem 0", textAlign: "right", fontWeight: 600, color: "var(--text-primary)" }}>
                           {fmt(displayFedPropTax)}
-                          {fedAmtBinding && <span className="ml-1 text-xs text-amber-500">(AMT applies)</span>}
+                          {fedAmtBinding && <span style={{ marginLeft: "0.25rem", fontSize: "0.75rem", color: "var(--accent)" }}>(AMT applies)</span>}
                         </td>
                         {results.hasStateTax && (
-                          <td className="py-2 text-right font-semibold text-gray-600">
+                          <td style={{ padding: "0.5rem 0", textAlign: "right", fontWeight: 600, color: "var(--text-secondary)" }}>
                             {fmt(displayStatePropTax)}
-                            {stateAmtBinding && <span className="ml-1 text-xs text-amber-500">(AMT applies)</span>}
+                            {stateAmtBinding && <span style={{ marginLeft: "0.25rem", fontSize: "0.75rem", color: "var(--accent)" }}>(AMT applies)</span>}
                           </td>
                         )}
                       </tr>
-                      <tr className="border-b border-gray-100">
-                        <td className="py-2 text-gray-600">
+                      <tr style={{ borderBottom: "1px solid var(--border)" }}>
+                        <td style={{ padding: "0.5rem 0", color: "var(--text-secondary)" }}>
                           Deductible PMI
                           {results.deductPmi === 0 && tax.taxYear < 2026 && (
-                            <span className="ml-1 text-xs text-gray-400">(available 2026+)</span>
+                            <span style={{ marginLeft: "0.25rem", fontSize: "0.75rem", color: "var(--text-muted)" }}>(available 2026+)</span>
                           )}
                         </td>
-                        <td className="py-2 text-right font-semibold">{fmt(results.deductPmi)}</td>
-                        {results.hasStateTax && <td className="py-2 text-right font-semibold text-gray-600">{fmt(results.stateDeductPmi)}</td>}
+                        <td style={{ padding: "0.5rem 0", textAlign: "right", fontWeight: 600, color: "var(--text-primary)" }}>{fmt(results.deductPmi)}</td>
+                        {results.hasStateTax && <td style={{ padding: "0.5rem 0", textAlign: "right", fontWeight: 600, color: "var(--text-secondary)" }}>{fmt(results.stateDeductPmi)}</td>}
                       </tr>
                       <tr>
-                        <td className="py-2 text-gray-600">Total Homeowner Deductions</td>
-                        <td className="py-2 text-right font-semibold">{fmt(results.deductLoanInterest + displayFedPropTax + results.deductPmi)}</td>
-                        {results.hasStateTax && <td className="py-2 text-right font-semibold text-gray-600">{fmt(results.stateDeductLoanInterest + displayStatePropTax + results.stateDeductPmi)}</td>}
+                        <td style={{ padding: "0.5rem 0", color: "var(--text-secondary)" }}>Total Homeowner Deductions</td>
+                        <td style={{ padding: "0.5rem 0", textAlign: "right", fontWeight: 600, color: "var(--text-primary)" }}>{fmt(results.deductLoanInterest + displayFedPropTax + results.deductPmi)}</td>
+                        {results.hasStateTax && <td style={{ padding: "0.5rem 0", textAlign: "right", fontWeight: 600, color: "var(--text-secondary)" }}>{fmt(results.stateDeductLoanInterest + displayStatePropTax + results.stateDeductPmi)}</td>}
                       </tr>
                     </tbody>
                   </table>
                 </div>
 
-                <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5">
-                  <h3 className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-3">
+                <div style={{ background: "var(--bg-card)", border: "1px solid var(--border)", borderRadius: "12px", padding: "1.5rem" }}>
+                  <h3 style={{ fontSize: "0.68rem", fontWeight: 600, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--text-muted)", marginBottom: "0.75rem" }}>
                     SALT Cap (Your Allowable)
                   </h3>
                   <table className="w-full text-sm">
                     <thead>
-                      <tr className="text-xs text-gray-400 border-b border-gray-100">
-                        <th className="text-left pb-2"></th>
-                        <th className="text-right pb-2">Federal</th>
-                        {results.hasStateTax && <th className="text-right pb-2">State</th>}
+                      <tr style={{ fontSize: "0.75rem", color: "var(--text-muted)", borderBottom: "1px solid var(--border)" }}>
+                        <th style={{ textAlign: "left", paddingBottom: "0.5rem" }}></th>
+                        <th style={{ textAlign: "right", paddingBottom: "0.5rem" }}>Federal</th>
+                        {results.hasStateTax && <th style={{ textAlign: "right", paddingBottom: "0.5rem" }}>State</th>}
                       </tr>
                     </thead>
                     <tbody>
                       <tr>
-                        <td className="py-2 text-gray-600">SALT Cap Limit</td>
-                        <td className="py-2 text-right font-semibold">{fmt(results.saltCap)}</td>
-                        {results.hasStateTax && <td className="py-2 text-right font-semibold text-gray-600">{results.stateSaltCapAllowable === Infinity ? "Unlimited" : fmt(results.stateSaltCapAllowable)}</td>}
+                        <td style={{ padding: "0.5rem 0", color: "var(--text-secondary)" }}>SALT Cap Limit</td>
+                        <td style={{ padding: "0.5rem 0", textAlign: "right", fontWeight: 600, color: "var(--text-primary)" }}>{fmt(results.saltCap)}</td>
+                        {results.hasStateTax && <td style={{ padding: "0.5rem 0", textAlign: "right", fontWeight: 600, color: "var(--text-secondary)" }}>{results.stateSaltCapAllowable === Infinity ? "Unlimited" : fmt(results.stateSaltCapAllowable)}</td>}
                       </tr>
                     </tbody>
                   </table>
                 </div>
 
-                <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5">
-                  <h3 className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-3">
+                <div style={{ background: "var(--bg-card)", border: "1px solid var(--border)", borderRadius: "12px", padding: "1.5rem" }}>
+                  <h3 style={{ fontSize: "0.68rem", fontWeight: 600, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--text-muted)", marginBottom: "0.75rem" }}>
                     Federal Tax Liability
                   </h3>
                   <table className="w-full text-sm">
                     <thead>
-                      <tr className="text-xs text-gray-400">
-                        <th className="text-left pb-1"></th>
-                        <th className="text-right pb-1">Before House</th>
-                        <th className="text-right pb-1">After House</th>
+                      <tr style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>
+                        <th style={{ textAlign: "left", paddingBottom: "0.25rem" }}></th>
+                        <th style={{ textAlign: "right", paddingBottom: "0.25rem" }}>Before House</th>
+                        <th style={{ textAlign: "right", paddingBottom: "0.25rem" }}>After House</th>
                       </tr>
                     </thead>
                     <tbody>
                       {tax.amtFlag !== "YES" && (
-                        <tr className="border-b border-gray-100">
-                          <td className="py-2 text-gray-600">Standard Tax</td>
-                          <td className="py-2 text-right">{fmt(results.stdTaxPreHouse)}</td>
-                          <td className="py-2 text-right">{fmt(results.stdTaxPostHouse)}</td>
+                        <tr style={{ borderBottom: "1px solid var(--border)" }}>
+                          <td style={{ padding: "0.5rem 0", color: "var(--text-secondary)" }}>Standard Tax</td>
+                          <td style={{ padding: "0.5rem 0", textAlign: "right", color: "var(--text-primary)" }}>{fmt(results.stdTaxPreHouse)}</td>
+                          <td style={{ padding: "0.5rem 0", textAlign: "right", color: "var(--text-primary)" }}>{fmt(results.stdTaxPostHouse)}</td>
                         </tr>
                       )}
-                      <tr className="border-b border-gray-100">
-                        <td className="py-2 text-gray-600">Tentative AMT</td>
-                        <td className="py-2 text-right">{fmt(results.amtPreHouse)}</td>
-                        <td className="py-2 text-right">{fmt(results.amtPostHouse)}</td>
+                      <tr style={{ borderBottom: "1px solid var(--border)" }}>
+                        <td style={{ padding: "0.5rem 0", color: "var(--text-secondary)" }}>Tentative AMT</td>
+                        <td style={{ padding: "0.5rem 0", textAlign: "right", color: "var(--text-primary)" }}>{fmt(results.amtPreHouse)}</td>
+                        <td style={{ padding: "0.5rem 0", textAlign: "right", color: "var(--text-primary)" }}>{fmt(results.amtPostHouse)}</td>
                       </tr>
                       <tr>
-                        <td className="py-2 text-gray-600">Taxes Owed (higher of both)</td>
-                        <td className="py-2 text-right">{fmt(results.actualTaxPreHouse)}</td>
-                        <td className="py-2 text-right text-gray-600">{fmt(results.actualTaxPostHouse)}</td>
+                        <td style={{ padding: "0.5rem 0", color: "var(--text-secondary)" }}>Taxes Owed (higher of both)</td>
+                        <td style={{ padding: "0.5rem 0", textAlign: "right", color: "var(--text-primary)" }}>{fmt(results.actualTaxPreHouse)}</td>
+                        <td style={{ padding: "0.5rem 0", textAlign: "right", color: "var(--text-secondary)" }}>{fmt(results.actualTaxPostHouse)}</td>
                       </tr>
-                      <tr className="font-semibold">
-                        <td className="py-2 text-gray-800">Annual Federal Tax Savings</td>
-                        <td colSpan={2} className="py-2 text-right text-green-700">{fmt(results.federalTaxSavingsAnnual)}</td>
+                      <tr style={{ fontWeight: 600 }}>
+                        <td style={{ padding: "0.5rem 0", color: "var(--text-primary)" }}>Annual Federal Tax Savings</td>
+                        <td colSpan={2} style={{ padding: "0.5rem 0", textAlign: "right", color: "var(--green)" }}>{fmt(results.federalTaxSavingsAnnual)}</td>
                       </tr>
                     </tbody>
                   </table>
                 </div>
 
                 {results.hasStateTax && (
-                  <div className="bg-white rounded-2xl border border-blue-200 shadow-sm p-5">
-                    <h3 className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-3">
+                  <div style={{ background: "var(--bg-card)", border: "1px solid var(--border)", borderRadius: "12px", padding: "1.5rem" }}>
+                    <h3 style={{ fontSize: "0.68rem", fontWeight: 600, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--text-muted)", marginBottom: "0.75rem" }}>
                       State Tax Liability
                     </h3>
                     <table className="w-full text-sm">
                       <thead>
-                        <tr className="text-xs text-gray-400">
-                          <th className="text-left pb-1"></th>
-                          <th className="text-right pb-1">Before House</th>
-                          <th className="text-right pb-1">After House</th>
+                        <tr style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>
+                          <th style={{ textAlign: "left", paddingBottom: "0.25rem" }}></th>
+                          <th style={{ textAlign: "right", paddingBottom: "0.25rem" }}>Before House</th>
+                          <th style={{ textAlign: "right", paddingBottom: "0.25rem" }}>After House</th>
                         </tr>
                       </thead>
                       <tbody>
-                        <tr className="border-b border-gray-100">
-                          <td className="py-2 text-gray-600">
+                        <tr style={{ borderBottom: "1px solid var(--border)" }}>
+                          <td style={{ padding: "0.5rem 0", color: "var(--text-secondary)" }}>
                             {results.stateHasAmt ? "Standard Tax" : "State Income Tax"}
                           </td>
-                          <td className="py-2 text-right">{fmt(results.stateTaxPreHouse)}</td>
-                          <td className="py-2 text-right">{fmt(results.stateTaxPostHouse)}</td>
+                          <td style={{ padding: "0.5rem 0", textAlign: "right", color: "var(--text-primary)" }}>{fmt(results.stateTaxPreHouse)}</td>
+                          <td style={{ padding: "0.5rem 0", textAlign: "right", color: "var(--text-primary)" }}>{fmt(results.stateTaxPostHouse)}</td>
                         </tr>
                         {results.stateHasAmt && (
                           <>
-                            <tr className="border-b border-gray-100">
-                              <td className="py-2 text-gray-600">Tentative AMT</td>
-                              <td className="py-2 text-right">{fmt(results.stateAmtPreHouse)}</td>
-                              <td className="py-2 text-right">{fmt(results.stateAmtPostHouse)}</td>
+                            <tr style={{ borderBottom: "1px solid var(--border)" }}>
+                              <td style={{ padding: "0.5rem 0", color: "var(--text-secondary)" }}>Tentative AMT</td>
+                              <td style={{ padding: "0.5rem 0", textAlign: "right", color: "var(--text-primary)" }}>{fmt(results.stateAmtPreHouse)}</td>
+                              <td style={{ padding: "0.5rem 0", textAlign: "right", color: "var(--text-primary)" }}>{fmt(results.stateAmtPostHouse)}</td>
                             </tr>
-                            <tr className="border-b border-gray-100">
-                              <td className="py-2 text-gray-600">Taxes Owed (higher of both)</td>
-                              <td className="py-2 text-right">{fmt(results.stateActualTaxPreHouse)}</td>
-                              <td className="py-2 text-right text-gray-600">{fmt(results.stateActualTaxPostHouse)}</td>
+                            <tr style={{ borderBottom: "1px solid var(--border)" }}>
+                              <td style={{ padding: "0.5rem 0", color: "var(--text-secondary)" }}>Taxes Owed (higher of both)</td>
+                              <td style={{ padding: "0.5rem 0", textAlign: "right", color: "var(--text-primary)" }}>{fmt(results.stateActualTaxPreHouse)}</td>
+                              <td style={{ padding: "0.5rem 0", textAlign: "right", color: "var(--text-secondary)" }}>{fmt(results.stateActualTaxPostHouse)}</td>
                             </tr>
                           </>
                         )}
-                        <tr className="font-semibold">
-                          <td className="py-2 text-gray-800">Annual State Tax Savings</td>
-                          <td colSpan={2} className="py-2 text-right text-green-700">{fmt(results.stateTaxSavingsAnnual)}</td>
+                        <tr style={{ fontWeight: 600 }}>
+                          <td style={{ padding: "0.5rem 0", color: "var(--text-primary)" }}>Annual State Tax Savings</td>
+                          <td colSpan={2} style={{ padding: "0.5rem 0", textAlign: "right", color: "var(--green)" }}>{fmt(results.stateTaxSavingsAnnual)}</td>
                         </tr>
                       </tbody>
                     </table>
@@ -1272,7 +1272,7 @@ function CalculatorClientCurrent() {
                 )}
               </div>
 
-              <p className="text-xs text-gray-400 leading-relaxed">
+              <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", lineHeight: 1.65 }}>
                 Estimates are for Year 1 only. This is not tax advice.
                 Consult a qualified tax professional. Deduction amounts depend on your actual tax situation.
               </p>
