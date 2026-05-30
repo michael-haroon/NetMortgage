@@ -3,133 +3,75 @@
 import { useState, useEffect, useCallback } from "react";
 import CurrencyInput from "@/components/CurrencyInput";
 import TooltipLabel from "@/components/TooltipLabel";
+import { IconCalculatorEmpty } from "@/app/page";
 import { runCalculations } from "@/lib/calculations";
 import { SUPPORTED_TAX_YEARS, CURRENT_TAX_YEAR } from "@/lib/federal-tax-parameters";
 import { getSupportedStates } from "@/lib/state-tax-parameters";
 import type { TaxInputs, LoanInputs, CalculationResults, FilingStatus } from "@/types";
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-
-const usd = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-  maximumFractionDigits: 0,
-});
-
-const usd2 = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
-
-function fmt(n: number) { return usd.format(n); }
+// ── Formatters ────────────────────────────────────────────────────────────────
+const usd  = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+const usd2 = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 });
+function fmt(n: number)  { return usd.format(n); }
 function fmt2(n: number) { return usd2.format(n); }
 
-// ─── Empty state factories ────────────────────────────────────────────────────
-
+// ── Empty state factories ─────────────────────────────────────────────────────
 function emptyTax(): TaxInputs {
   return {
-    fileStatus: "",
-    taxYear: CURRENT_TAX_YEAR,
-    state: "",
-    itemizeFlag: "",
-    amtFlag: "",
-    amtIncome: null,
-    amt: null,
-    agi: null,
-    fedTaxableIncome: null,
-    fedIncomeTax: null,
-    stateLocalIncomeTax: null,
-    statePersonalPropTax: null,
-    amtAddback: 0,
-    otherDeductions: null,
+    fileStatus: "", taxYear: CURRENT_TAX_YEAR, state: "", itemizeFlag: "", amtFlag: "",
+    amtIncome: null, amt: null, agi: null, fedTaxableIncome: null, fedIncomeTax: null,
+    stateLocalIncomeTax: null, statePersonalPropTax: null, amtAddback: 0, otherDeductions: null,
   };
 }
-
 function emptyLoan(): LoanInputs {
   return {
-    loanAmount: null,
-    rate: null,
-    term: null,
-    discountPoints: null,
-    pmiMonthly: null,
-    propTaxMonthly: null,
-    homeInsuranceMonthly: null,
-    homeInsurancePercent: null,
-    homeValue: null,
+    loanAmount: null, rate: null, term: null, discountPoints: null,
+    pmiMonthly: null, propTaxMonthly: null, homeInsuranceMonthly: null,
+    homeInsurancePercent: null, homeValue: null,
   };
 }
-
-// ─── Validation: checks the minimum set of inputs needed to run ──────────────
 
 function canCalculate(tax: TaxInputs, loan: LoanInputs): boolean {
   if (!tax.fileStatus || !tax.itemizeFlag || !tax.state) return false;
   if (!loan.loanAmount || !loan.rate || !loan.term) return false;
-
-  if (tax.amtFlag === "YES") {
-    return tax.amtIncome !== null && tax.amt !== null;
-  }
-
-  // Need at minimum: AGI + taxable income
+  if (tax.amtFlag === "YES") return tax.amtIncome !== null && tax.amt !== null;
   if (tax.agi === null || tax.fedTaxableIncome === null) return false;
-
   return true;
 }
 
-// ─── Result card ─────────────────────────────────────────────────────────────
+// ── Sub-components ────────────────────────────────────────────────────────────
 
-function ResultCard({
-  label,
-  value,
-  sub,
-  highlight,
-}: {
-  label: string;
-  value: string;
-  sub?: string;
-  highlight?: "green" | "blue" | "amber";
-}) {
-  const border = highlight === "green" ? "border-green-400" :
-                 highlight === "blue"  ? "border-blue-400" :
-                 highlight === "amber" ? "border-amber-400" : "border-gray-200";
-  const val =  highlight === "green" ? "text-green-700" :
-               highlight === "blue"  ? "text-blue-700" :
-               highlight === "amber" ? "text-amber-700" : "text-gray-900";
-
+function SectionHeading({ title }: { title: string }) {
   return (
-    <div className={`bg-white rounded-xl border ${border} p-4`}>
-      <p className="text-xs text-gray-500 mb-1">{label}</p>
-      <p className={`text-xl font-bold ${val}`}>{value}</p>
-      {sub && <p className="text-xs text-gray-400 mt-0.5">{sub}</p>}
+    <div style={{
+      display: "flex",
+      alignItems: "center",
+      gap: "0.75rem",
+      marginTop: "1.75rem",
+      marginBottom: "1.25rem",
+    }}>
+      <p style={{
+        fontSize: "0.68rem",
+        fontWeight: 600,
+        letterSpacing: "0.12em",
+        textTransform: "uppercase",
+        color: "var(--text-muted)",
+        whiteSpace: "nowrap",
+      }}>{title}</p>
+      <div style={{ flex: 1, height: "1px", background: "var(--border)" }} />
     </div>
   );
 }
 
-// ─── Section heading ─────────────────────────────────────────────────────────
-
-function SectionHeading({ title }: { title: string }) {
-  return (
-    <h3 className="text-xs font-bold uppercase tracking-widest text-gray-400 mt-5 mb-3 border-b border-gray-100 pb-1">
-      {title}
-    </h3>
-  );
+function FieldRow({ children }: { children: React.ReactNode }) {
+  return <div style={{ marginBottom: "0.875rem" }}>{children}</div>;
 }
 
-// ─── Select wrapper ───────────────────────────────────────────────────────────
-
-function Select({
-  id,
-  value,
-  onChange,
-  children,
-  required,
+function DarkSelect({
+  id, value, onChange, children, required,
 }: {
-  id: string;
-  value: string;
-  onChange: (v: string) => void;
-  children: React.ReactNode;
-  required?: boolean;
+  id: string; value: string; onChange: (v: string) => void;
+  children: React.ReactNode; required?: boolean;
 }) {
   return (
     <select
@@ -137,27 +79,18 @@ function Select({
       required={required}
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="w-full py-2 px-3 border border-gray-300 rounded-lg bg-gray-50 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+      className="dark-select"
     >
       {children}
     </select>
   );
 }
 
-function NumberInput({
-  id,
-  value,
-  onChange,
-  step = "0.01",
-  placeholder = "",
-  min,
+function DarkNumberInput({
+  id, value, onChange, step = "0.01", placeholder = "", min,
 }: {
-  id: string;
-  value: number | null;
-  onChange: (v: number | null) => void;
-  step?: string;
-  placeholder?: string;
-  min?: number;
+  id: string; value: number | null; onChange: (v: number | null) => void;
+  step?: string; placeholder?: string; min?: number;
 }) {
   return (
     <input
@@ -168,88 +101,119 @@ function NumberInput({
       placeholder={placeholder}
       value={value ?? ""}
       onChange={(e) => onChange(e.target.value === "" ? null : Number(e.target.value))}
-      className="w-full py-2 px-3 border border-gray-300 rounded-lg bg-gray-50 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+      className="dark-input"
     />
   );
 }
 
-// ─── Main component ───────────────────────────────────────────────────────────
+function ResultRow({
+  label, value, variant = "default", bold,
+}: {
+  label: string;
+  value: string;
+  variant?: "default" | "green" | "blue" | "muted" | "divider-above";
+  bold?: boolean;
+}) {
+  const color =
+    variant === "green"  ? "var(--green)"          :
+    variant === "blue"   ? "var(--blue)"            :
+    variant === "muted"  ? "var(--text-secondary)"  :
+                           "var(--text-primary)";
+  return (
+    <div style={{
+      display: "flex",
+      justifyContent: "space-between",
+      alignItems: "center",
+      padding: "0.45rem 0",
+      borderTop: variant === "divider-above" ? "1px solid var(--border)" : undefined,
+      marginTop: variant === "divider-above" ? "0.375rem" : undefined,
+    }}>
+      <span style={{ fontSize: "0.8125rem", color: "var(--text-secondary)" }}>{label}</span>
+      <span style={{ fontSize: "0.8125rem", fontWeight: bold ? 600 : 500, color }}>{value}</span>
+    </div>
+  );
+}
+
+function ResultPanel({ label, value, sub, accent }: {
+  label: string; value: string; sub?: string; accent?: "green" | "gold";
+}) {
+  const valColor = accent === "green" ? "var(--green)" : accent === "gold" ? "var(--accent)" : "var(--text-primary)";
+  const borderColor = accent === "green" ? "rgba(82,201,138,0.2)" : accent === "gold" ? "var(--border-accent)" : "var(--border)";
+  return (
+    <div style={{
+      background: "var(--bg-card)",
+      border: `1px solid ${borderColor}`,
+      borderRadius: "10px",
+      padding: "1.125rem 1.25rem",
+    }}>
+      <p style={{ fontSize: "0.72rem", fontWeight: 500, color: "var(--text-muted)", marginBottom: "0.375rem" }}>{label}</p>
+      <p style={{
+        fontFamily: "'Cormorant Garamond', Georgia, serif",
+        fontSize: "1.875rem",
+        fontWeight: 500,
+        color: valColor,
+        lineHeight: 1.1,
+      }}>{value}</p>
+      {sub && <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginTop: "0.25rem" }}>{sub}</p>}
+    </div>
+  );
+}
+
+function TableCard({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div style={{
+      background: "var(--bg-card)",
+      border: "1px solid var(--border)",
+      borderRadius: "10px",
+      padding: "1.25rem 1.375rem",
+    }}>
+      <p style={{
+        fontSize: "0.68rem",
+        fontWeight: 600,
+        letterSpacing: "0.1em",
+        textTransform: "uppercase",
+        color: "var(--text-muted)",
+        marginBottom: "0.875rem",
+      }}>{title}</p>
+      {children}
+    </div>
+  );
+}
+
+// ── Main ──────────────────────────────────────────────────────────────────────
 
 export default function CalculatorClient() {
-  const [tax, setTax] = useState<TaxInputs>(emptyTax());
-  const [loan, setLoan] = useState<LoanInputs>(emptyLoan());
+  const [tax, setTax]       = useState<TaxInputs>(emptyTax());
+  const [loan, setLoan]     = useState<LoanInputs>(emptyLoan());
   const [results, setResults] = useState<CalculationResults | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError]   = useState<string | null>(null);
 
-  // Patch helpers
-  const patchTax = useCallback(
-    (partial: Partial<TaxInputs>) => setTax((prev) => ({ ...prev, ...partial })),
-    []
-  );
-  const patchLoan = useCallback(
-    (partial: Partial<LoanInputs>) => setLoan((prev) => ({ ...prev, ...partial })),
-    []
-  );
+  const patchTax  = useCallback((p: Partial<TaxInputs>)  => setTax((prev)  => ({ ...prev, ...p })), []);
+  const patchLoan = useCallback((p: Partial<LoanInputs>) => setLoan((prev) => ({ ...prev, ...p })), []);
 
-  // Auto-calculate on every input change
   useEffect(() => {
-    if (!canCalculate(tax, loan)) {
-      setResults(null);
-      setError(null);
-      return;
-    }
+    if (!canCalculate(tax, loan)) { setResults(null); setError(null); return; }
     try {
-      const r = runCalculations(tax, loan);
-      setResults(r);
+      setResults(runCalculations(tax, loan));
       setError(null);
-      /* ── FRAMEWORK: calculator event tracking ────────────────────────────────────
-         Uncomment when an LLC is formed and PII/data collection is legally covered.
-
-      fetch("/api/track", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          eventType: "calculator_complete",
-          payload: {
-            taxYear: tax.taxYear,
-            fileStatus: tax.fileStatus,
-            itemizeFlag: tax.itemizeFlag,
-            amtFlag: tax.amtFlag,
-            loanAmount: loan.loanAmount,
-            rate: loan.rate,
-            term: loan.term,
-            taxSavingsAnnualYr1: r.taxSavingsAnnualYr1,
-            effectiveMonthlyHousingCost: r.effectiveMonthlyHousingCost,
-            monthlyMortgagePayment: r.monthlyMortgagePayment,
-          },
-        }),
-      }).catch(() => {});
-
-      ── END FRAMEWORK ── */
     } catch (e) {
       setError(e instanceof Error ? e.message : "Calculation error");
       setResults(null);
     }
   }, [tax, loan]);
 
-  // ── Derived UI flags ────────────────────────────────────────────────────────
   const showItemizeYes = tax.itemizeFlag === "YES";
   const showItemizeNo  = tax.itemizeFlag === "NO";
   const showAmtYes     = showItemizeYes && tax.amtFlag === "YES";
   const showAmtNo      = showItemizeYes && tax.amtFlag === "NO";
-  const ready = canCalculate(tax, loan);
+  const ready          = canCalculate(tax, loan);
 
   const insuranceFromPercent =
-    loan.homeInsurancePercent !== null &&
-    loan.homeValue !== null &&
-    loan.homeValue > 0
-      ? (loan.homeInsurancePercent / 100) * loan.homeValue / 12
-      : 0;
+    loan.homeInsurancePercent !== null && loan.homeValue !== null && loan.homeValue > 0
+      ? (loan.homeInsurancePercent / 100) * loan.homeValue / 12 : 0;
 
   const homeInsuranceMonthly =
-    loan.homeInsuranceMonthly !== null
-      ? loan.homeInsuranceMonthly
-      : insuranceFromPercent;
+    loan.homeInsuranceMonthly !== null ? loan.homeInsuranceMonthly : insuranceFromPercent;
 
   const monthlyHousingBeforeTaxSavings =
     (results?.monthlyMortgagePayment ?? 0) +
@@ -260,167 +224,183 @@ export default function CalculatorClient() {
   const monthlyHousingAfterTaxSavings =
     monthlyHousingBeforeTaxSavings - (results?.taxSavingsMonthlyYr1 ?? 0);
 
-  // ── Render ──────────────────────────────────────────────────────────────────
   return (
-    <div className="max-w-6xl mx-auto px-4 py-8">
+    <div style={{ maxWidth: "1120px", margin: "0 auto", padding: "2.5rem 1.5rem 4rem" }}>
+
       {/* Page header */}
-      <div className="mb-6">
-        <h1 className="text-2xl font-extrabold text-gray-900">Net Mortgage Calculator</h1>
-        <p className="text-sm text-gray-500 mt-1">
-          First-time home buyer &mdash; federal and state tax savings included
+      <div style={{ marginBottom: "2rem" }}>
+        <h1 style={{
+          fontFamily: "'Cormorant Garamond', Georgia, serif",
+          fontSize: "2.25rem",
+          fontWeight: 500,
+          color: "var(--text-primary)",
+          lineHeight: 1.15,
+          marginBottom: "0.375rem",
+        }}>Mortgage Calculator</h1>
+        <p style={{ fontSize: "0.875rem", color: "var(--text-secondary)" }}>
+          Federal & state tax savings included — results update as you type
         </p>
       </div>
 
-      <div className="flex flex-col lg:flex-row gap-6">
-        {/* ══════════════════════ LEFT: INPUTS ══════════════════════ */}
-        <div className="lg:w-[420px] shrink-0 space-y-0">
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5">
+      <div style={{
+        display: "flex",
+        flexWrap: "wrap",
+        gap: "1.5rem",
+        alignItems: "flex-start",
+      }}>
 
-            {/* ── TAX SECTION ─────────────────────────────────────── */}
+        {/* ══════════ LEFT: INPUTS ══════════ */}
+        <div style={{ width: "400px", flexShrink: 0, minWidth: "280px" }}>
+          <div style={{
+            background: "var(--bg-card)",
+            border: "1px solid var(--border)",
+            borderRadius: "12px",
+            padding: "1.5rem",
+          }}>
+
+            {/* ── Tax Information ── */}
             <SectionHeading title="Tax Information" />
 
-            {/* Filing Status */}
-            <div className="mb-3">
+            <FieldRow>
               <TooltipLabel label="Filing Status" tip="Your IRS filing status from Form 1040." htmlFor="fileStatus" required />
-              <Select id="fileStatus" required value={tax.fileStatus} onChange={(v) => patchTax({ fileStatus: v as FilingStatus | "" })}>
-                <option value="">-- Choose one --</option>
+              <DarkSelect id="fileStatus" required value={tax.fileStatus} onChange={(v) => patchTax({ fileStatus: v as FilingStatus | "" })}>
+                <option value="">— Select —</option>
                 <option value="single">Single</option>
                 <option value="married_filing_jointly">Married Filing Jointly</option>
                 <option value="married_filing_separately">Married Filing Separately</option>
                 <option value="head_of_household">Head of Household</option>
                 <option value="surviving_spouse">Surviving Spouse</option>
-              </Select>
-            </div>
+              </DarkSelect>
+            </FieldRow>
 
-            {/* State */}
-            <div className="mb-3">
+            <FieldRow>
               <TooltipLabel label="State of Residence" tip="The state where you file income taxes." htmlFor="state" required />
-              <Select id="state" required value={tax.state} onChange={(v) => patchTax({ state: v })}>
-                <option value="">-- Choose one --</option>
+              <DarkSelect id="state" required value={tax.state} onChange={(v) => patchTax({ state: v })}>
+                <option value="">— Select —</option>
                 {getSupportedStates().map((s) => (
-                  <option key={s.state} value={s.state}>
-                    {s.label}
-                  </option>
+                  <option key={s.state} value={s.state}>{s.label}</option>
                 ))}
-              </Select>
-            </div>
+              </DarkSelect>
+            </FieldRow>
 
-            {/* Tax Year */}
-            <div className="mb-3">
+            <FieldRow>
               <TooltipLabel label="Tax Year" tip="The tax year whose rates and parameters are used." htmlFor="taxYear" />
-              <Select id="taxYear" value={String(tax.taxYear)} onChange={(v) => patchTax({ taxYear: Number(v) })}>
+              <DarkSelect id="taxYear" value={String(tax.taxYear)} onChange={(v) => patchTax({ taxYear: Number(v) })}>
                 {SUPPORTED_TAX_YEARS.map((y) => (
                   <option key={y} value={y}>{y}</option>
                 ))}
-              </Select>
-            </div>
+              </DarkSelect>
+            </FieldRow>
 
-            {/* Did you itemize? */}
-            <div className="mb-3">
+            <FieldRow>
               <TooltipLabel
                 label="Did you itemize deductions last year?"
-                tip="If you have a Schedule A in your tax return, you itemized. If not, you took the standard deduction."
+                tip="If you have a Schedule A in your tax return, you itemized. Otherwise you took the standard deduction."
                 htmlFor="itemizeFlag"
                 required
               />
-              <Select
+              <DarkSelect
                 id="itemizeFlag"
                 required
                 value={tax.itemizeFlag}
-                onChange={(v) => {
-                  patchTax({ itemizeFlag: v as "YES" | "NO" | "", amtFlag: "" });
-                }}
+                onChange={(v) => patchTax({ itemizeFlag: v as "YES" | "NO" | "", amtFlag: "" })}
               >
-                <option value="">-- Choose one --</option>
+                <option value="">— Select —</option>
                 <option value="YES">Yes — I had a Schedule A</option>
-                <option value="NO">No — I took the standard deduction</option>
-              </Select>
-            </div>
+                <option value="NO">No — standard deduction</option>
+              </DarkSelect>
+            </FieldRow>
 
-            {/* ── Itemized = YES branch ──────────────────────────── */}
+            {/* Itemize YES branch */}
             {showItemizeYes && (
               <>
-                <div className="mb-3">
+                <FieldRow>
                   <TooltipLabel
-                    label="Did you pay Alternative Minimum Tax (AMT) last year?"
+                    label="Did you pay Alternative Minimum Tax (AMT)?"
                     tip="You paid AMT if Form 6251 is included in your tax return."
                     htmlFor="amtFlag"
                     required
                   />
-                  <Select
+                  <DarkSelect
                     id="amtFlag"
                     required
                     value={tax.amtFlag}
                     onChange={(v) => patchTax({ amtFlag: v as "YES" | "NO" | "" })}
                   >
-                    <option value="">-- Choose one --</option>
+                    <option value="">— Select —</option>
                     <option value="YES">Yes — I paid AMT</option>
                     <option value="NO">No AMT</option>
-                  </Select>
-                </div>
+                  </DarkSelect>
+                </FieldRow>
 
-                {/* AMT = YES */}
                 {showAmtYes && (
-                  <div className="pl-3 border-l-2 border-amber-300 space-y-3 mb-3">
-                    <div>
+                  <div style={{
+                    paddingLeft: "0.875rem",
+                    borderLeft: "2px solid rgba(200,168,75,0.3)",
+                    marginBottom: "0.875rem",
+                  }}>
+                    <FieldRow>
                       <TooltipLabel label="AMT Income (AMTI)" tip="Form 6251, Line 4." htmlFor="amtIncome" required />
                       <CurrencyInput id="amtIncome" name="amtIncome" value={tax.amtIncome} onChange={(v) => patchTax({ amtIncome: v })} />
-                    </div>
-                    <div>
+                    </FieldRow>
+                    <FieldRow>
                       <TooltipLabel label="AMT Paid" tip="Form 6251, Line 11." htmlFor="amtPaid" required />
                       <CurrencyInput id="amtPaid" name="amtPaid" value={tax.amt} onChange={(v) => patchTax({ amt: v })} />
-                    </div>
+                    </FieldRow>
                   </div>
                 )}
 
-                {/* AMT = NO */}
                 {showAmtNo && (
-                  <div className="pl-3 border-l-2 border-blue-300 space-y-3 mb-3">
-                    <div>
+                  <div style={{
+                    paddingLeft: "0.875rem",
+                    borderLeft: "2px solid rgba(107,156,240,0.25)",
+                    marginBottom: "0.875rem",
+                  }}>
+                    <FieldRow>
                       <TooltipLabel label="Adjusted Gross Income (AGI)" tip="Form 1040, Line 11." htmlFor="agi" required />
                       <CurrencyInput id="agi" name="agi" value={tax.agi} onChange={(v) => patchTax({ agi: v })} />
-                    </div>
-                    <div>
+                    </FieldRow>
+                    <FieldRow>
                       <TooltipLabel label="Federal Taxable Income" tip="Form 1040, Line 15." htmlFor="fedTaxable" required />
                       <CurrencyInput id="fedTaxable" name="fedTaxable" value={tax.fedTaxableIncome} onChange={(v) => patchTax({ fedTaxableIncome: v })} />
-                    </div>
-                    <div>
+                    </FieldRow>
+                    <FieldRow>
                       <TooltipLabel label="State & Local Income Tax Paid" tip="Schedule A, Line 5a." htmlFor="stateIncomeTax" required />
                       <CurrencyInput id="stateIncomeTax" name="stateIncomeTax" value={tax.stateLocalIncomeTax} onChange={(v) => patchTax({ stateLocalIncomeTax: v })} />
-                    </div>
-                    <div>
+                    </FieldRow>
+                    <FieldRow>
                       <TooltipLabel label="State Personal Property Tax Paid" tip="Schedule A, Line 5c." htmlFor="statePropTax" required />
                       <CurrencyInput id="statePropTax" name="statePropTax" value={tax.statePersonalPropTax} onChange={(v) => patchTax({ statePersonalPropTax: v })} />
-                    </div>
-{/*                     <div>
-                      <TooltipLabel label="Federal Income Tax Paid" tip="Form 1040, Line 24." htmlFor="fedIncomeTax" required />
-                      <CurrencyInput id="fedIncomeTax" name="fedIncomeTax" value={tax.fedIncomeTax} onChange={(v) => patchTax({ fedIncomeTax: v })} />
-                    </div> */}
-                    <div>
+                    </FieldRow>
+                    <FieldRow>
                       <TooltipLabel
                         label="AMT Add-back (other items)"
                         tip="Additions to AMT income excluding SALT. In most cases this is $0. See Form 6251 Lines 2b–3."
                         htmlFor="amtAddback"
                       />
                       <CurrencyInput id="amtAddback" name="amtAddback" value={tax.amtAddback} onChange={(v) => patchTax({ amtAddback: v ?? 0 })} />
-                    </div>
+                    </FieldRow>
                   </div>
                 )}
               </>
             )}
 
-            {/* ── Itemized = NO branch ───────────────────────────── */}
+            {/* Itemize NO branch */}
             {showItemizeNo && (
-              <div className="pl-3 border-l-2 border-gray-300 space-y-3 mb-3">
-                <div>
+              <div style={{
+                paddingLeft: "0.875rem",
+                borderLeft: "2px solid var(--border-strong)",
+                marginBottom: "0.875rem",
+              }}>
+                <FieldRow>
                   <TooltipLabel label="Adjusted Gross Income (AGI)" tip="Form 1040, Line 11." htmlFor="agi_no" required />
                   <CurrencyInput id="agi_no" name="agi_no" value={tax.agi} onChange={(v) => patchTax({ agi: v })} />
-                </div>
-                <div>
+                </FieldRow>
+                <FieldRow>
                   <TooltipLabel label="Federal Taxable Income" tip="Form 1040, Line 15." htmlFor="fedTaxable_no" required />
                   <CurrencyInput id="fedTaxable_no" name="fedTaxable_no" value={tax.fedTaxableIncome} onChange={(v) => patchTax({ fedTaxableIncome: v })} />
-                </div>
-                <div>
+                </FieldRow>
+                <FieldRow>
                   <TooltipLabel
                     label="State & Local Income Tax (estimated)"
                     tip="Since you took the standard deduction, this won't be on your return — enter an estimate for SALT cap purposes."
@@ -428,8 +408,8 @@ export default function CalculatorClient() {
                     required
                   />
                   <CurrencyInput id="stateIncomeTax_no" name="stateIncomeTax_no" value={tax.stateLocalIncomeTax} onChange={(v) => patchTax({ stateLocalIncomeTax: v })} />
-                </div>
-                <div>
+                </FieldRow>
+                <FieldRow>
                   <TooltipLabel
                     label="State Personal Property Tax (estimated)"
                     tip="Estimated state personal property tax you pay (e.g. on vehicles). Used for SALT cap calculation."
@@ -437,76 +417,67 @@ export default function CalculatorClient() {
                     required
                   />
                   <CurrencyInput id="statePropTax_no" name="statePropTax_no" value={tax.statePersonalPropTax} onChange={(v) => patchTax({ statePersonalPropTax: v })} />
-                </div>
-{/*                 <div>
-                  <TooltipLabel label="Federal Income Tax Paid" tip="Form 1040, Line 24." htmlFor="fedIncomeTax_no" required />
-                  <CurrencyInput id="fedIncomeTax_no" name="fedIncomeTax_no" value={tax.fedIncomeTax} onChange={(v) => patchTax({ fedIncomeTax: v })} />
-                </div> */}
-                <div>
+                </FieldRow>
+                <FieldRow>
                   <TooltipLabel
                     label="Other estimated deductions (if you itemize after buying)"
-                    tip="Charitable contributions, medical expenses, etc. Used to compare standard vs itemised after house purchase."
+                    tip="Charitable contributions, medical expenses, etc. Used to compare standard vs itemized after house purchase."
                     htmlFor="otherDeductions_no"
                   />
                   <CurrencyInput id="otherDeductions_no" name="otherDeductions_no" value={tax.otherDeductions} onChange={(v) => patchTax({ otherDeductions: v })} />
-                </div>
+                </FieldRow>
               </div>
             )}
 
-            {/* ── LOAN SECTION ─────────────────────────────────────── */}
+            {/* ── Loan Information ── */}
             <SectionHeading title="Loan Information" />
 
-            <div className="mb-3">
+            <FieldRow>
               <TooltipLabel label="Loan Amount" tip="The principal amount borrowed (not including down payment)." htmlFor="loanAmount" required />
               <CurrencyInput id="loanAmount" name="loanAmount" value={loan.loanAmount} onChange={(v) => patchLoan({ loanAmount: v })} />
-            </div>
+            </FieldRow>
 
-            <div className="mb-3">
+            <FieldRow>
               <TooltipLabel label="Interest Rate (%)" tip="Annual interest rate, e.g. 6.75." htmlFor="rate" required />
-              <NumberInput id="rate" value={loan.rate} onChange={(v) => patchLoan({ rate: v })} step="0.01" placeholder="e.g. 6.75" min={0} />
-            </div>
+              <DarkNumberInput id="rate" value={loan.rate} onChange={(v) => patchLoan({ rate: v })} step="0.01" placeholder="e.g. 6.75" min={0} />
+            </FieldRow>
 
-            <div className="mb-3">
+            <FieldRow>
               <TooltipLabel label="Loan Term (years)" tip="Typically 15 or 30 years." htmlFor="term" required />
-              <NumberInput id="term" value={loan.term} onChange={(v) => patchLoan({ term: v })} step="1" placeholder="e.g. 30" min={1} />
-            </div>
+              <DarkNumberInput id="term" value={loan.term} onChange={(v) => patchLoan({ term: v })} step="1" placeholder="e.g. 30" min={1} />
+            </FieldRow>
 
-            {/* <div className="mb-3">
-              <TooltipLabel label="Discount Points ($)" tip="Dollar amount paid at closing to buy down the rate." htmlFor="discountPoints" />
-              <CurrencyInput id="discountPoints" name="discountPoints" value={loan.discountPoints} onChange={(v) => patchLoan({ discountPoints: v })} />
-            </div> */}
-
-            <div className="mb-3">
+            <FieldRow>
               <TooltipLabel label="PMI (monthly)" tip="Private Mortgage Insurance — typically required when down payment < 20%." htmlFor="pmi" />
               <CurrencyInput id="pmi" name="pmi" value={loan.pmiMonthly} onChange={(v) => patchLoan({ pmiMonthly: v })} />
-            </div>
+            </FieldRow>
 
-            <div className="mb-3">
+            <FieldRow>
               <TooltipLabel label="Property Tax (monthly)" tip="Monthly property tax for the home being purchased." htmlFor="propTax" required />
               <CurrencyInput id="propTax" name="propTax" value={loan.propTaxMonthly} onChange={(v) => patchLoan({ propTaxMonthly: v })} />
-            </div>
+            </FieldRow>
 
-            <div className="mb-3">
+            <FieldRow>
               <TooltipLabel label="Home Value" tip="Total house value used to calculate insurance when entered as a percentage." htmlFor="homeValue" />
               <CurrencyInput id="homeValue" name="homeValue" value={loan.homeValue} onChange={(v) => patchLoan({ homeValue: v })} />
-            </div>
+            </FieldRow>
 
-            <div className="mb-3">
+            <FieldRow>
               <TooltipLabel
                 label="Home Insurance (monthly)"
-                tip="Monthly homeowners insurance premium to include in housing cost. Use the percentage field if you prefer percent of home value."
+                tip="Monthly homeowners insurance premium. Use the percentage field below if you prefer percent of home value."
                 htmlFor="homeInsuranceMonthly"
               />
               <CurrencyInput id="homeInsuranceMonthly" name="homeInsuranceMonthly" value={loan.homeInsuranceMonthly} onChange={(v) => patchLoan({ homeInsuranceMonthly: v })} />
-            </div>
+            </FieldRow>
 
-            <div className="mb-3">
+            <FieldRow>
               <TooltipLabel
                 label="Home Insurance (% of home value)"
-                tip="Enter the annual homeowners insurance rate as a percentage of the home value. The app converts it to a monthly amount."
+                tip="Annual homeowners insurance as a percentage of home value. Converted to a monthly amount automatically."
                 htmlFor="homeInsurancePercent"
               />
-              <NumberInput
+              <DarkNumberInput
                 id="homeInsurancePercent"
                 value={loan.homeInsurancePercent}
                 onChange={(v) => patchLoan({ homeInsurancePercent: v })}
@@ -514,236 +485,272 @@ export default function CalculatorClient() {
                 placeholder="e.g. 0.35"
                 min={0}
               />
-            </div>
+            </FieldRow>
 
-            {/* Status indicator */}
-            <div className="mt-4 text-center">
+            {/* Status */}
+            <div style={{ marginTop: "1.25rem", textAlign: "center" }}>
               {ready ? (
-                <span className="inline-flex items-center gap-1.5 text-xs text-green-700 bg-green-50 border border-green-200 rounded-full px-3 py-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-green-500 inline-block" />
+                <span style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "0.4rem",
+                  fontSize: "0.75rem",
+                  color: "var(--green)",
+                  background: "var(--green-dim)",
+                  border: "1px solid rgba(82,201,138,0.2)",
+                  borderRadius: "999px",
+                  padding: "0.25rem 0.875rem",
+                }}>
+                  <span style={{
+                    width: "6px",
+                    height: "6px",
+                    borderRadius: "50%",
+                    background: "var(--green)",
+                    display: "inline-block",
+                  }} />
                   Calculating automatically
                 </span>
               ) : (
-                <span className="text-xs text-gray-400">Fill in required fields (*) to see results</span>
+                <span style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>
+                  Fill in required fields (*) to see results
+                </span>
               )}
             </div>
           </div>
         </div>
 
-        {/* ══════════════════════ RIGHT: RESULTS ═════════════════════ */}
-        <div className="flex-1 min-w-0">
+        {/* ══════════ RIGHT: RESULTS ══════════ */}
+        <div style={{ flex: 1, minWidth: 0 }}>
           {error && (
-            <div className="bg-red-50 border border-red-200 text-red-700 rounded-xl p-4 mb-4 text-sm">
+            <div style={{
+              background: "var(--red-dim)",
+              border: "1px solid rgba(224,112,112,0.25)",
+              color: "var(--red)",
+              borderRadius: "10px",
+              padding: "1rem 1.25rem",
+              marginBottom: "1rem",
+              fontSize: "0.875rem",
+            }}>
               <strong>Error:</strong> {error}
             </div>
           )}
 
           {!ready && !error && (
-            <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-8 flex flex-col items-center justify-center text-center min-h-[300px]">
-              <div className="text-4xl mb-4">📊</div>
-              <h3 className="font-semibold text-gray-700 mb-2">Results will appear here</h3>
-              <p className="text-sm text-gray-400 max-w-xs">
+            <div style={{
+              background: "var(--bg-card)",
+              border: "1px solid var(--border)",
+              borderRadius: "12px",
+              padding: "4rem 2rem",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              justifyContent: "center",
+              textAlign: "center",
+              minHeight: "280px",
+            }}>
+              <div style={{
+                width: "48px",
+                height: "48px",
+                borderRadius: "12px",
+                background: "var(--accent-dim)",
+                border: "1px solid var(--border-accent)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                marginBottom: "1.25rem",
+              }}><IconCalculatorEmpty /></div>
+              <h3 style={{
+                fontFamily: "'Cormorant Garamond', Georgia, serif",
+                fontSize: "1.375rem",
+                fontWeight: 500,
+                color: "var(--text-primary)",
+                marginBottom: "0.5rem",
+              }}>Results will appear here</h3>
+              <p style={{ fontSize: "0.8125rem", color: "var(--text-muted)", maxWidth: "260px", lineHeight: 1.65 }}>
                 Complete the required fields on the left — results update automatically as you type.
               </p>
             </div>
           )}
 
           {results && (
-            <div className="space-y-4">
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.875rem" }}>
+
               {/* As-of label */}
-              <p className="text-xs text-gray-400 italic">{results.asOfLabel}</p>
+              <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", fontStyle: "italic" }}>{results.asOfLabel}</p>
 
-              {/* ── KEY NUMBERS ── */}
-<div className="grid grid-cols-1 gap-3">
-                  <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5">
-                    <h3 className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-3">
-                      Monthly Housing Payment
-                    </h3>
-                    <table className="w-full text-sm">
-                      <tbody>
-                        <tr className="border-b border-gray-100">
-                          <td className="py-2 text-gray-600">Principal &amp; Interest</td>
-                          <td className="py-2 text-right font-semibold">{fmt2(results.monthlyMortgagePayment)}</td>
-                        </tr>
-                        <tr className="border-b border-gray-100">
-                          <td className="py-2 text-gray-600">Property Tax</td>
-                          <td className="py-2 text-right font-semibold">{fmt2(loan.propTaxMonthly ?? 0)}</td>
-                        </tr>
-                        <tr className="border-b border-gray-100">
-                          <td className="py-2 text-gray-600">PMI</td>
-                          <td className="py-2 text-right font-semibold">{fmt2(loan.pmiMonthly ?? 0)}</td>
-                        </tr>
-                        <tr className="border-b border-gray-100">
-                          <td className="py-2 text-gray-600">Home Insurance</td>
-                          <td className="py-2 text-right font-semibold">{fmt2(homeInsuranceMonthly)}</td>
-                        </tr>
-                        <tr className="border-b border-gray-100">
-                          <td className="py-2 text-gray-600">Total before tax savings</td>
-                          <td className="py-2 text-right font-semibold">{fmt2(monthlyHousingBeforeTaxSavings)}</td>
-                        </tr>
-                        <tr className="border-b border-gray-100">
-                          <td className="py-2 text-gray-600">Tax savings</td>
-                          <td className="py-2 text-right font-semibold text-green-700">{fmt2(results.taxSavingsMonthlyYr1)}</td>
-                        </tr>
-                        <tr>
-                          <td className="py-2 text-gray-600">Total after tax savings</td>
-                          <td className="py-2 text-right font-semibold">{fmt2(monthlyHousingAfterTaxSavings)}</td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-                  <div className="grid grid-cols-2 gap-3">
-                    <ResultCard
-                      label="Annual Tax Savings (Yr 1)"
-                      value={fmt(results.taxSavingsAnnualYr1)}
-                      highlight="green"
-                    />
-                    <ResultCard
-                      label="Monthly Tax Savings (Yr 1)"
-                      value={fmt2(results.taxSavingsMonthlyYr1)}
-                      highlight="green"
-                    />
-                  </div>
+              {/* ── Key panels ── */}
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.875rem" }}>
+                <ResultPanel
+                  label="Monthly after tax savings"
+                  value={fmt2(monthlyHousingAfterTaxSavings)}
+                  sub="Year 1 estimate"
+                  accent="gold"
+                />
+                <ResultPanel
+                  label="Annual Tax Savings (Yr 1)"
+                  value={fmt(results.taxSavingsAnnualYr1)}
+                  accent="green"
+                />
               </div>
 
-              {/* ── DEDUCTIONS ── */}
-              <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5">
-                <h3 className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-3">
-                  Homeowner Deductions
-                </h3>
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="text-xs text-gray-400 border-b border-gray-100">
-                      <th className="text-left pb-2"></th>
-                      <th className="text-right pb-2">Federal</th>
-                      {results.hasStateTax && <th className="text-right pb-2">State</th>}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr className="border-b border-gray-100">
-                      <td className="py-2 text-gray-600">Deductible Mortgage Interest (Yr 1)</td>
-                      <td className="py-2 text-right font-semibold">{fmt(results.deductLoanInterest)}</td>
-                      {results.hasStateTax && <td className="py-2 text-right font-semibold text-gray-600">{fmt(results.stateDeductLoanInterest)}</td>}
-                    </tr>
-                    <tr className="border-b border-gray-100">
-                      <td className="py-2 text-gray-600">Deductible Property Tax</td>
-                      <td className="py-2 text-right font-semibold">{fmt(results.deductPropTax)}</td>
-                      {results.hasStateTax && <td className="py-2 text-right font-semibold text-gray-600">{fmt(results.stateDeductPropTax)}</td>}
-                    </tr>
-                    <tr className="border-b border-gray-100">
-                      <td className="py-2 text-gray-600">
-                        Deductible PMI
-                        {results.deductPmi === 0 && tax.taxYear < 2026 && (
-                          <span className="ml-1 text-xs text-gray-400">(available 2026+)</span>
-                        )}
-                      </td>
-                      <td className="py-2 text-right font-semibold">{fmt(results.deductPmi)}</td>
-                      {results.hasStateTax && <td className="py-2 text-right font-semibold text-gray-600">{fmt(results.stateDeductPmi)}</td>}
-                    </tr>
-                    <tr>
-                      <td className="py-2 text-gray-600">Total Homeowner Deductions</td>
-                      <td className="py-2 text-right font-semibold">{fmt(results.deductLoanInterest + results.deductPropTax + results.deductPmi)}</td>
-                      {results.hasStateTax && <td className="py-2 text-right font-semibold text-gray-600">{fmt(results.stateDeductLoanInterest + results.stateDeductPropTax + results.stateDeductPmi)}</td>}
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
+              {/* ── Monthly breakdown ── */}
+              <TableCard title="Monthly Housing Payment">
+                <ResultRow label="Principal & Interest" value={fmt2(results.monthlyMortgagePayment)} />
+                <ResultRow label="Property Tax" value={fmt2(loan.propTaxMonthly ?? 0)} />
+                <ResultRow label="PMI" value={fmt2(loan.pmiMonthly ?? 0)} />
+                <ResultRow label="Home Insurance" value={fmt2(homeInsuranceMonthly)} />
+                <ResultRow label="Total before tax savings" value={fmt2(monthlyHousingBeforeTaxSavings)} variant="divider-above" bold />
+                <ResultRow label="Tax savings (federal + state)" value={`−${fmt2(results.taxSavingsMonthlyYr1)}`} variant="green" />
+                <ResultRow label="Net monthly payment" value={fmt2(monthlyHousingAfterTaxSavings)} variant="divider-above" bold />
+              </TableCard>
 
-              {/* ── SALT CAP ── */}
-              <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5">
-                <h3 className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-3">
-                  SALT Cap (Your Allowable)
-                </h3>
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="text-xs text-gray-400 border-b border-gray-100">
-                      <th className="text-left pb-2"></th>
-                      <th className="text-right pb-2">Federal</th>
-                      {results.hasStateTax && <th className="text-right pb-2">State</th>}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td className="py-2 text-gray-600">SALT Cap Limit</td>
-                      <td className="py-2 text-right font-semibold">{fmt(results.saltCap)}</td>
-                      {results.hasStateTax && <td className="py-2 text-right font-semibold text-gray-600">{results.stateSaltCapAllowable === Infinity ? "Unlimited" : fmt(results.stateSaltCapAllowable)}</td>}
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-
-              {/* ── TAX LIABILITY ── */}
-              <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5">
-                <h3 className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-3">
-                  Federal Tax Liability
-                </h3>
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="text-xs text-gray-400">
-                      <th className="text-left pb-1"></th>
-                      <th className="text-right pb-1">Before House</th>
-                      <th className="text-right pb-1">After House</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {tax.amtFlag !== "YES" && (
-                      <tr className="border-b border-gray-100">
-                        <td className="py-2 text-gray-600">Standard Tax</td>
-                        <td className="py-2 text-right">{fmt(results.stdTaxPreHouse)}</td>
-                        <td className="py-2 text-right">{fmt(results.stdTaxPostHouse)}</td>
-                      </tr>
-                    )}
-                    <tr className="border-b border-gray-100">
-                      <td className="py-2 text-gray-600">Tentative AMT</td>
-                      <td className="py-2 text-right">{fmt(results.amtPreHouse)}</td>
-                      <td className="py-2 text-right">{fmt(results.amtPostHouse)}</td>
-                    </tr>
-                    <tr>
-                      <td className="py-2 text-gray-600">Taxes Owed (higher of both)</td>
-                      <td className="py-2 text-right">{fmt(results.actualTaxPreHouse)}</td>
-                      <td className="py-2 text-right text-gray-600">{fmt(results.actualTaxPostHouse)}</td>
-                    </tr>
-                    <tr className="font-semibold">
-                      <td className="py-2 text-gray-800">Annual Federal Tax Savings</td>
-                      <td colSpan={2} className="py-2 text-right text-green-700">{fmt(results.federalTaxSavingsAnnual)}</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-
-              {/* ── STATE TAX LIABILITY ── */}
-              {results.hasStateTax && (
-                <div className="bg-white rounded-2xl border border-blue-200 shadow-sm p-5">
-                  <h3 className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-3">
-                    State Tax Liability
-                  </h3>
-                  <table className="w-full text-sm">
-                    <thead>
-                      <tr className="text-xs text-gray-400">
-                        <th className="text-left pb-1"></th>
-                        <th className="text-right pb-1">Before House</th>
-                        <th className="text-right pb-1">After House</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr className="border-b border-gray-100">
-                        <td className="py-2 text-gray-600">State Income Tax</td>
-                        <td className="py-2 text-right">{fmt(results.stateTaxPreHouse)}</td>
-                        <td className="py-2 text-right">{fmt(results.stateTaxPostHouse)}</td>
-                      </tr>
-                      <tr className="font-semibold">
-                        <td className="py-2 text-gray-800">Annual State Tax Savings</td>
-                        <td colSpan={2} className="py-2 text-right text-green-700">{fmt(results.stateTaxSavingsAnnual)}</td>
-                      </tr>
-                    </tbody>
-                  </table>
+              {/* ── Homeowner Deductions ── */}
+              <TableCard title="Homeowner Deductions">
+                <div style={{ display: "grid", gridTemplateColumns: results.hasStateTax ? "1fr auto auto" : "1fr auto", gap: "0 1rem" }}>
+                  <div />
+                  <span style={{ fontSize: "0.68rem", color: "var(--text-muted)", fontWeight: 600, textAlign: "right", paddingBottom: "0.5rem" }}>Federal</span>
+                  {results.hasStateTax && <span style={{ fontSize: "0.68rem", color: "var(--text-muted)", fontWeight: 600, textAlign: "right", paddingBottom: "0.5rem" }}>State</span>}
                 </div>
+                {[
+                  ["Mortgage Interest (Yr 1)", results.deductLoanInterest, results.stateDeductLoanInterest],
+                  ["Property Tax", results.deductPropTax, results.stateDeductPropTax],
+                  ["PMI" + (results.deductPmi === 0 && tax.taxYear < 2026 ? " (2026+)" : ""), results.deductPmi, results.stateDeductPmi],
+                ].map(([label, fed, state]) => (
+                  <div key={String(label)} style={{
+                    display: "grid",
+                    gridTemplateColumns: results.hasStateTax ? "1fr auto auto" : "1fr auto",
+                    gap: "0 1rem",
+                    padding: "0.4rem 0",
+                    borderTop: "1px solid var(--border)",
+                    alignItems: "center",
+                  }}>
+                    <span style={{ fontSize: "0.8125rem", color: "var(--text-secondary)" }}>{label}</span>
+                    <span style={{ fontSize: "0.8125rem", fontWeight: 500, color: "var(--text-primary)", textAlign: "right" }}>{fmt(fed as number)}</span>
+                    {results.hasStateTax && <span style={{ fontSize: "0.8125rem", fontWeight: 500, color: "var(--text-secondary)", textAlign: "right" }}>{fmt(state as number)}</span>}
+                  </div>
+                ))}
+              </TableCard>
+
+              {/* ── SALT Cap ── */}
+              <TableCard title="SALT Cap — Your Allowable">
+                <div style={{
+                  display: "grid",
+                  gridTemplateColumns: results.hasStateTax ? "1fr auto auto" : "1fr auto",
+                  gap: "0 1rem",
+                  padding: "0.4rem 0",
+                  alignItems: "center",
+                }}>
+                  <span style={{ fontSize: "0.8125rem", color: "var(--text-secondary)" }}>SALT Cap Limit</span>
+                  <span style={{ fontSize: "0.8125rem", fontWeight: 500, color: "var(--text-primary)", textAlign: "right" }}>{fmt(results.saltCap)}</span>
+                  {results.hasStateTax && (
+                    <span style={{ fontSize: "0.8125rem", fontWeight: 500, color: "var(--text-secondary)", textAlign: "right" }}>
+                      {results.stateSaltCapAllowable === Infinity ? "Unlimited" : fmt(results.stateSaltCapAllowable)}
+                    </span>
+                  )}
+                </div>
+              </TableCard>
+
+              {/* ── Federal Tax Liability ── */}
+              <TableCard title="Federal Tax Liability">
+                <div style={{
+                  display: "grid",
+                  gridTemplateColumns: "1fr auto auto",
+                  gap: "0 1rem",
+                  paddingBottom: "0.5rem",
+                }}>
+                  <div />
+                  <span style={{ fontSize: "0.68rem", color: "var(--text-muted)", fontWeight: 600, textAlign: "right" }}>Before</span>
+                  <span style={{ fontSize: "0.68rem", color: "var(--text-muted)", fontWeight: 600, textAlign: "right" }}>After</span>
+                </div>
+                {[
+                  ...(tax.amtFlag !== "YES" ? [["Standard Tax", results.stdTaxPreHouse, results.stdTaxPostHouse]] : []),
+                  ["Tentative AMT", results.amtPreHouse, results.amtPostHouse],
+                  ["Taxes Owed (higher)", results.actualTaxPreHouse, results.actualTaxPostHouse],
+                ].map(([label, before, after], i) => (
+                  <div key={String(label)} style={{
+                    display: "grid",
+                    gridTemplateColumns: "1fr auto auto",
+                    gap: "0 1rem",
+                    padding: "0.4rem 0",
+                    borderTop: "1px solid var(--border)",
+                    alignItems: "center",
+                  }}>
+                    <span style={{ fontSize: "0.8125rem", color: "var(--text-secondary)" }}>{label}</span>
+                    <span style={{ fontSize: "0.8125rem", fontWeight: 500, color: "var(--text-primary)", textAlign: "right" }}>{fmt(before as number)}</span>
+                    <span style={{ fontSize: "0.8125rem", fontWeight: 500, color: i === 2 ? "var(--green)" : "var(--text-secondary)", textAlign: "right" }}>{fmt(after as number)}</span>
+                  </div>
+                ))}
+                <div style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  padding: "0.5rem 0 0",
+                  borderTop: "1px solid var(--border)",
+                  marginTop: "0.25rem",
+                }}>
+                  <span style={{ fontSize: "0.8125rem", fontWeight: 600, color: "var(--text-primary)" }}>Annual Federal Tax Savings</span>
+                  <span style={{
+                    fontFamily: "'Cormorant Garamond', Georgia, serif",
+                    fontSize: "1.25rem",
+                    fontWeight: 600,
+                    color: "var(--green)",
+                  }}>{fmt(results.federalTaxSavingsAnnual)}</span>
+                </div>
+              </TableCard>
+
+              {/* ── State Tax Liability ── */}
+              {results.hasStateTax && (
+                <TableCard title="State Tax Liability">
+                  <div style={{
+                    display: "grid",
+                    gridTemplateColumns: "1fr auto auto",
+                    gap: "0 1rem",
+                    paddingBottom: "0.5rem",
+                  }}>
+                    <div />
+                    <span style={{ fontSize: "0.68rem", color: "var(--text-muted)", fontWeight: 600, textAlign: "right" }}>Before</span>
+                    <span style={{ fontSize: "0.68rem", color: "var(--text-muted)", fontWeight: 600, textAlign: "right" }}>After</span>
+                  </div>
+                  <div style={{
+                    display: "grid",
+                    gridTemplateColumns: "1fr auto auto",
+                    gap: "0 1rem",
+                    padding: "0.4rem 0",
+                    borderTop: "1px solid var(--border)",
+                    alignItems: "center",
+                  }}>
+                    <span style={{ fontSize: "0.8125rem", color: "var(--text-secondary)" }}>State Income Tax</span>
+                    <span style={{ fontSize: "0.8125rem", fontWeight: 500, color: "var(--text-primary)", textAlign: "right" }}>{fmt(results.stateTaxPreHouse)}</span>
+                    <span style={{ fontSize: "0.8125rem", fontWeight: 500, color: "var(--green)", textAlign: "right" }}>{fmt(results.stateTaxPostHouse)}</span>
+                  </div>
+                  <div style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    padding: "0.5rem 0 0",
+                    borderTop: "1px solid var(--border)",
+                    marginTop: "0.25rem",
+                  }}>
+                    <span style={{ fontSize: "0.8125rem", fontWeight: 600, color: "var(--text-primary)" }}>Annual State Tax Savings</span>
+                    <span style={{
+                      fontFamily: "'Cormorant Garamond', Georgia, serif",
+                      fontSize: "1.25rem",
+                      fontWeight: 600,
+                      color: "var(--green)",
+                    }}>{fmt(results.stateTaxSavingsAnnual)}</span>
+                  </div>
+                </TableCard>
               )}
 
               {/* Disclaimer */}
-              <p className="text-xs text-gray-400 leading-relaxed">
-                Estimates are for Year 1 only. Calculations are federal only. This is not tax advice.
-                Consult a qualified tax professional. Deduction amounts depend on your actual tax situation.
+              <p style={{
+                fontSize: "0.72rem",
+                color: "var(--text-muted)",
+                lineHeight: 1.65,
+                paddingTop: "0.5rem",
+              }}>
+                Estimates are for Year 1 only. This is not tax advice. Consult a qualified tax professional.
+                Deduction amounts depend on your actual tax situation.
               </p>
             </div>
           )}

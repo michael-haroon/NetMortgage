@@ -1,60 +1,109 @@
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Terms of Use" };
+export const metadata: Metadata = { title: "Terms of Use — NetMortgage" };
+
+function ProseSection({ children }: { children: React.ReactNode }) {
+  return (
+    <div style={{ maxWidth: "720px", margin: "0 auto", padding: "4rem 1.5rem" }}>
+      {children}
+    </div>
+  );
+}
+
+function H1({ children }: { children: React.ReactNode }) {
+  return (
+    <h1 style={{
+      fontFamily: "'Cormorant Garamond', Georgia, serif",
+      fontSize: "2.5rem",
+      fontWeight: 500,
+      color: "var(--text-primary)",
+      lineHeight: 1.18,
+      marginBottom: "0.5rem",
+    }}>{children}</h1>
+  );
+}
+
+function H2({ children }: { children: React.ReactNode }) {
+  return (
+    <h2 style={{
+      fontFamily: "'Cormorant Garamond', Georgia, serif",
+      fontSize: "1.375rem",
+      fontWeight: 600,
+      color: "var(--text-primary)",
+      lineHeight: 1.3,
+      marginTop: "2.5rem",
+      marginBottom: "0.625rem",
+    }}>{children}</h2>
+  );
+}
+
+function P({ children }: { children: React.ReactNode }) {
+  return (
+    <p style={{
+      fontSize: "0.9375rem",
+      color: "var(--text-secondary)",
+      lineHeight: 1.8,
+      marginBottom: "1rem",
+    }}>{children}</p>
+  );
+}
+
+function A({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <a href={href} style={{ color: "var(--accent)", textDecoration: "underline", textUnderlineOffset: "3px" }}>
+      {children}
+    </a>
+  );
+}
 
 export default function TermsPage() {
   return (
-    <article className="max-w-3xl mx-auto px-4 py-12 prose prose-sm prose-gray">
-      <h1>Terms of Use</h1>
-      <p><em>Last updated: {new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}</em></p>
+    <ProseSection>
+      <H1>Terms of Use</H1>
+      <p style={{ fontSize: "0.825rem", color: "var(--text-muted)", marginBottom: "2.5rem", marginTop: "0.375rem" }}>
+        <em>Last updated: {new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}</em>
+      </p>
 
-      <h2>1. Acceptance</h2>
-      <p>By using this website you agree to these Terms. If you do not agree, do not use the site.</p>
+      <H2>1. Acceptance</H2>
+      <P>By using this website you agree to these Terms. If you do not agree, do not use the site.</P>
 
-      <h2>2. Educational purpose — not financial or tax advice</h2>
-      <p>This site was built as a <strong>personal educational project</strong> by a curious young
-         adult and a colleague who has been doing his own taxes for 14+ years — consistently earning
-         and saving more than many who use professional tax services. The calculator and all content
-         are provided for <strong>informational purposes only</strong>. Nothing here constitutes tax,
-         legal, financial, or investment advice. Always consult a licensed tax professional or
-         financial advisor before making decisions based on calculator outputs.</p>
+      <H2>2. Educational purpose &mdash; not financial or tax advice</H2>
+      <P>
+        This site was built as a <strong style={{ color: "var(--text-primary)" }}>personal educational project</strong> by
+        a curious young adult and a colleague who has been doing his own taxes for 14+ years &mdash; consistently earning
+        and saving more than many who use professional tax services. The calculator and all content
+        are provided for <strong style={{ color: "var(--text-primary)" }}>informational purposes only</strong>.
+        Nothing here constitutes tax, legal, financial, or investment advice. Always consult a licensed tax professional
+        or financial advisor before making decisions based on calculator outputs.
+      </P>
 
-      <h2>3. No warranty</h2>
-      <p>The calculator is provided &ldquo;as is.&rdquo; We make no warranty that results are accurate,
-         complete, or up to date. Tax law changes frequently; verify against current IRS publications.</p>
+      <H2>3. No warranty</H2>
+      <P>
+        The calculator is provided &ldquo;as is.&rdquo; We make no warranty that results are accurate,
+        complete, or up to date. Tax law changes frequently; verify against current IRS publications.
+      </P>
 
-      {/* ── FRAMEWORK: data-collection / lead-gen terms ──────────────────────────────
-          Uncomment when an LLC is formed and a compliant data policy is in place.
+      <H2>4. Intellectual property</H2>
+      <P>
+        Content, code, and branding on this site are the property of their respective creators.
+        You may not reproduce or redistribute them without written permission.
+      </P>
 
-      <h2>4. Data collection &amp; lead generation</h2>
-      <p>By using the calculator you acknowledge that:</p>
-      <ul>
-        <li>We collect anonymous usage data as described in our <a href="/privacy">Privacy Policy</a>.</li>
-        <li>Anonymised data — including income bracket, loan size, and geographic region — may be
-          shared with or sold to financial partners (lenders, insurers, real-estate platforms) for
-          marketing purposes.</li>
-        <li>You can opt out at any time via the cookie consent banner or by contacting us.</li>
-      </ul>
+      <H2>5. Limitation of liability</H2>
+      <P>
+        To the maximum extent permitted by law, the creators of this site are not liable for any
+        direct, indirect, incidental, or consequential damages arising from your use of the site
+        or reliance on calculator results.
+      </P>
 
-      ── END FRAMEWORK ── */}
+      <H2>6. Governing law</H2>
+      <P>These Terms are governed by the laws of the State of California, United States.</P>
 
-      <h2>4. Intellectual property</h2>
-      <p>Content, code, and branding on this site are the property of their respective creators.
-         You may not reproduce or redistribute them without written permission.</p>
+      <H2>7. Changes</H2>
+      <P>We may modify these Terms at any time. Continued use constitutes acceptance of the updated Terms.</P>
 
-      <h2>5. Limitation of liability</h2>
-      <p>To the maximum extent permitted by law, the creators of this site are not liable for any
-         direct, indirect, incidental, or consequential damages arising from your use of the site
-         or reliance on calculator results.</p>
-
-      <h2>6. Governing law</h2>
-      <p>These Terms are governed by the laws of the State of California, United States.</p>
-
-      <h2>7. Changes</h2>
-      <p>We may modify these Terms at any time. Continued use constitutes acceptance of the updated Terms.</p>
-
-      <h2>8. Contact</h2>
-      <p>Questions? Visit our <a href="/contact">Contact page</a>.</p>
-    </article>
+      <H2>8. Contact</H2>
+      <P>Questions? Visit our <A href="/contact">Contact page</A>.</P>
+    </ProseSection>
   );
 }

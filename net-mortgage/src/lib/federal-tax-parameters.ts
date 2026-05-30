@@ -1,7 +1,7 @@
 /**
  * federal-tax-parameters.ts
  * Single source of truth for all federal tax brackets, caps, phase-outs,
- * and deduction limits used in the Net Mortgage calculator.
+ * and deduction limits used in the MFS mortgage calculator.
  *
  * Sources:
  *  - IRS Rev. Proc. 2024-40 (2025 inflation adjustments):
