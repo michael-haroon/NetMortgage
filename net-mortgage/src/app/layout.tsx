@@ -67,7 +67,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <div>
                   <p style={{ fontSize: "0.7rem", fontWeight: 600, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--text-muted)", marginBottom: "0.75rem" }}>Tools</p>
                   <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
-                    <Link href="/calculator" style={{ fontSize: "0.8125rem", color: "var(--text-secondary)", textDecoration: "none" }}>Mortgage Calculator</Link>
+                    <Link href="/calculator" style={{ fontSize: "0.8125rem", color: "var(--text-secondary)", textDecoration: "none" }}>Calculators</Link>
                   </div>
                 </div>
                 <div>

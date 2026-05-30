@@ -2,58 +2,127 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Mortgage Calculator — NetMortgage",
+  title: "Calculators — NetMortgage",
   description: "Choose the calculator that matches your homeownership situation.",
 };
 
-export default function CalculatorPage() {
+const CALCULATORS = [
+  {
+    href: "/calculator/NetMortgage-firstHome",
+    tag: "First Home",
+    title: "First-Time Buyer",
+    description:
+      "Buying your first (or only) home. Estimates Year 1 mortgage interest, SALT, and PMI deductions with full federal and state tax savings.",
+  },
+  {
+    href: "/calculator/NetMortgage-current",
+    tag: "Current Owner",
+    title: "Current Homeowner",
+    description:
+      "Already own a home. Estimates deductions for your current property — interest, property tax, and PMI — across federal and state returns.",
+  },
+  {
+    href: "/calculator/NetMortgage-secondHome",
+    tag: "Second Home",
+    title: "Second Home Buyer",
+    description:
+      "Buying a second property while keeping your first. Combines both mortgages to estimate your total deductible interest under the $750k cap.",
+  },
+];
+
+export default function CalculatorsPage() {
   return (
-    <div className="max-w-5xl mx-auto px-4 py-16">
-      <div className="mb-10 text-center">
-        <p className="text-sm font-semibold uppercase tracking-widest text-blue-700">Net Mortgage Calculator</p>
-        <h1 className="mt-4 text-3xl sm:text-4xl font-extrabold text-gray-900">Choose your calculator</h1>
-        <p className="mt-3 text-sm text-gray-500 max-w-2xl mx-auto">
-          Select the calculator that best fits your situation: first-time home buyer or current homeowner with one or more existing properties.
+    <div style={{ maxWidth: "860px", margin: "0 auto", padding: "4rem 1.5rem" }}>
+
+      <section style={{ marginBottom: "3.5rem" }}>
+        <p style={{
+          fontSize: "0.72rem",
+          fontWeight: 600,
+          letterSpacing: "0.12em",
+          textTransform: "uppercase",
+          color: "var(--accent)",
+          marginBottom: "0.75rem",
+        }}>Tools</p>
+        <h1 style={{
+          fontFamily: "'Cormorant Garamond', Georgia, serif",
+          fontSize: "2.5rem",
+          fontWeight: 500,
+          color: "var(--text-primary)",
+          lineHeight: 1.18,
+          marginBottom: "0.875rem",
+        }}>Calculators</h1>
+        <p style={{
+          fontSize: "0.9375rem",
+          color: "var(--text-secondary)",
+          lineHeight: 1.75,
+          maxWidth: "540px",
+        }}>
+          Select the calculator that matches your situation. Each one accounts for federal and state tax deductions
+          specific to your homeownership scenario.
         </p>
+      </section>
+
+      <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+        {CALCULATORS.map(({ href, tag, title, description }) => (
+          <Link
+            key={href}
+            href={href}
+            style={{ textDecoration: "none" }}
+          >
+            <div style={{
+              background: "var(--bg-card)",
+              border: "1px solid var(--border)",
+              borderRadius: "12px",
+              padding: "1.5rem 1.75rem",
+              display: "flex",
+              alignItems: "flex-start",
+              justifyContent: "space-between",
+              gap: "1.5rem",
+              transition: "border-color 0.15s, background 0.15s",
+            }}
+              onMouseEnter={e => {
+                (e.currentTarget as HTMLDivElement).style.borderColor = "var(--border-accent)";
+                (e.currentTarget as HTMLDivElement).style.background = "var(--bg-card-2)";
+              }}
+              onMouseLeave={e => {
+                (e.currentTarget as HTMLDivElement).style.borderColor = "var(--border)";
+                (e.currentTarget as HTMLDivElement).style.background = "var(--bg-card)";
+              }}
+            >
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <p style={{
+                  fontSize: "0.68rem",
+                  fontWeight: 600,
+                  letterSpacing: "0.1em",
+                  textTransform: "uppercase",
+                  color: "var(--accent)",
+                  marginBottom: "0.4rem",
+                }}>{tag}</p>
+                <h2 style={{
+                  fontFamily: "'Cormorant Garamond', Georgia, serif",
+                  fontSize: "1.375rem",
+                  fontWeight: 500,
+                  color: "var(--text-primary)",
+                  marginBottom: "0.5rem",
+                  lineHeight: 1.25,
+                }}>{title}</h2>
+                <p style={{
+                  fontSize: "0.875rem",
+                  color: "var(--text-secondary)",
+                  lineHeight: 1.7,
+                }}>{description}</p>
+              </div>
+              <span style={{
+                fontSize: "1.25rem",
+                color: "var(--accent)",
+                flexShrink: 0,
+                alignSelf: "center",
+              }}>→</span>
+            </div>
+          </Link>
+        ))}
       </div>
 
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        <Link
-          href="/calculator/NetMortgage-firstHome"
-          className="group block rounded-3xl border border-gray-200 bg-white p-8 shadow-sm transition hover:border-blue-300 hover:shadow-md"
-        >
-          <div className="text-sm text-blue-700 font-semibold uppercase tracking-widest">First Home</div>
-          <h2 className="mt-4 text-2xl font-bold text-gray-900">First-Time Home Buyer</h2>
-          <p className="mt-3 text-sm text-gray-500 leading-relaxed">
-            Use this calculator if you are buying your first (or only) home and want to estimate Year 1 mortgage tax savings.
-          </p>
-          <div className="mt-6 text-sm font-semibold text-blue-700 group-hover:text-blue-900">Open NetMortgage-firstHome calculator →</div>
-        </Link>
-
-        <Link
-          href="/calculator/NetMortgage-current"
-          className="group block rounded-3xl border border-gray-200 bg-white p-8 shadow-sm transition hover:border-blue-300 hover:shadow-md"
-        >
-          <div className="text-sm text-blue-700 font-semibold uppercase tracking-widest">Current Home(s)</div>
-          <h2 className="mt-4 text-2xl font-bold text-gray-900">Current Homeowner Calculator</h2>
-          <p className="mt-3 text-sm text-gray-500 leading-relaxed">
-            Use this calculator for current homeowners with one or two homes to estimate interest, property tax, and PMI deductions.
-          </p>
-          <div className="mt-6 text-sm font-semibold text-blue-700 group-hover:text-blue-900">Open NetMortgage-current calculator →</div>
-        </Link>
-
-        <Link
-          href="/calculator/NetMortgage-secondHome"
-          className="group block rounded-3xl border border-gray-200 bg-white p-8 shadow-sm transition hover:border-blue-300 hover:shadow-md"
-        >
-          <div className="text-sm text-blue-700 font-semibold uppercase tracking-widest">Second Home</div>
-          <h2 className="mt-4 text-2xl font-bold text-gray-900">Second Home Buyer</h2>
-          <p className="mt-3 text-sm text-gray-500 leading-relaxed">
-            Use this calculator if you currently own a home and are buying a second one — estimates combined mortgage interest, property tax, and PMI deductions.
-          </p>
-          <div className="mt-6 text-sm font-semibold text-blue-700 group-hover:text-blue-900">Open NetMortgage-secondHome calculator →</div>
-        </Link>
-      </div>
     </div>
   );
 }

@@ -4,7 +4,7 @@ import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 
 const NAV_LINKS = [
-  { href: "/calculator", label: "Calculator" },
+  { href: "/calculator", label: "Calculators" },
   { href: "/about",      label: "About" },
   { href: "/contact",    label: "Contact" },
   { href: "/privacy",    label: "Privacy" },
@@ -34,7 +34,7 @@ export default function NavBar() {
           letterSpacing: "0.01em",
           whiteSpace: "nowrap",
         }}>
-          My Financial <span style={{ color: "var(--accent)" }}>Sidekick</span>
+          Net<span style={{ color: "var(--accent)" }}>Mortgage</span>
         </span>
       </Link>
 
