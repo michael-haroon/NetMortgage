@@ -63,6 +63,7 @@ export default function CurrencyInput({
   // but avoid clobbering while the user is actively editing.
   useEffect(() => {
     if (focused) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setDisplay(value !== null ? value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "");
   }, [value, focused]);
 

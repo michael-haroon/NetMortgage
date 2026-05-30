@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import CurrencyInput from "@/components/CurrencyInput";
 import TooltipLabel from "@/components/TooltipLabel";
 import { IconCalculatorEmpty } from "@/app/page";
@@ -197,11 +197,16 @@ export default function CalculatorClient() {
   const [results, setResults] = useState<CalculationResults | null>(null);
   const [error, setError]   = useState<string | null>(null);
 
-  const patchTax  = useCallback((p: Partial<TaxInputs>)  => setTax((prev)  => ({ ...prev, ...p })), []);
-  const patchLoan = useCallback((p: Partial<LoanInputs>) => setLoan((prev) => ({ ...prev, ...p })), []);
+  const patchTax  = (p: Partial<TaxInputs>)  => setTax((prev)  => ({ ...prev, ...p }));
+  const patchLoan = (p: Partial<LoanInputs>) => setLoan((prev) => ({ ...prev, ...p }));
 
   useEffect(() => {
-    if (!canCalculate(tax, loan)) { setResults(null); setError(null); return; }
+    if (!canCalculate(tax, loan)) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setResults(null);
+      setError(null);
+      return;
+    }
     try {
       setResults(runCalculations(tax, loan));
       setError(null);
@@ -246,58 +251,6 @@ export default function CalculatorClient() {
   const displayFedPropTax = fedAmtBinding ? 0 : (results?.deductPropTax ?? 0);
   const displayStatePropTax = stateAmtBinding ? 0 : (results?.stateDeductPropTax ?? 0);
 
-  // Collapsible UI state (persisted)
-  const [openHouse, setOpenHouse] = useState<boolean>(() => {
-    try {
-      if (typeof window === "undefined") return true;
-      const v = localStorage.getItem("netMortgage.openHouse");
-      return v === null ? true : v === "true";
-    } catch {
-      return true;
-    }
-  });
-  const [openLoan, setOpenLoan] = useState<boolean>(() => {
-    try {
-      if (typeof window === "undefined") return true;
-      const v = localStorage.getItem("netMortgage.openLoan");
-      return v === null ? true : v === "true";
-    } catch {
-      return true;
-    }
-  });
-  const [openTax, setOpenTax] = useState<boolean>(() => {
-    try {
-      if (typeof window === "undefined") return true;
-      const v = localStorage.getItem("netMortgage.openTax");
-      return v === null ? true : v === "true";
-    } catch {
-      return true;
-    }
-  });
-
-  const toggleHouse = useCallback(() => {
-    setOpenHouse((s) => {
-      const v = !s;
-      try { localStorage.setItem("netMortgage.openHouse", String(v)); } catch {}
-      return v;
-    });
-  }, []);
-
-  const toggleLoan = useCallback(() => {
-    setOpenLoan((s) => {
-      const v = !s;
-      try { localStorage.setItem("netMortgage.openLoan", String(v)); } catch {}
-      return v;
-    });
-  }, []);
-
-  const toggleTax = useCallback(() => {
-    setOpenTax((s) => {
-      const v = !s;
-      try { localStorage.setItem("netMortgage.openTax", String(v)); } catch {}
-      return v;
-    });
-  }, []);
 
   return (
     <div style={{ maxWidth: "1120px", margin: "0 auto", padding: "2.5rem 1.5rem 4rem" }}>
@@ -720,7 +673,7 @@ export default function CalculatorClient() {
                 </div>
                 {[
                   ["Mortgage Interest (Yr 1)", results.deductLoanInterest, results.stateDeductLoanInterest],
-                  ["Property Tax", results.deductPropTax, results.stateDeductPropTax],
+                  ["Property Tax", displayFedPropTax, displayStatePropTax],
                   ["PMI" + (results.deductPmi === 0 && tax.taxYear < 2026 ? " (2026+)" : ""), results.deductPmi, results.stateDeductPmi],
                 ].map(([label, fed, state]) => (
                   <div key={String(label)} style={{
@@ -824,7 +777,7 @@ export default function CalculatorClient() {
                       ["Tentative AMT", results.stateAmtPreHouse, results.stateAmtPostHouse],
                       ["Taxes Owed (higher)", results.stateActualTaxPreHouse, results.stateActualTaxPostHouse],
                     ] : []),
-                  ].map(([label, before, after], i) => (
+                  ].map(([label, before, after]) => (
                     <div key={String(label)} style={{
                       display: "grid",
                       gridTemplateColumns: "1fr auto auto",

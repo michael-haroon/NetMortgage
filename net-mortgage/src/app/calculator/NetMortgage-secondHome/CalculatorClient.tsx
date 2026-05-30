@@ -206,7 +206,12 @@ export default function CalculatorClientSecondHome() {
 
   // ── Calculation engine ───────────────────────────────────────────────────────
   useEffect(() => {
-    if (!canCalculate()) { setResults(null); setError(null); return; }
+    if (!canCalculate()) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setResults(null);
+      setError(null);
+      return;
+    }
     try {
       const year = tax.taxYear;
       const status = tax.fileStatus as FilingStatus;

@@ -143,50 +143,6 @@ function emptyLoan(): LoanInputs {
   };
 }
 
-function ResultCard({
-  label,
-  value,
-  sub,
-  highlight,
-}: {
-  label: string;
-  value: string;
-  sub?: string;
-  highlight?: "green" | "blue" | "amber";
-}) {
-  const border =
-    highlight === "green"
-      ? "border-green-400"
-      : highlight === "blue"
-      ? "border-blue-400"
-      : highlight === "amber"
-      ? "border-amber-400"
-      : "border-gray-200";
-  const val =
-    highlight === "green"
-      ? "text-green-700"
-      : highlight === "blue"
-      ? "text-blue-700"
-      : highlight === "amber"
-      ? "text-amber-700"
-      : "text-gray-900";
-
-  return (
-    <div className={`bg-white rounded-xl border ${border} p-4`}>
-      <p className="text-xs text-gray-500 mb-1">{label}</p>
-      <p className={`text-xl font-bold ${val}`}>{value}</p>
-      {sub && <p className="text-xs text-gray-400 mt-0.5">{sub}</p>}
-    </div>
-  );
-}
-
-function SectionHeading({ title }: { title: string }) {
-  return (
-    <h3 className="text-xs font-bold uppercase tracking-widest text-gray-400 mt-5 mb-3 border-b border-gray-100 pb-1">
-      {title}
-    </h3>
-  );
-}
 
 function CollapsibleHeader({
   title,
@@ -273,12 +229,10 @@ function CalculatorClientCurrent() {
   );
 
   const [openHome1, setOpenHome1] = useState(true);
-  const [openHome2, setOpenHome2] = useState(true);
   const [openLoan1, setOpenLoan1] = useState(true);
-  const [openLoan2, setOpenLoan2] = useState(true);
   const [openTax, setOpenTax] = useState(true);
 
-  const canCalculate = (): boolean => {
+  const canCalculate = useCallback((): boolean => {
     if (!tax.fileStatus || !tax.itemizeFlag || !tax.state) return false;
     if (home1.purchasedPre2017 === "" || home1.annualPropertyTax === null) return false;
     if (
@@ -299,7 +253,7 @@ function CalculatorClientCurrent() {
 
     if (tax.agi === null || tax.fedTaxableIncome === null) return false;
     return true;
-  };
+  }, [tax, home1, loan1]);
 
   const hasSecondComplete =
     home2.purchasedPre2017 !== "" &&
@@ -323,6 +277,7 @@ function CalculatorClientCurrent() {
 
   useEffect(() => {
     if (!canCalculate()) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setResults(null);
       setError(null);
       return;
@@ -620,7 +575,7 @@ function CalculatorClientCurrent() {
       setResults(null);
       setError(err instanceof Error ? err.message : "Calculation error");
     }
-  }, [tax, home1, home2, loan1, loan2, hasSecondComplete, isSecondPartiallyFilled]);
+  }, [tax, home1, home2, loan1, loan2, hasSecondComplete, isSecondPartiallyFilled, canCalculate]);
 
   const fedAmtBinding = !!results && results.amtPostHouse > results.stdTaxPostHouse;
   const stateAmtBinding = !!results && results.stateHasAmt && results.stateAmtPostHouse > results.stateTaxPostHouse;

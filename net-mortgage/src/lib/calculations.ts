@@ -58,7 +58,7 @@ export function applySaltPhaseout(
   year: number
 ): number {
   const p = getTaxParams(year);
-  const { floor, threshold, phaseDownRate, annualGrowthRate, reversionYear } = p.salt;
+  const { threshold, phaseDownRate, annualGrowthRate, reversionYear } = p.salt;
 
   // 2030+: flat floor (but since we're using mortgage limit as base, use 0 as floor)
   if (year >= reversionYear) return baseLimit; // No phaseout after reversion
@@ -438,8 +438,7 @@ export function runCalculations(
 
   // ── PMI deduction ─────────────────────────────────────────────────────────
   const annualPmi = (loan.pmiMonthly ?? 0) * 12;
-  const deductPmi = pmiDeduction(effectiveAgi, status, year + 1, annualPmi);
-  // We use year+1 because the purchase happens now; first full tax year is next year.
+  // Use year+1 because the purchase happens now; first full tax year is next year.
   // If the calc year already >= 2026 we use the calc year directly.
   const pmiYear = year >= 2026 ? year : year + 1;
   const deductPmiActual = pmiDeduction(effectiveAgi, status, pmiYear, annualPmi);

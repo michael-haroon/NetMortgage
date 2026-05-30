@@ -1,18 +1,16 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Link from "next/link";
 
 const COOKIE_KEY = "gfs_consent";
 
-export default function CookieBanner() {
-  const [visible, setVisible] = useState(false);
+function hasConsent(): boolean {
+  if (typeof document === "undefined") return true;
+  return !!document.cookie.split("; ").find((r) => r.startsWith(COOKIE_KEY + "="));
+}
 
-  useEffect(() => {
-    const consent = document.cookie
-      .split("; ")
-      .find((r) => r.startsWith(COOKIE_KEY + "="));
-    if (!consent) setVisible(true);
-  }, []);
+export default function CookieBanner() {
+  const [visible, setVisible] = useState(() => !hasConsent());
 
   function accept() {
     const maxAge = 60 * 60 * 24 * 365;
