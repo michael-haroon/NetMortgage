@@ -593,7 +593,7 @@ function CalculatorClientCurrent() {
           <div style={{ background: "var(--bg-card)", border: "1px solid var(--border)", borderRadius: "12px", padding: "1.5rem" }}>
             <div className="space-y-4">
               <div>
-                <CollapsibleHeader title="Current Home(s) Info" open={openHome1} onToggle={() => setOpenHome1((prev) => !prev)} />
+                <CollapsibleHeader title="House Info" open={openHome1} onToggle={() => setOpenHome1((prev) => !prev)} />
                 {openHome1 && (
                   <>
                     <div style={{ marginBottom: "1rem", paddingLeft: "0.75rem", borderLeft: "2px solid var(--border-strong)" }}>
