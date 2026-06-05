@@ -57,9 +57,17 @@ function CollapsibleHeader({ title, open, onToggle }: { title: string; open: boo
         type="button"
         aria-expanded={open}
         onClick={onToggle}
-        style={{ fontSize: "0.8125rem", color: "var(--text-secondary)", background: "var(--bg-input)", border: "1px solid var(--border-strong)", borderRadius: "4px", padding: "0.25rem 0.5rem", cursor: "pointer" }}
+        style={{ fontSize: "0.8125rem", color: "var(--text-secondary)", background: "var(--bg-input)", border: "1px solid var(--border-strong)", borderRadius: "4px", padding: "0.25rem 0.5rem", cursor: "pointer", lineHeight: 1 }}
       >
-        {open ? "−" : "+"}
+        {open ? (
+          <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M2 7L5 4L8 7" stroke="var(--text-secondary)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+        ) : (
+          <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M2 4L5 7L8 4" stroke="var(--text-secondary)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+        )}
       </button>
     </div>
   );
@@ -85,22 +93,40 @@ function Select({
 }
 
 function NumberInput({
-  id, value, onChange, step = "0.01", placeholder = "", min,
+  id, value, onChange, step = "0.01", placeholder = "", min, suffix,
 }: {
   id: string; value: number | null; onChange: (v: number | null) => void;
-  step?: string; placeholder?: string; min?: number;
+  step?: string; placeholder?: string; min?: number; suffix?: string;
 }) {
+  if (!suffix) {
+    return (
+      <input
+        id={id}
+        type="number"
+        step={step}
+        min={min}
+        placeholder={placeholder}
+        value={value ?? ""}
+        onChange={(e) => onChange(e.target.value === "" ? null : Number(e.target.value))}
+        className="dark-input"
+      />
+    );
+  }
   return (
-    <input
-      id={id}
-      type="number"
-      step={step}
-      min={min}
-      placeholder={placeholder}
-      value={value ?? ""}
-      onChange={(e) => onChange(e.target.value === "" ? null : Number(e.target.value))}
-      className="dark-input"
-    />
+    <div style={{ position: "relative", display: "flex", alignItems: "center" }}>
+      <input
+        id={id}
+        type="number"
+        step={step}
+        min={min}
+        placeholder={placeholder}
+        value={value ?? ""}
+        onChange={(e) => onChange(e.target.value === "" ? null : Number(e.target.value))}
+        className="dark-input"
+        style={{ paddingRight: "1.75rem", width: "100%" }}
+      />
+      <span style={{ position: "absolute", right: "0.6rem", fontSize: "0.8125rem", color: "var(--text-muted)", pointerEvents: "none", userSelect: "none" }}>{suffix}</span>
+    </div>
   );
 }
 
@@ -213,7 +239,7 @@ export default function CalculatorClient() {
                               if (r !== null && loan.homeValue && loan.homeValue > 0)
                                 patchLoan({ propTaxPercent: r, propTaxMonthly: (r / 100) * loan.homeValue / 12 });
                               else patchLoan({ propTaxPercent: r });
-                            }} step="0.01" placeholder="e.g. 1.2" min={0} />
+                            }} step="0.01" placeholder="e.g. 1.2" min={0} suffix="%" />
                         </div>
                         <div>
                           <label style={{ fontSize: "0.75rem", color: "var(--text-secondary)", display: "block", marginBottom: "0.25rem" }}>Monthly $</label>
@@ -237,7 +263,7 @@ export default function CalculatorClient() {
                               if (r !== null && loan.homeValue && loan.homeValue > 0)
                                 patchLoan({ homeInsurancePercent: r, homeInsuranceMonthly: (r / 100) * loan.homeValue / 12 });
                               else patchLoan({ homeInsurancePercent: r });
-                            }} step="0.01" placeholder="e.g. 0.5" min={0} />
+                            }} step="0.01" placeholder="e.g. 0.5" min={0} suffix="%" />
                         </div>
                         <div>
                           <label style={{ fontSize: "0.75rem", color: "var(--text-secondary)", display: "block", marginBottom: "0.25rem" }}>Monthly $</label>
@@ -270,7 +296,7 @@ export default function CalculatorClient() {
                               if (r !== null && loan.homeValue && loan.homeValue > 0)
                                 patchLoan({ loanAmountPercent: r, loanAmount: (r / 100) * loan.homeValue });
                               else patchLoan({ loanAmountPercent: r });
-                            }} step="0.001" placeholder="e.g. 80.0" min={0} />
+                            }} step="0.001" placeholder="e.g. 80.0" min={0} suffix="%" />
                         </div>
                         <div>
                           <label style={{ fontSize: "0.75rem", color: "var(--text-secondary)", display: "block", marginBottom: "0.25rem" }}>Dollar amount</label>
@@ -285,7 +311,7 @@ export default function CalculatorClient() {
                     </div>
                     <div>
                       <TooltipLabel label="Interest Rate (%)" tip="Annual interest rate, e.g. 6.75." htmlFor="rate" required />
-                      <NumberInput id="rate" value={loan.rate} onChange={(v) => patchLoan({ rate: v })} step="0.01" placeholder="e.g. 6.75" min={0} />
+                      <NumberInput id="rate" value={loan.rate} onChange={(v) => patchLoan({ rate: v })} step="0.01" placeholder="e.g. 6.75" min={0} suffix="%" />
                     </div>
                     <div>
                       <TooltipLabel label="Loan Term (years)" tip="Typically 15 or 30 years." htmlFor="term" required />
@@ -496,16 +522,16 @@ export default function CalculatorClient() {
                       <td style={{ padding: "0.5rem 0", textAlign: "right", fontWeight: 600, color: "var(--text-primary)" }}>{fmt2(homeInsuranceMonthly)}</td>
                     </tr>
                     <tr style={{ borderBottom: "2px solid var(--border-strong)", background: "var(--bg-input)" }}>
-                      <td style={{ padding: "0.75rem 0", color: "var(--text-primary)", fontWeight: 600 }}>Total before tax savings</td>
-                      <td style={{ padding: "0.75rem 0", textAlign: "right", fontWeight: 700, fontSize: "1.125rem", color: "var(--text-primary)" }}>{fmt2(monthlyHousingBeforeTaxSavings)}</td>
+                      <td style={{ padding: "0.75rem 0.75rem", color: "var(--text-primary)", fontWeight: 600 }}>Total before tax savings</td>
+                      <td style={{ padding: "0.75rem 0.75rem", textAlign: "right", fontWeight: 700, fontSize: "1.125rem", color: "var(--text-primary)" }}>{fmt2(monthlyHousingBeforeTaxSavings)}</td>
                     </tr>
                     <tr style={{ borderBottom: "1px solid var(--border)" }}>
                       <td style={{ padding: "0.5rem 0", color: "var(--text-secondary)" }}>Tax savings (federal + state)</td>
                       <td style={{ padding: "0.5rem 0", textAlign: "right", fontWeight: 600, color: "var(--green)" }}>{fmt2(results.taxSavingsMonthlyYr1)}</td>
                     </tr>
                     <tr style={{ borderTop: "2px solid var(--border-accent)", borderBottom: "2px solid var(--border-accent)", background: "var(--accent-dim)" }}>
-                      <td style={{ padding: "1rem 0", color: "var(--accent)", fontWeight: 700, fontSize: "1.125rem" }}>Total after tax savings</td>
-                      <td style={{ padding: "1rem 0", textAlign: "right", fontWeight: 700, fontSize: "1.25rem", color: "var(--accent)" }}>{fmt2(monthlyHousingAfterTaxSavings)}</td>
+                      <td style={{ padding: "1rem 0.75rem", color: "var(--accent)", fontWeight: 700, fontSize: "1.125rem" }}>Total after tax savings</td>
+                      <td style={{ padding: "1rem 0.75rem", textAlign: "right", fontWeight: 700, fontSize: "1.25rem", color: "var(--accent)" }}>{fmt2(monthlyHousingAfterTaxSavings)}</td>
                     </tr>
                   </tbody>
                 </table>
