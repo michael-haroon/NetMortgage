@@ -100,8 +100,24 @@ export default function PrivacyPage() {
 
       <H2>2. Information we collect</H2>
       <P>
-        We currently collect <strong style={{ color: "var(--text-primary)" }}>no personal information</strong>.
-        The calculator runs entirely in your browser. No inputs, outputs, or identifying data are transmitted to our servers.
+        <strong style={{ color: "var(--text-primary)" }}>Without an account:</strong> The calculator
+        runs entirely in your browser. No inputs, outputs, or identifying data are transmitted to our
+        servers. You can use the full site anonymously.
+      </P>
+      <P>
+        <strong style={{ color: "var(--text-primary)" }}>If you create an optional account:</strong>{" "}
+        Authentication is handled by{" "}
+        <A href="https://clerk.com/privacy">Clerk</A>, a third-party identity provider. When you sign
+        up, Clerk collects and stores on our behalf:
+      </P>
+      <UL>
+        <LI>Your email address and/or username</LI>
+        <LI>A hashed password (Clerk never stores plaintext passwords)</LI>
+        <LI>Sign-in timestamps and session metadata (device type, IP address, browser)</LI>
+        <LI>Any calculator inputs and saved results you choose to store</LI>
+      </UL>
+      <P>
+        Account creation is entirely optional. If you never sign up, none of the above applies to you.
       </P>
       <UL>
         <LI>
@@ -111,19 +127,42 @@ export default function PrivacyPage() {
         </LI>
       </UL>
 
-      <H2>3. Security</H2>
+      <H2>3. How we use your information</H2>
       <P>
-        The site is served over HTTPS. Since we do not collect or store personal data at this time,
-        there is no user data at risk.
+        For account holders, we use your information solely to authenticate you and to save and retrieve
+        your calculator inputs and results. We do not sell, rent, or share your personal data with
+        third parties for marketing purposes.
       </P>
 
-      <H2>4. Changes</H2>
+      <H2>4. Third-party services</H2>
+      <P>
+        We use the following third-party services that may process your data:
+      </P>
+      <UL>
+        <LI>
+          <strong style={{ color: "var(--text-primary)" }}>Clerk</strong> — identity and authentication.{" "}
+          <A href="https://clerk.com/privacy">Clerk Privacy Policy</A>
+        </LI>
+        <LI>
+          <strong style={{ color: "var(--text-primary)" }}>Vercel</strong> — hosting and infrastructure.{" "}
+          <A href="https://vercel.com/legal/privacy-policy">Vercel Privacy Policy</A>
+        </LI>
+      </UL>
+
+      <H2>5. Security</H2>
+      <P>
+        The site is served over HTTPS. Account credentials are managed by Clerk, which is SOC 2
+        certified. Saved calculator data is stored in our database and is only accessible to your
+        authenticated account.
+      </P>
+
+      <H2>6. Changes</H2>
       <P>
         We may update this policy as the project evolves. Continued use of the site after changes
         constitutes acceptance. Material changes will be noted at the top of this page.
       </P>
 
-      <H2>5. Contact</H2>
+      <H2>7. Contact</H2>
       <P>
         Questions about this policy? Visit our <A href="/contact">Contact page</A>.
       </P>

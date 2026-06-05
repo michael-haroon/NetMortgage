@@ -2,6 +2,7 @@
 
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
+import { SignInButton, SignUpButton, UserButton, Show } from "@clerk/nextjs";
 
 const NAV_LINKS = [
   { href: "/calculator", label: "Calculators" },
@@ -44,6 +45,25 @@ export default function NavBar() {
           <Link key={href} href={href} className="nav-link">{label}</Link>
         ))}
       </nav>
+
+      {/* Auth controls */}
+      <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", flexShrink: 0 }}>
+        <Show when="signed-out">
+          <SignInButton mode="modal">
+            <button className="btn-ghost" style={{ fontSize: "0.8125rem", padding: "0.375rem 0.875rem" }}>
+              Sign in
+            </button>
+          </SignInButton>
+          <SignUpButton mode="modal">
+            <button className="btn-primary" style={{ fontSize: "0.8125rem", padding: "0.375rem 0.875rem" }}>
+              Sign up
+            </button>
+          </SignUpButton>
+        </Show>
+        <Show when="signed-in">
+          <UserButton afterSignOutUrl="/" />
+        </Show>
+      </div>
 
       {/* Mobile select */}
       <select
