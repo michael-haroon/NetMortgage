@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import CurrencyInput from "@/components/CurrencyInput";
 import TooltipLabel from "@/components/TooltipLabel";
+import { IconCalculatorEmpty } from "@/app/page";
 import { getSupportedStates, getStateParams } from "@/lib/state-tax-parameters";
 import { getTaxParams, SUPPORTED_TAX_YEARS } from "@/lib/federal-tax-parameters";
 import {
@@ -271,8 +272,6 @@ function CalculatorClientCurrent() {
       loan2.endBalance,
       loan2.annualInterestPaid,
       loan2.monthlyPayment,
-      loan2.annualPmiPaid,
-      home2.annualHomeInsurance,
     ].some((v) => v !== null && v !== "") && !hasSecondComplete;
 
   useEffect(() => {
@@ -585,8 +584,8 @@ function CalculatorClientCurrent() {
   return (
     <div className="max-w-6xl mx-auto px-4 py-8">
       <div className="mb-6">
-        <h1 style={{ fontFamily: "'Cormorant Garamond', Georgia, serif", fontSize: "2.25rem", fontWeight: 500, color: "var(--text-primary)", lineHeight: 1.15 }}>Current Homeowner Calculator</h1>
-        <p style={{ fontSize: "0.875rem", color: "var(--text-secondary)" }}>Use this calculator if you currently own one or more homes.</p>
+        <h1 style={{ fontFamily: "'Cormorant Garamond', Georgia, serif", fontSize: "2.25rem", fontWeight: 500, color: "var(--text-primary)", lineHeight: 1.15 }}>Current Homeowner — Net Mortgage</h1>
+        <p style={{ fontSize: "0.875rem", color: "var(--text-secondary)" }}>Federal &amp; state tax savings included — results update as you type</p>
       </div>
 
       <div className="flex flex-col lg:flex-row gap-6">
@@ -1065,10 +1064,12 @@ function CalculatorClientCurrent() {
           )}
 
           {!results && !error && (
-            <div style={{ background: "var(--bg-card)", border: "1px solid var(--border)", borderRadius: "12px", padding: "2rem", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", minHeight: "300px" }}>
-              <div className="text-4xl mb-4">🏠</div>
-              <h3 style={{ fontWeight: 600, color: "var(--text-secondary)", marginBottom: "0.5rem" }}>Results will appear here</h3>
-              <p style={{ fontSize: "0.875rem", color: "var(--text-muted)", maxWidth: "260px" }}>
+            <div style={{ background: "var(--bg-card)", border: "1px solid var(--border)", borderRadius: "12px", padding: "4rem 2rem", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", minHeight: "280px" }}>
+              <div style={{ width: "48px", height: "48px", borderRadius: "12px", background: "var(--accent-dim)", border: "1px solid var(--border-accent)", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: "1.25rem" }}>
+                <IconCalculatorEmpty />
+              </div>
+              <h3 style={{ fontFamily: "'Cormorant Garamond', Georgia, serif", fontSize: "1.375rem", fontWeight: 500, color: "var(--text-primary)", marginBottom: "0.5rem" }}>Results will appear here</h3>
+              <p style={{ fontSize: "0.8125rem", color: "var(--text-muted)", maxWidth: "260px", lineHeight: 1.65 }}>
                 Complete the required fields on the left — results update automatically as you type.
               </p>
             </div>

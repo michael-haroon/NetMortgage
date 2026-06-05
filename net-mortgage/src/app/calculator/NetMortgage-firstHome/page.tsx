@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import CalculatorClient from "../CalculatorClient";
+import CalculatorClient from "./CalculatorClient";
 
 export const metadata: Metadata = {
-  title: "Net Mortgage Calculator — First-Time Home Buyer",
+  title: "First Home — Net Mortgage Calculator",
   description:
-    "Calculate federal tax savings from mortgage interest, property tax, and PMI for first-time home buyers.",
+    "Calculate your true net monthly cost after federal and state tax savings — first-time home buyers.",
 };
 
 export default function FirstHomeCalculatorPage() {
