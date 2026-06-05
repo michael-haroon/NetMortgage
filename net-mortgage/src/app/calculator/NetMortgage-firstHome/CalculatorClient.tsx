@@ -307,7 +307,7 @@ export default function CalculatorClient() {
                     <div className="mb-3">
                       <TooltipLabel label="Filing Status" tip="Your IRS filing status from Form 1040." htmlFor="fileStatus" required />
                       <Select id="fileStatus" required value={tax.fileStatus} onChange={(v) => patchTax({ fileStatus: v as FilingStatus | "" })}>
-                        <option value="">— Select —</option>
+                        <option value="">-- Choose one --</option>
                         <option value="single">Single</option>
                         <option value="married_filing_jointly">Married Filing Jointly</option>
                         <option value="married_filing_separately">Married Filing Separately</option>
@@ -319,7 +319,7 @@ export default function CalculatorClient() {
                     <div className="mb-3">
                       <TooltipLabel label="State of Residence" tip="The state where you file income taxes." htmlFor="state" required />
                       <Select id="state" required value={tax.state} onChange={(v) => patchTax({ state: v })}>
-                        <option value="">— Select —</option>
+                        <option value="">-- Choose one --</option>
                         {getSupportedStates().map((s) => (
                           <option key={s.state} value={s.state}>{s.label}</option>
                         ))}
@@ -348,7 +348,7 @@ export default function CalculatorClient() {
                         value={tax.itemizeFlag}
                         onChange={(v) => patchTax({ itemizeFlag: v as "YES" | "NO" | "", amtFlag: "" })}
                       >
-                        <option value="">— Select —</option>
+                        <option value="">-- Choose one --</option>
                         <option value="YES">Yes — I had a Schedule A</option>
                         <option value="NO">No — standard deduction</option>
                       </Select>
@@ -370,7 +370,7 @@ export default function CalculatorClient() {
                             value={tax.amtFlag}
                             onChange={(v) => patchTax({ amtFlag: v as "YES" | "NO" | "" })}
                           >
-                            <option value="">— Select —</option>
+                            <option value="">-- Choose one --</option>
                             <option value="YES">Yes — I paid AMT</option>
                             <option value="NO">No AMT</option>
                           </Select>
