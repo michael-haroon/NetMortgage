@@ -4,15 +4,17 @@
  * and deduction limits used in the MFS mortgage calculator.
  *
  * Sources:
- *  - IRS Rev. Proc. 2024-40 (2025 inflation adjustments)
- *  - IRS Rev. Proc. 2025-32 (2026 inflation adjustments)
- *  - One Big Beautiful Bill Act (OBBBA) – SALT, PMI, AMT restructure, and
- *      standard deduction increases (enrolled text, §§ 70201-70203, signed 2025-07-04)
+ *  - IRS Rev. Proc. 2024-40 (2025 inflation adjustments):
+ *      https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2025
+ *  - Tax Foundation 2025 brackets:
+ *      https://taxfoundation.org/data/all/federal/2025-tax-brackets/
+ *  - One Big Beautiful Bill Act (OBBBA) – SALT, PMI, and related provisions
+ *      (enrolled text, §§ 70201-70203, signed into law 2025)
  *  - IRC § 55–59 (AMT), § 163(h) (mortgage interest), § 164(b)(6) (SALT),
  *    § 163(h)(3)(E) (PMI deduction)
  *
- * To add a new tax year: duplicate the most recent block, update values, and
- * bump CURRENT_TAX_YEAR. All formulas in calculations.ts call getTaxParams(year)
+ * To add a new tax year: duplicate the 2025 block, update values, and bump
+ * CURRENT_TAX_YEAR. All formulas in calculations.ts call getTaxParams(year)
  * and will automatically pick up the new values.
  */
 
@@ -78,12 +80,10 @@ export interface TaxParams {
 
 // ─── 2025 Parameters ──────────────────────────────────────────────────────────
 // Sources:
-//   Brackets:     IRS Rev. Proc. 2024-40
-//   Std deduction: OBBBA (signed 2025-07-04) retroactively raised 2025 amounts
-//                  above the original Rev. Proc. 2024-40 baseline
-//   SALT:         OBBBA § 70201 (raises cap to $40k w/ phase-down)
-//   AMT:          IRS Rev. Proc. 2024-40 (phaseout rate unchanged for 2025)
-//   PMI:          OBBBA § 70203 (effective 2026; 2025 = $0)
+//   Brackets & std deduction: IRS Rev. Proc. 2024-40
+//   SALT: One Big Beautiful Bill Act (OBBBA) § 70201 (raises cap to $40k w/ phase-down)
+//   AMT:  IRS Rev. Proc. 2024-40
+//   PMI:  OBBBA § 70203 (effective 2026; 2025 = $0)
 const PARAMS_2025: TaxParams = {
   year: 2025,
   brackets: {
@@ -133,13 +133,12 @@ const PARAMS_2025: TaxParams = {
       { upTo: Infinity, rate: 0.37 },
     ],
   },
-  // OBBBA retroactively raised 2025 standard deductions above Rev. Proc. 2024-40 baseline
   standardDeduction: {
-    single: 15_750,
-    married_filing_jointly: 31_500,
-    surviving_spouse: 31_500,
-    married_filing_separately: 15_750,
-    head_of_household: 23_625,
+    single: 15_000,
+    married_filing_jointly: 30_000,
+    surviving_spouse: 30_000,
+    married_filing_separately: 15_000,
+    head_of_household: 22_500,
   },
   salt: {
     // OBBBA § 70201: raises cap to $40k/$20k MFS for 2025, with 30% phase-down
@@ -166,76 +165,20 @@ const PARAMS_2025: TaxParams = {
     effectiveYear: 2026,
   },
   mortgageInterest: { limit: 750_000, limitMFS: 375_000 },
-  asOfLabel: "Tax parameters as of 2025 (IRS Rev. Proc. 2024-40; OBBBA §§ 70201, 70203 — std deductions retroactively amended)",
+  asOfLabel: "Tax parameters as of January 2025 (IRS Rev. Proc. 2024-40; OBBBA §§ 70201, 70203)",
 };
 
 // ─── 2026 Parameters ──────────────────────────────────────────────────────────
-// Sources:
-//   Brackets & std deduction: IRS Rev. Proc. 2025-32 (finalized inflation adjustments)
-//   SALT:         OBBBA § 70201 — 1% annual growth from 2025 base ($40,400 / $20,200 MFS)
-//   AMT:          IRS Rev. Proc. 2025-32 + OBBBA restructure — exemptions raised,
-//                 phaseout thresholds compressed ($500k single / $1M MFJ), rate doubled to 50%
-//   PMI:          OBBBA § 70203 — deduction reinstated; $100k/$50k MFS full limit,
-//                 $110k/$55k MFS phase-out limit
+// SALT: OBBBA § 70201 — 1% growth applied to 2025 base caps and thresholds
+// PMI:  OBBBA § 70203 — deduction reinstated; $100k/$50k MFS full limit,
+//       $110k/$55k MFS phase-out limit (linear phase-down between limits)
+// Brackets/std deduction: carry 2025 values as placeholder until IRS publishes
+//   Rev. Proc. for 2026 (update when available)
 const PARAMS_2026: TaxParams = {
   year: 2026,
-  brackets: {
-    single: [
-      { upTo: 12_400, rate: 0.10 },
-      { upTo: 50_400, rate: 0.12 },
-      { upTo: 105_700, rate: 0.22 },
-      { upTo: 201_775, rate: 0.24 },
-      { upTo: 256_225, rate: 0.32 },
-      { upTo: 640_600, rate: 0.35 },
-      { upTo: Infinity, rate: 0.37 },
-    ],
-    married_filing_separately: [
-      { upTo: 12_400, rate: 0.10 },
-      { upTo: 50_400, rate: 0.12 },
-      { upTo: 105_700, rate: 0.22 },
-      { upTo: 201_775, rate: 0.24 },
-      { upTo: 256_225, rate: 0.32 },
-      { upTo: 384_350, rate: 0.35 },
-      { upTo: Infinity, rate: 0.37 },
-    ],
-    married_filing_jointly: [
-      { upTo: 24_800, rate: 0.10 },
-      { upTo: 100_800, rate: 0.12 },
-      { upTo: 211_400, rate: 0.22 },
-      { upTo: 403_550, rate: 0.24 },
-      { upTo: 512_450, rate: 0.32 },
-      { upTo: 768_700, rate: 0.35 },
-      { upTo: Infinity, rate: 0.37 },
-    ],
-    surviving_spouse: [
-      { upTo: 24_800, rate: 0.10 },
-      { upTo: 100_800, rate: 0.12 },
-      { upTo: 211_400, rate: 0.22 },
-      { upTo: 403_550, rate: 0.24 },
-      { upTo: 512_450, rate: 0.32 },
-      { upTo: 768_700, rate: 0.35 },
-      { upTo: Infinity, rate: 0.37 },
-    ],
-    head_of_household: [
-      { upTo: 17_700, rate: 0.10 },
-      { upTo: 67_450, rate: 0.12 },
-      { upTo: 105_700, rate: 0.22 },
-      { upTo: 201_750, rate: 0.24 },
-      { upTo: 256_200, rate: 0.32 },
-      { upTo: 640_600, rate: 0.35 },
-      { upTo: Infinity, rate: 0.37 },
-    ],
-  },
-  // IRS Rev. Proc. 2025-32
-  standardDeduction: {
-    single: 16_100,
-    married_filing_jointly: 32_200,
-    surviving_spouse: 32_200,
-    married_filing_separately: 16_100,
-    head_of_household: 24_150,
-  },
+  brackets: PARAMS_2025.brackets, // update when IRS publishes 2026 adjustments
+  standardDeduction: PARAMS_2025.standardDeduction,
   salt: {
-    // OBBBA § 70201: 1% annual growth from 2025 base
     baseCap:   { single: 40_400, head_of_household: 40_400, married_filing_jointly: 40_400, surviving_spouse: 40_400, married_filing_separately: 20_200 },
     floor:     { single: 10_000, head_of_household: 10_000, married_filing_jointly: 10_000, surviving_spouse: 10_000, married_filing_separately: 5_000 },
     threshold: { single: 505_000, head_of_household: 505_000, married_filing_jointly: 505_000, surviving_spouse: 505_000, married_filing_separately: 252_500 },
@@ -243,23 +186,14 @@ const PARAMS_2026: TaxParams = {
     annualGrowthRate: 0.01,
     reversionYear: 2030,
   },
-  amt: {
-    // IRS Rev. Proc. 2025-32 exemptions + OBBBA-restructured phaseout mechanics
-    // Critical change: phaseOutStart compressed and phaseOutRate doubled (0.25 → 0.50)
-    exemption:    { single: 90_100, married_filing_jointly: 140_200, surviving_spouse: 140_200, married_filing_separately: 70_100, head_of_household: 90_100 },
-    phaseOutStart:{ single: 500_000, married_filing_jointly: 1_000_000, surviving_spouse: 1_000_000, married_filing_separately: 500_000, head_of_household: 500_000 },
-    phaseOutRate: 0.50, // OBBBA doubled from 0.25; exemption phases out twice as fast
-    threshold26:  { single: 244_500, married_filing_jointly: 244_500, surviving_spouse: 244_500, married_filing_separately: 122_250, head_of_household: 244_500 },
-    rates: { low: 0.26, high: 0.28 },
-  },
+  amt: PARAMS_2025.amt, // update when IRS publishes 2026 adjustments
   pmi: {
-    // OBBBA § 70203: deduction reinstated for 2026+
     fullLimit:    { single: 100_000, head_of_household: 100_000, married_filing_jointly: 100_000, surviving_spouse: 100_000, married_filing_separately: 50_000 },
     phaseoutLimit:{ single: 110_000, head_of_household: 110_000, married_filing_jointly: 110_000, surviving_spouse: 110_000, married_filing_separately: 55_000 },
     effectiveYear: 2026,
   },
   mortgageInterest: { limit: 750_000, limitMFS: 375_000 },
-  asOfLabel: "Tax parameters as of 2026 (IRS Rev. Proc. 2025-32; OBBBA §§ 70201, 70203)",
+  asOfLabel: "Tax parameters as of 2026 (OBBBA §§ 70201, 70203; IRS 2026 adjustments pending)",
 };
 
 // ─── Registry & accessor ─────────────────────────────────────────────────────
