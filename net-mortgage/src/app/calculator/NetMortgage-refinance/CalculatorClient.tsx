@@ -498,6 +498,8 @@ export default function RefinanceCalculatorClient() {
   const showAmtYes     = showItemizeYes && tax.amtFlag === "YES";
   const showAmtNo      = showItemizeYes && tax.amtFlag === "NO";
 
+  const ready = !!results || !!calcError;
+
   return (
     <div style={{ maxWidth: "1280px", margin: "0 auto", padding: "2.5rem 1.5rem" }}>
 
@@ -574,7 +576,7 @@ export default function RefinanceCalculatorClient() {
                   display: "block", fontSize: "0.8rem",
                   color: "var(--text-secondary)", marginBottom: "0.375rem",
                 }}>
-                  Original Loan Balance
+                  Original Loan Balance<span style={{ color: "var(--accent)", marginLeft: "0.1875rem" }}>*</span>
                 </label>
                 <CurrencyInput
                   id="orig-balance"
@@ -590,7 +592,7 @@ export default function RefinanceCalculatorClient() {
                   display: "block", fontSize: "0.8rem",
                   color: "var(--text-secondary)", marginBottom: "0.375rem",
                 }}>
-                  Interest Rate (%)
+                  Interest Rate (%)<span style={{ color: "var(--accent)", marginLeft: "0.1875rem" }}>*</span>
                 </label>
                 <input
                   className="dark-input"
@@ -664,7 +666,7 @@ export default function RefinanceCalculatorClient() {
                   display: "block", fontSize: "0.8rem",
                   color: "var(--text-secondary)", marginBottom: "0.375rem",
                 }}>
-                  Interest Rate (%)
+                  Interest Rate (%)<span style={{ color: "var(--accent)", marginLeft: "0.1875rem" }}>*</span>
                 </label>
                 <input
                   className="dark-input"
@@ -995,6 +997,17 @@ export default function RefinanceCalculatorClient() {
             )}
           </section>
 
+          <div style={{ textAlign: "center", marginTop: "0.25rem" }}>
+            {ready ? (
+              <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem", fontSize: "0.75rem", color: "var(--green)", background: "var(--green-dim)", border: "1px solid rgba(82,201,138,0.2)", borderRadius: "999px", padding: "0.25rem 0.875rem" }}>
+                <span style={{ width: "6px", height: "6px", borderRadius: "50%", background: "var(--green)", display: "inline-block" }} />
+                Calculating automatically
+              </span>
+            ) : (
+              <span style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>Fill in required fields (*) to see results</span>
+            )}
+          </div>
+
         </div>
 
         {/* ── Results Column ─────────────────────────────────────────── */}
@@ -1091,7 +1104,7 @@ export default function RefinanceCalculatorClient() {
                         Current Loan
                       </th>
                       <th style={{
-                        textAlign: "right", padding: "0.4rem 0",
+                        textAlign: "right", padding: "0.4rem 0.75rem 0.4rem 0",
                         fontSize: "0.72rem", fontWeight: 600, letterSpacing: "0.08em",
                         textTransform: "uppercase", color: "var(--accent)",
                       }}>
@@ -1112,7 +1125,7 @@ export default function RefinanceCalculatorClient() {
                         {fmt2(results.origMonthlyPayment)}
                       </td>
                       <td style={{
-                        padding: "0.6rem 0", textAlign: "right",
+                        padding: "0.6rem 0.75rem 0.6rem 0", textAlign: "right",
                         fontWeight: 600, color: "var(--text-primary)",
                         fontVariantNumeric: "tabular-nums",
                       }}>
@@ -1132,7 +1145,7 @@ export default function RefinanceCalculatorClient() {
                         {fmt(results.currentBalance)}
                       </td>
                       <td style={{
-                        padding: "0.6rem 0", textAlign: "right",
+                        padding: "0.6rem 0.75rem 0.6rem 0", textAlign: "right",
                         fontWeight: 600, color: "var(--text-primary)",
                         fontVariantNumeric: "tabular-nums",
                       }}>
@@ -1158,7 +1171,7 @@ export default function RefinanceCalculatorClient() {
                         </td>
                         <td></td>
                         <td style={{
-                          padding: "0.375rem 0", textAlign: "right",
+                          padding: "0.375rem 0.75rem 0.375rem 0", textAlign: "right",
                           color: "var(--text-muted)", fontSize: "0.78rem",
                           fontVariantNumeric: "tabular-nums",
                         }}>
@@ -1178,7 +1191,7 @@ export default function RefinanceCalculatorClient() {
                         {results.remainingOrigMonths} mo
                       </td>
                       <td style={{
-                        padding: "0.6rem 0", textAlign: "right",
+                        padding: "0.6rem 0.75rem 0.6rem 0", textAlign: "right",
                         fontWeight: 600, color: "var(--text-primary)",
                       }}>
                         {refiTerm * 12} mo
@@ -1197,7 +1210,7 @@ export default function RefinanceCalculatorClient() {
                         {fmt(results.totalOrigInterest)}
                       </td>
                       <td style={{
-                        padding: "0.6rem 0", textAlign: "right",
+                        padding: "0.6rem 0.75rem 0.6rem 0", textAlign: "right",
                         fontWeight: 600, color: "var(--text-primary)",
                         fontVariantNumeric: "tabular-nums",
                       }}>
@@ -1223,7 +1236,7 @@ export default function RefinanceCalculatorClient() {
                           <td style={{ padding: "0.5rem 0.75rem", textAlign: "right", fontWeight: 600, color: "var(--text-primary)", fontVariantNumeric: "tabular-nums" }}>
                             {fmt(results.taxResults.current.deductibleInterest)}
                           </td>
-                          <td style={{ padding: "0.5rem 0", textAlign: "right", fontWeight: 600, color: "var(--text-primary)", fontVariantNumeric: "tabular-nums" }}>
+                          <td style={{ padding: "0.5rem 0.75rem 0.5rem 0", textAlign: "right", fontWeight: 600, color: "var(--text-primary)", fontVariantNumeric: "tabular-nums" }}>
                             {fmt(results.taxResults.refi.deductibleInterest)}
                           </td>
                         </tr>
@@ -1235,7 +1248,7 @@ export default function RefinanceCalculatorClient() {
                           <td style={{ padding: "0.45rem 0.75rem", textAlign: "right", fontWeight: 600, color: "var(--green)", fontVariantNumeric: "tabular-nums" }}>
                             {fmt2(results.taxResults.current.federalSavingsAnnual / 12)}
                           </td>
-                          <td style={{ padding: "0.45rem 0", textAlign: "right", fontWeight: 600, color: "var(--green)", fontVariantNumeric: "tabular-nums" }}>
+                          <td style={{ padding: "0.45rem 0.75rem 0.45rem 0", textAlign: "right", fontWeight: 600, color: "var(--green)", fontVariantNumeric: "tabular-nums" }}>
                             {fmt2(results.taxResults.refi.federalSavingsAnnual / 12)}
                           </td>
                         </tr>
@@ -1247,7 +1260,7 @@ export default function RefinanceCalculatorClient() {
                           <td style={{ padding: "0.45rem 0.75rem", textAlign: "right", fontWeight: 600, color: "var(--green)", fontVariantNumeric: "tabular-nums" }}>
                             {fmt2(results.taxResults.current.stateSavingsAnnual / 12)}
                           </td>
-                          <td style={{ padding: "0.45rem 0", textAlign: "right", fontWeight: 600, color: "var(--green)", fontVariantNumeric: "tabular-nums" }}>
+                          <td style={{ padding: "0.45rem 0.75rem 0.45rem 0", textAlign: "right", fontWeight: 600, color: "var(--green)", fontVariantNumeric: "tabular-nums" }}>
                             {fmt2(results.taxResults.refi.stateSavingsAnnual / 12)}
                           </td>
                         </tr>
@@ -1259,7 +1272,7 @@ export default function RefinanceCalculatorClient() {
                           <td style={{ padding: "0.45rem 0.75rem", textAlign: "right", fontWeight: 600, color: "var(--green)", fontVariantNumeric: "tabular-nums" }}>
                             {fmt2(results.taxResults.current.totalSavingsMonthly)}
                           </td>
-                          <td style={{ padding: "0.45rem 0", textAlign: "right", fontWeight: 600, color: "var(--green)", fontVariantNumeric: "tabular-nums" }}>
+                          <td style={{ padding: "0.45rem 0.75rem 0.45rem 0", textAlign: "right", fontWeight: 600, color: "var(--green)", fontVariantNumeric: "tabular-nums" }}>
                             {fmt2(results.taxResults.refi.totalSavingsMonthly)}
                           </td>
                         </tr>
@@ -1271,7 +1284,7 @@ export default function RefinanceCalculatorClient() {
                           <td style={{ padding: "0.6rem 0.75rem", textAlign: "right", fontWeight: 700, color: "var(--text-primary)", fontVariantNumeric: "tabular-nums" }}>
                             {fmt2(results.taxResults.current.netMonthlyPI)}
                           </td>
-                          <td style={{ padding: "0.6rem 0", textAlign: "right", fontWeight: 700, color: "var(--text-primary)", fontVariantNumeric: "tabular-nums" }}>
+                          <td style={{ padding: "0.6rem 0.75rem 0.6rem 0", textAlign: "right", fontWeight: 700, color: "var(--text-primary)", fontVariantNumeric: "tabular-nums" }}>
                             {fmt2(results.taxResults.refi.netMonthlyPI)}
                           </td>
                         </tr>
@@ -1281,7 +1294,7 @@ export default function RefinanceCalculatorClient() {
                     {/* ── Summary rows ── */}
                     <tr style={{ background: "var(--accent-dim)" }}>
                       <td style={{
-                        padding: "0.75rem 0", color: "var(--accent)",
+                        padding: "0.75rem 0.5rem 0.75rem 0.75rem", color: "var(--accent)",
                         fontWeight: 600,
                       }}>
                         Monthly Payment Difference
@@ -1293,7 +1306,7 @@ export default function RefinanceCalculatorClient() {
                         —
                       </td>
                       <td style={{
-                        padding: "0.75rem 0", textAlign: "right", fontWeight: 700,
+                        padding: "0.75rem 0.75rem 0.75rem 0", textAlign: "right", fontWeight: 700,
                         color: results.monthlySavings >= 0 ? "var(--green)" : "#ef4444",
                         fontVariantNumeric: "tabular-nums",
                       }}>
@@ -1305,14 +1318,14 @@ export default function RefinanceCalculatorClient() {
 
                     {results.taxResults && (
                       <tr style={{ background: "var(--green-dim)", borderTop: "1px solid rgba(82,201,138,0.15)" }}>
-                        <td style={{ padding: "0.75rem 0", color: "var(--accent)", fontWeight: 600 }}>
+                        <td style={{ padding: "0.75rem 0.5rem 0.75rem 0.75rem", color: "var(--accent)", fontWeight: 600 }}>
                           Net P&amp;I Difference (after tax)
                         </td>
                         <td style={{ padding: "0.75rem 0.75rem", textAlign: "right", color: "var(--text-muted)" }}>
                           —
                         </td>
                         <td style={{
-                          padding: "0.75rem 0", textAlign: "right", fontWeight: 700,
+                          padding: "0.75rem 0.75rem 0.75rem 0", textAlign: "right", fontWeight: 700,
                           color: results.taxResults.netPIDiffAfterTax >= 0 ? "var(--green)" : "#ef4444",
                           fontVariantNumeric: "tabular-nums",
                         }}>
@@ -1324,7 +1337,7 @@ export default function RefinanceCalculatorClient() {
                     )}
 
                     <tr style={{ borderTop: "1px solid var(--border)" }}>
-                      <td style={{ padding: "0.6rem 0", color: "var(--accent)", fontWeight: 600 }}>
+                      <td style={{ padding: "0.6rem 0.5rem 0.6rem 0.75rem", color: "var(--accent)", fontWeight: 600 }}>
                         Break-even Point
                       </td>
                       <td style={{
@@ -1334,7 +1347,7 @@ export default function RefinanceCalculatorClient() {
                         —
                       </td>
                       <td style={{
-                        padding: "0.6rem 0", textAlign: "right", fontWeight: 600,
+                        padding: "0.6rem 0.75rem 0.6rem 0", textAlign: "right", fontWeight: 600,
                         color: breakEven.isNegative ? "var(--text-muted)" : "var(--accent)",
                       }}>
                         {breakEven.label}
@@ -1462,7 +1475,7 @@ export default function RefinanceCalculatorClient() {
                             <td style={{ padding: "0.35rem 0.5rem", textAlign: "right", color: "var(--text-secondary)", fontVariantNumeric: "tabular-nums" }}>
                               {row.refiInterest !== null ? fmt2(row.refiInterest) : "—"}
                             </td>
-                            <td style={{ padding: "0.35rem 0", textAlign: "right", color: "var(--text-secondary)", fontVariantNumeric: "tabular-nums" }}>
+                            <td style={{ padding: "0.35rem 0.5rem 0.35rem 0", textAlign: "right", color: "var(--text-secondary)", fontVariantNumeric: "tabular-nums" }}>
                               {row.refiBalance !== null ? fmt(row.refiBalance) : "—"}
                             </td>
                           </tr>
