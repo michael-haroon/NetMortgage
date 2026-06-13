@@ -4,10 +4,10 @@ import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 
 const NAV_LINKS = [
-  { href: "/calculator", label: "Calculators" },
-  { href: "/about",      label: "About" },
-  { href: "/contact",    label: "Contact" },
-  { href: "/privacy",    label: "Privacy" },
+  { href: "/calculator",   label: "Calculators" },
+  { href: "/methodology",  label: "Methodology" },
+  { href: "/about",        label: "About" },
+  { href: "/contact",      label: "Contact" },
 ];
 
 export default function NavBar() {
