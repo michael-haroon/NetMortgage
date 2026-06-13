@@ -532,7 +532,7 @@ export function runCalculations(
   // ── State income tax calculations ─────────────────────────────────────────
   const stateCode = tax.state;
   const stateParams = getStateParams(stateCode);
-  const hasStateTax = stateParams?.hasIncomeTax ?? false;
+  const hasStateTax = (stateParams?.hasIncomeTax ?? false) && (stateParams?.allowsItemizedDeductions !== false);
 
   let stateDeductionsPreHouse = 0;
   let stateDeductLoanInterest = 0;
@@ -614,12 +614,20 @@ export function runCalculations(
     // Total state deductions (after applying all limits)
     stateDeductionsPreHouse = stateDeductLoanInterest + stateDeductPropTax + stateDeductPmi;
 
-    // State taxable income = federal taxable income - state deductions
-    // (approximation; most states conform to federal taxable income but allow deductions)
-    const stateTaxableIncomePreHouse = Math.max(0, (tax.fedTaxableIncome ?? 0));
+    // State taxable income uses the state's own standard deduction, not the federal one.
+    // Non-itemizing: start from AGI and subtract the state standard deduction.
+    // Itemizing / AMT: fedTaxableIncome already reflects prior itemized deductions; use as-is.
+    const stateStdDed = stateParams?.standardDeduction?.[status] ?? 0;
+    const usingStdDed = tax.itemizeFlag !== 'YES' && tax.amtFlag !== 'YES';
+    const stateBaseIncome = usingStdDed
+      ? (tax.agi ?? ((tax.fedTaxableIncome ?? 0) + p.standardDeduction[status]))
+      : (tax.fedTaxableIncome ?? 0);
+    const stateTaxableIncomePreHouse = Math.max(0, stateBaseIncome - (usingStdDed ? stateStdDed : 0));
+    // Post-house: when on std ded, compare state std ded vs house deductions;
+    // when already itemizing, just subtract the additional house deductions.
     const stateTaxableIncomePostHouse = Math.max(
       0,
-      (tax.fedTaxableIncome ?? 0) - stateDeductionsPreHouse
+      stateBaseIncome - (usingStdDed ? Math.max(stateStdDed, stateDeductionsPreHouse) : stateDeductionsPreHouse)
     );
 
     // Calculate state income tax before and after house

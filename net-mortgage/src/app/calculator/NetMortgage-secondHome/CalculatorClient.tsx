@@ -820,7 +820,7 @@ export default function CalculatorClientSecondHome() {
                       <td colSpan={2} style={{ padding: "0.5rem 0", textAlign: "right", fontWeight: 600, color: "var(--green)" }}>{fmt2(results.taxSavingsMonthly)}</td>
                     </tr>
                     <tr style={{ borderTop: "2px solid var(--border-accent)", borderBottom: "2px solid var(--border-accent)", background: "var(--accent-dim)" }}>
-                      <td style={{ padding: "1rem 0", color: "var(--accent)", fontWeight: 700, fontSize: "1.125rem" }}>Total after tax savings</td>
+                      <td style={{ padding: "1rem 0", color: "var(--accent)", fontWeight: 700, fontSize: "1.125rem" }}>Net Mortgage Payment (after tax savings)</td>
                       <td colSpan={2} style={{ padding: "1rem 0", textAlign: "right", fontWeight: 700, fontSize: "1.25rem", color: "var(--accent)" }}>{fmt2(results.monthlyHousingAfterTaxSavings)}</td>
                     </tr>
                   </tbody>

@@ -2,31 +2,28 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Calculators — NetMortgage",
+  title: "Net Mortgage Payment Calculators — NetMortgage",
   description: "Choose the calculator that matches your homeownership situation.",
 };
 
 const CALCULATORS = [
   {
     href: "/calculator/NetMortgage-firstHome",
-    tag: "First Home",
-    title: "First-Time Buyer",
+    title: "First Home Buyer",
     description:
-      "Buying your first (or only) home. Estimates Year 1 mortgage interest, SALT, and PMI deductions with full federal and state tax savings.",
-  },
-  {
-    href: "/calculator/NetMortgage-current",
-    tag: "Current Owner",
-    title: "Current Homeowner",
-    description:
-      "Already own a home. Estimates deductions for your current property — interest, property tax, and PMI — across federal and state returns.",
+      "Select this calculator if you currently do not own a home and are looking to buy a new home. Calculator estimates your income tax savings realized by buying the new home.",
   },
   {
     href: "/calculator/NetMortgage-secondHome",
-    tag: "Second Home",
     title: "Second Home Buyer",
     description:
-      "Buying a second property while keeping your first. Combines both mortgages to estimate your total deductible interest under the $750k cap.",
+      "Select this calculator if you already own a home and are looking to buy a second home (while keeping the first as a personal primary/second home). Calculator estimates your income tax savings realized by buying the second home.",
+  },
+  {
+    href: "/calculator/NetMortgage-current",
+    title: "Current Homeowner",
+    description:
+      "Select this calculator if you already own a home (or two) and want to estimate your income tax savings realized by owning the home(s).",
   },
 ];
 
@@ -49,8 +46,18 @@ export default function CalculatorsPage() {
           fontWeight: 500,
           color: "var(--text-primary)",
           lineHeight: 1.18,
+          marginBottom: "0.5rem",
+        }}>Net Mortgage Payment Calculators</h1>
+        <p style={{
+          fontFamily: "'Cormorant Garamond', Georgia, serif",
+          fontWeight: 400,
+          fontSize: "1.6rem",
+          fontStyle: "italic",
+          color: "var(--accent)",
+          letterSpacing: "0.02em",
           marginBottom: "0.875rem",
-        }}>Calculators</h1>
+          opacity: 0.85,
+        }}>with federal and state tax savings</p>
         <p style={{
           fontSize: "0.9375rem",
           color: "var(--text-secondary)",
@@ -63,17 +70,10 @@ export default function CalculatorsPage() {
       </section>
 
       <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-        {CALCULATORS.map(({ href, tag, title, description }) => (
+        {CALCULATORS.map(({ href, title, description }) => (
           <Link key={href} href={href} className="calc-card">
             <div style={{ flex: 1, minWidth: 0 }}>
-              <p style={{
-                fontSize: "0.68rem",
-                fontWeight: 600,
-                letterSpacing: "0.1em",
-                textTransform: "uppercase",
-                color: "var(--accent)",
-                marginBottom: "0.4rem",
-              }}>{tag}</p>
+
               <h2 style={{
                 fontFamily: "'Cormorant Garamond', Georgia, serif",
                 fontSize: "1.375rem",

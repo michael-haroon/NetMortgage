@@ -195,6 +195,17 @@ function Select({
   );
 }
 
+function ResultCard({ label, value, highlight }: { label: string; value: string; highlight?: "green" | "blue" | "amber" }) {
+  const borderColor = highlight === "green" ? "rgba(82,201,138,0.3)" : highlight === "amber" ? "var(--border-accent)" : "var(--border)";
+  const valColor = highlight === "green" ? "var(--green)" : highlight === "amber" ? "var(--accent)" : "var(--text-primary)";
+  return (
+    <div style={{ background: "var(--bg-card)", borderRadius: "10px", border: `1px solid ${borderColor}`, padding: "1rem 1.25rem" }}>
+      <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginBottom: "0.25rem" }}>{label}</p>
+      <p style={{ fontSize: "1.25rem", fontWeight: 700, color: valColor }}>{value}</p>
+    </div>
+  );
+}
+
 function CalculatorClientCurrent() {
   const [tax, setTax] = useState<TaxInputs>(emptyTax());
   const [home1, setHome1] = useState<HomeInputs>(emptyHome());
@@ -339,67 +350,63 @@ function CalculatorClientCurrent() {
       const pmiYear = year >= 2026 ? year : year + 1;
       const deductPmi = pmiDeduction(effectiveAgi, status, pmiYear, totalAnnualPmi);
 
+      // Current homeowner: fedTaxableIncome already reflects all home deductions.
+      // "After house"  (postHouse) = current situation with home  = user's fedTaxableIncome.
+      // "Before house" (preHouse)  = hypothetical without the home = add back home deductions.
+
+      const homeDeductionsTotal = deductLoanInterest + deductPropTax + deductPmi;
+      const agi = tax.agi ?? 0;
+      // Without the home: itemize remaining deductions or take standard deduction — whichever is lower
+      const preHouseFedTI = agi > 0
+        ? Math.min(
+            (tax.fedTaxableIncome ?? 0) + homeDeductionsTotal,
+            agi - p.standardDeduction[status]
+          )
+        : (tax.fedTaxableIncome ?? 0) + homeDeductionsTotal;
+
+      // ── AMT ────────────────────────────────────────────────────────────────
+      // After house: add back property taxes (SALT — not deductible under AMT) + other SALT + preferences
+      // Before house: same as after house but also add back mortgage interest (which was AMT-deductible)
+      let amtIncomePostHouse: number;
       let amtIncomePreHouse: number;
+
       if (tax.amtFlag === "YES") {
-        amtIncomePreHouse = tax.amtIncome ?? 0;
+        // User entered their current (after-house) AMTI directly
+        amtIncomePostHouse = tax.amtIncome ?? 0;
+        amtIncomePreHouse = (tax.amtIncome ?? 0) + deductLoanInterest;
       } else if (tax.itemizeFlag === "YES") {
-        amtIncomePreHouse =
-          (tax.fedTaxableIncome ?? 0) +
-          otherSalt +
-          (tax.amtAddback ?? 0);
+        amtIncomePostHouse = (tax.fedTaxableIncome ?? 0) + deductPropTax + otherSalt + (tax.amtAddback ?? 0);
+        amtIncomePreHouse  = amtIncomePostHouse + deductLoanInterest;
       } else {
-        amtIncomePreHouse =
-          (tax.fedTaxableIncome ?? 0) +
-          p.standardDeduction[status];
+        // Standard deduction: std ded adds back to AMTI
+        amtIncomePostHouse = (tax.fedTaxableIncome ?? 0) + p.standardDeduction[status];
+        amtIncomePreHouse  = Math.max(0, preHouseFedTI) + p.standardDeduction[status];
       }
 
-      const amtIncomePostHouse = amtIncomePreHouse - deductLoanInterest;
-      const [amtBasePreHouse, amtPreHouse] = computeAmt(amtIncomePreHouse, status, year);
       const [amtBasePostHouse, amtPostHouse] = computeAmt(amtIncomePostHouse, status, year);
+      const [amtBasePreHouse,  amtPreHouse]  = computeAmt(amtIncomePreHouse,  status, year);
 
+      // ── Federal standard taxes ──────────────────────────────────────────────
       let stdTaxPreHouse = 0;
       let stdTaxPostHouse = 0;
-      let fedTaxableIncomePostHouse = tax.fedTaxableIncome ?? 0;
+      const fedTaxableIncomePostHouse = tax.fedTaxableIncome ?? 0;
       let actualTaxPreHouse = 0;
       let actualTaxPostHouse = 0;
 
       if (tax.amtFlag === "YES") {
-        actualTaxPreHouse = amtPreHouse;
         actualTaxPostHouse = amtPostHouse;
+        actualTaxPreHouse  = amtPreHouse;
       } else {
-        stdTaxPreHouse = calculateFederalTax(tax.fedTaxableIncome ?? 0, status, year);
-        actualTaxPreHouse = stdTaxPreHouse;
-
-        if (tax.itemizeFlag === "YES") {
-          fedTaxableIncomePostHouse =
-            (tax.fedTaxableIncome ?? 0) -
-            deductLoanInterest -
-            deductPropTax -
-            deductPmi;
-        } else {
-          const itemisedPostHouse =
-            deductLoanInterest +
-            deductPropTax +
-            deductPmi +
-            (tax.otherDeductions ?? 0) +
-            otherSalt;
-          fedTaxableIncomePostHouse = Math.min(
-            tax.fedTaxableIncome ?? 0,
-            (tax.fedTaxableIncome ?? 0) + p.standardDeduction[status] - itemisedPostHouse
-          );
-        }
-
-        stdTaxPostHouse = calculateFederalTax(
-          Math.max(0, fedTaxableIncomePostHouse),
-          status,
-          year
-        );
+        stdTaxPostHouse = calculateFederalTax(tax.fedTaxableIncome ?? 0, status, year);
+        stdTaxPreHouse  = calculateFederalTax(Math.max(0, preHouseFedTI), status, year);
         actualTaxPostHouse = Math.max(stdTaxPostHouse, amtPostHouse);
+        actualTaxPreHouse  = Math.max(stdTaxPreHouse,  amtPreHouse);
       }
 
+      // ── State income tax ────────────────────────────────────────────────────
       const stateCode = tax.state;
       const stateParamsFull = getStateParams(stateCode);
-      const hasStateTax = stateParamsFull?.hasIncomeTax ?? false;
+      const hasStateTax = (stateParamsFull?.hasIncomeTax ?? false) && (stateParamsFull?.allowsItemizedDeductions !== false);
 
       let stateDeductLoanInterest = 0;
       let stateDeductPropTax = 0;
@@ -418,7 +425,6 @@ function CalculatorClientCurrent() {
 
       if (hasStateTax) {
         stateDeductLoanInterest = totalAnnualInterestPaid;
-        const stateParamsFull = getStateParams(stateCode);
         if (stateParamsFull?.mortgageInterestLimit) {
           const stateDebtLimit =
             typeof stateParamsFull.mortgageInterestLimit === "object"
@@ -449,48 +455,30 @@ function CalculatorClientCurrent() {
           }
         }
 
-        const stateDeductionsPreHouse =
-          stateDeductLoanInterest + stateDeductPropTax + stateDeductPmi;
-        const stateTaxableIncomePreHouse = Math.max(0, tax.fedTaxableIncome ?? 0);
-        const stateTaxableIncomePostHouse = Math.max(
-          0,
-          (tax.fedTaxableIncome ?? 0) - stateDeductionsPreHouse
-        );
+        const stateHomeDeductions = stateDeductLoanInterest + stateDeductPropTax + stateDeductPmi;
+        const stateStdDed = stateParamsFull?.standardDeduction?.[status] ?? 0;
 
-        stateTaxPreHouse = calculateStateIncomeTax(
-          stateTaxableIncomePreHouse,
-          status,
-          stateCode
-        );
-        stateTaxPostHouse = calculateStateIncomeTax(
-          stateTaxableIncomePostHouse,
-          status,
-          stateCode
-        );
+        // After house (current): fedTaxableIncome as state base (itemizing)
+        const stateTaxableIncomePostHouse = Math.max(0, tax.fedTaxableIncome ?? 0);
+        // Before house: add back state home deductions; compare with state std ded floor
+        const statePreHouseTI = agi > 0
+          ? Math.min(
+              (tax.fedTaxableIncome ?? 0) + stateHomeDeductions,
+              agi - stateStdDed
+            )
+          : (tax.fedTaxableIncome ?? 0) + stateHomeDeductions;
+        const stateTaxableIncomePreHouse = Math.max(0, statePreHouseTI);
 
-        const stateAmtIncomePreHouse = amtIncomePreHouse;
-        const stateAmtIncomePostHouse = Math.max(0, amtIncomePreHouse - stateDeductLoanInterest);
+        stateTaxPostHouse = calculateStateIncomeTax(stateTaxableIncomePostHouse, status, stateCode);
+        stateTaxPreHouse  = calculateStateIncomeTax(stateTaxableIncomePreHouse,  status, stateCode);
 
-        [stateAmtBasePreHouse, stateAmtPreHouse] = computeStateAmt(
-          stateAmtIncomePreHouse,
-          status,
-          year,
-          stateCode
-        );
-        [stateAmtBasePostHouse, stateAmtPostHouse] = computeStateAmt(
-          stateAmtIncomePostHouse,
-          status,
-          year,
-          stateCode
-        );
+        // State AMT mirrors federal: after house addbacks same as federal; before adds mortgage interest
+        [stateAmtBasePostHouse, stateAmtPostHouse] = computeStateAmt(amtIncomePostHouse, status, year, stateCode);
+        [stateAmtBasePreHouse,  stateAmtPreHouse]  = computeStateAmt(amtIncomePreHouse,  status, year, stateCode);
 
         stateHasAmt = !!(stateParamsFull?.amt?.rate);
-        stateActualTaxPreHouse = stateHasAmt
-          ? Math.max(stateTaxPreHouse, stateAmtPreHouse)
-          : stateTaxPreHouse;
-        stateActualTaxPostHouse = stateHasAmt
-          ? Math.max(stateTaxPostHouse, stateAmtPostHouse)
-          : stateTaxPostHouse;
+        stateActualTaxPostHouse = stateHasAmt ? Math.max(stateTaxPostHouse, stateAmtPostHouse) : stateTaxPostHouse;
+        stateActualTaxPreHouse  = stateHasAmt ? Math.max(stateTaxPreHouse,  stateAmtPreHouse)  : stateTaxPreHouse;
 
         stateTaxSavingsAnnual = Math.max(0, stateActualTaxPreHouse - stateActualTaxPostHouse);
       }
@@ -534,8 +522,8 @@ function CalculatorClientCurrent() {
         deductPropTax,
         deductPmi,
         saltCap,
-        fedTaxableIncomePreHouse: tax.fedTaxableIncome ?? 0,
-        fedTaxableIncomePostHouse: Math.max(0, fedTaxableIncomePostHouse),
+        fedTaxableIncomePreHouse: Math.max(0, preHouseFedTI),
+        fedTaxableIncomePostHouse: fedTaxableIncomePostHouse,
         amtBasePreHouse,
         amtPreHouse,
         amtBasePostHouse,
@@ -1110,11 +1098,16 @@ function CalculatorClientCurrent() {
                       <td style={{ padding: "0.5rem 0", textAlign: "right", fontWeight: 600, color: "var(--green)" }}>{fmt2(results.taxSavingsMonthlyYr1)}</td>
                     </tr>
                     <tr style={{ borderTop: "2px solid var(--border-accent)", borderBottom: "2px solid var(--border-accent)", background: "var(--accent-dim)" }}>
-                      <td style={{ padding: "1rem 0", color: "var(--accent)", fontWeight: 700, fontSize: "1.125rem" }}>Total after tax savings</td>
+                      <td style={{ padding: "1rem 0", color: "var(--accent)", fontWeight: 700, fontSize: "1.125rem" }}>Net Mortgage Payment (after tax savings)</td>
                       <td style={{ padding: "1rem 0", textAlign: "right", fontWeight: 700, fontSize: "1.25rem", color: "var(--accent)" }}>{fmt2(results.monthlyHousingAfterTaxSavings)}</td>
                     </tr>
                   </tbody>
                 </table>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <ResultCard label="Annual Tax Savings" value={fmt(results.taxSavingsAnnualYr1)} highlight="green" />
+                <ResultCard label="Monthly Tax Savings" value={fmt2(results.taxSavingsMonthlyYr1)} highlight="green" />
               </div>
 
               <div className="grid grid-cols-1 gap-3">

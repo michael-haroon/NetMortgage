@@ -3,19 +3,23 @@
  * Single source of truth for all federal tax brackets, caps, phase-outs,
  * and deduction limits used in the MFS mortgage calculator.
  *
- * Sources:
- *  - IRS Rev. Proc. 2024-40 (2025 inflation adjustments):
+ * Authoritative sources:
+ *  2025 — IRS Rev. Proc. 2024-40 (IR-2024-273, Oct 22 2024):
+ *      https://www.irs.gov/pub/irs-drop/rp-24-40.pdf
  *      https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2025
- *  - Tax Foundation 2025 brackets:
- *      https://taxfoundation.org/data/all/federal/2025-tax-brackets/
- *  - One Big Beautiful Bill Act (OBBBA) – SALT, PMI, and related provisions
- *      (enrolled text, §§ 70201-70203, signed into law 2025)
- *  - IRC § 55–59 (AMT), § 163(h) (mortgage interest), § 164(b)(6) (SALT),
- *    § 163(h)(3)(E) (PMI deduction)
+ *  2026 — IRS Rev. Proc. 2025-32 (IR-2025-103, Oct 9 2025):
+ *      https://www.irs.gov/pub/irs-drop/rp-25-32.pdf
+ *      https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2026-including-amendments-from-the-one-big-beautiful-bill
+ *  OBBBA — One Big Beautiful Bill Act, §§ 70201-70203 (signed into law 2025):
+ *      SALT cap raised to $40k, 1% annual growth 2026-2029, reverts 2030
+ *      PMI deduction reinstated effective 2026 (IRC § 163(h)(3)(E))
+ *      AMT phaseout rate raised 25% → 50%; thresholds reset to 2018 levels
+ *  IRC § 55–59 (AMT), § 163(h) (mortgage interest), § 164(b)(6) (SALT)
  *
- * To add a new tax year: duplicate the 2025 block, update values, and bump
- * CURRENT_TAX_YEAR. All formulas in calculations.ts call getTaxParams(year)
- * and will automatically pick up the new values.
+ * To add a new tax year: add a new PARAMS block, register it in
+ * TAX_PARAMS_REGISTRY, and bump CURRENT_TAX_YEAR if appropriate.
+ * All formulas in calculations.ts call getTaxParams(year) and will
+ * automatically pick up the new values.
  */
 
 import type { FilingStatus } from "@/types";
@@ -79,11 +83,13 @@ export interface TaxParams {
 // (2024 parameters removed — registry exposes only supported years)
 
 // ─── 2025 Parameters ──────────────────────────────────────────────────────────
-// Sources:
-//   Brackets & std deduction: IRS Rev. Proc. 2024-40
-//   SALT: One Big Beautiful Bill Act (OBBBA) § 70201 (raises cap to $40k w/ phase-down)
-//   AMT:  IRS Rev. Proc. 2024-40
-//   PMI:  OBBBA § 70203 (effective 2026; 2025 = $0)
+// Brackets & std deduction: IRS Rev. Proc. 2024-40 (IR-2024-273, Oct 22 2024)
+//   https://www.irs.gov/pub/irs-drop/rp-24-40.pdf
+// SALT: OBBBA § 70201 — raises cap to $40k/$20k MFS for 2025, 30% phase-down
+//   above $500k/$250k MAGI; floor $10k/$5k MFS; 1% annual growth; reverts 2030
+// AMT:  IRS Rev. Proc. 2024-40 §§ 3.19–3.20; IRC § 55(d)
+//   phaseout rate 25% (unchanged pre-OBBBA); threshold26 per § 55(b)(1)(B)
+// PMI:  OBBBA § 70203 — deduction not available in 2025 (effective year 2026)
 const PARAMS_2025: TaxParams = {
   year: 2025,
   brackets: {
@@ -169,16 +175,81 @@ const PARAMS_2025: TaxParams = {
 };
 
 // ─── 2026 Parameters ──────────────────────────────────────────────────────────
-// SALT: OBBBA § 70201 — 1% growth applied to 2025 base caps and thresholds
-// PMI:  OBBBA § 70203 — deduction reinstated; $100k/$50k MFS full limit,
-//       $110k/$55k MFS phase-out limit (linear phase-down between limits)
-// Brackets/std deduction: carry 2025 values as placeholder until IRS publishes
-//   Rev. Proc. for 2026 (update when available)
+// Brackets & std deduction: IRS Rev. Proc. 2025-32 (IR-2025-103, Oct 9 2025)
+//   https://www.irs.gov/pub/irs-drop/rp-25-32.pdf
+//   OBBBA applied a 4% inflation adjustment to the 10%/12% brackets and 2.3%
+//   to the 22%–37% brackets (Tax Foundation: taxfoundation.org/data/all/federal/2026-tax-brackets/)
+//   MFS brackets are exactly half of MFJ per IRC § 1(d)
+// SALT: OBBBA § 70201 — 1% growth from 2025 base ($40k → $40,400; $500k → $505k threshold)
+// AMT:  Rev. Proc. 2025-32; OBBBA amended IRC § 55(d)(3):
+//   - Phaseout thresholds reset to 2018-era levels ($500k single, $1M MFJ)
+//   - Phaseout rate raised from 25% to 50% per dollar above threshold
+//   - 28% rate threshold: $244,500 (all filers except MFS); MFS: $122,250
+// PMI:  OBBBA § 70203 — reinstated effective 2026; AGI phase-out per IRC § 163(h)(3)(E):
+//   full deduction ≤ $100k AGI ($50k MFS); zero deduction ≥ $110k ($55k MFS)
 const PARAMS_2026: TaxParams = {
   year: 2026,
-  brackets: PARAMS_2025.brackets, // update when IRS publishes 2026 adjustments
-  standardDeduction: PARAMS_2025.standardDeduction,
+  brackets: {
+    // Rev. Proc. 2025-32, Table 1 (single/MFJ/HoH published; MFS = half of MFJ per IRC § 1(d))
+    single: [
+      { upTo: 12_400,  rate: 0.10 },
+      { upTo: 50_400,  rate: 0.12 },
+      { upTo: 105_700, rate: 0.22 },
+      { upTo: 201_775, rate: 0.24 },
+      { upTo: 256_225, rate: 0.32 },
+      { upTo: 640_600, rate: 0.35 },
+      { upTo: Infinity, rate: 0.37 },
+    ],
+    married_filing_separately: [
+      // Exactly half of MFJ per IRC § 1(d); 35% breakpoint = $768,700 / 2
+      { upTo: 12_400,  rate: 0.10 },
+      { upTo: 50_400,  rate: 0.12 },
+      { upTo: 105_700, rate: 0.22 },
+      { upTo: 201_775, rate: 0.24 },
+      { upTo: 256_225, rate: 0.32 },
+      { upTo: 384_350, rate: 0.35 },
+      { upTo: Infinity, rate: 0.37 },
+    ],
+    married_filing_jointly: [
+      { upTo: 24_800,  rate: 0.10 },
+      { upTo: 100_800, rate: 0.12 },
+      { upTo: 211_400, rate: 0.22 },
+      { upTo: 403_550, rate: 0.24 },
+      { upTo: 512_450, rate: 0.32 },
+      { upTo: 768_700, rate: 0.35 },
+      { upTo: Infinity, rate: 0.37 },
+    ],
+    surviving_spouse: [
+      // Same as MFJ per IRC § 1(a)
+      { upTo: 24_800,  rate: 0.10 },
+      { upTo: 100_800, rate: 0.12 },
+      { upTo: 211_400, rate: 0.22 },
+      { upTo: 403_550, rate: 0.24 },
+      { upTo: 512_450, rate: 0.32 },
+      { upTo: 768_700, rate: 0.35 },
+      { upTo: Infinity, rate: 0.37 },
+    ],
+    head_of_household: [
+      { upTo: 17_700,  rate: 0.10 },
+      { upTo: 67_450,  rate: 0.12 },
+      { upTo: 105_700, rate: 0.22 },
+      { upTo: 201_775, rate: 0.24 },
+      { upTo: 256_200, rate: 0.32 },
+      { upTo: 640_600, rate: 0.35 },
+      { upTo: Infinity, rate: 0.37 },
+    ],
+  },
+  standardDeduction: {
+    // Rev. Proc. 2025-32
+    single:                    16_100,
+    married_filing_jointly:    32_200,
+    surviving_spouse:          32_200,
+    married_filing_separately: 16_100,
+    head_of_household:         24_150,
+  },
   salt: {
+    // OBBBA § 70201: 1% annual growth from 2025 base ($40,000 → $40,400)
+    // and threshold ($500,000 → $505,000); floor and phase-down rate unchanged
     baseCap:   { single: 40_400, head_of_household: 40_400, married_filing_jointly: 40_400, surviving_spouse: 40_400, married_filing_separately: 20_200 },
     floor:     { single: 10_000, head_of_household: 10_000, married_filing_jointly: 10_000, surviving_spouse: 10_000, married_filing_separately: 5_000 },
     threshold: { single: 505_000, head_of_household: 505_000, married_filing_jointly: 505_000, surviving_spouse: 505_000, married_filing_separately: 252_500 },
@@ -186,14 +257,25 @@ const PARAMS_2026: TaxParams = {
     annualGrowthRate: 0.01,
     reversionYear: 2030,
   },
-  amt: PARAMS_2025.amt, // update when IRS publishes 2026 adjustments
+  amt: {
+    // Rev. Proc. 2025-32; OBBBA amended IRC § 55(d)
+    // Exemptions inflation-adjusted; phaseout thresholds reset to 2018 levels;
+    // phaseout rate increased from 25% to 50% per dollar of excess AMTI
+    exemption:    { single: 90_100, married_filing_jointly: 140_200, surviving_spouse: 140_200, married_filing_separately: 70_100, head_of_household: 90_100 },
+    phaseOutStart:{ single: 500_000, married_filing_jointly: 1_000_000, surviving_spouse: 1_000_000, married_filing_separately: 500_000, head_of_household: 500_000 },
+    phaseOutRate: 0.50,
+    threshold26:  { single: 244_500, married_filing_jointly: 244_500, surviving_spouse: 244_500, married_filing_separately: 122_250, head_of_household: 244_500 },
+    rates: { low: 0.26, high: 0.28 },
+  },
   pmi: {
+    // OBBBA § 70203 reinstated IRC § 163(h)(3)(E); Rev. Proc. 2025-32
+    // These AGI thresholds are statutory (not inflation-indexed in OBBBA text)
     fullLimit:    { single: 100_000, head_of_household: 100_000, married_filing_jointly: 100_000, surviving_spouse: 100_000, married_filing_separately: 50_000 },
     phaseoutLimit:{ single: 110_000, head_of_household: 110_000, married_filing_jointly: 110_000, surviving_spouse: 110_000, married_filing_separately: 55_000 },
     effectiveYear: 2026,
   },
   mortgageInterest: { limit: 750_000, limitMFS: 375_000 },
-  asOfLabel: "Tax parameters as of 2026 (OBBBA §§ 70201, 70203; IRS 2026 adjustments pending)",
+  asOfLabel: "Tax parameters as of 2026 (IRS Rev. Proc. 2025-32; IR-2025-103, Oct 9 2025; OBBBA §§ 70201, 70203)",
 };
 
 // ─── Registry & accessor ─────────────────────────────────────────────────────

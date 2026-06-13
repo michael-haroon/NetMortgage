@@ -1,18 +1,29 @@
 "use client";
 
+import { useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 
+const CALC_ITEMS = [
+  { href: "/calculator", label: "Net Mortgage Payment Calculator" },
+  { href: "/calculator/NetMortgage-refinance", label: "Refinance Calculator" },
+];
+
 const NAV_LINKS = [
-  { href: "/calculator", label: "Calculators" },
-  { href: "/about",      label: "About" },
-  { href: "/contact",    label: "Contact" },
-  { href: "/privacy",    label: "Privacy" },
+  { href: "/about",    label: "About" },
+  { href: "/contact",  label: "Contact" },
+  { href: "/privacy",  label: "Privacy" },
 ];
 
 export default function NavBar() {
   const router   = useRouter();
   const pathname = usePathname();
+  const [calcOpen, setCalcOpen] = useState(false);
+
+  const allMobileLinks = [
+    ...CALC_ITEMS,
+    ...NAV_LINKS,
+  ];
 
   return (
     <div style={{
@@ -40,6 +51,72 @@ export default function NavBar() {
 
       {/* Desktop links */}
       <nav className="nav-desktop-row" style={{ display: "flex", gap: "1.75rem", alignItems: "center", flexShrink: 0 }}>
+        {/* Calculators dropdown */}
+        <div
+          style={{ position: "relative" }}
+          onMouseEnter={() => setCalcOpen(true)}
+          onMouseLeave={() => setCalcOpen(false)}
+        >
+          <button
+            className="nav-link"
+            style={{ background: "none", border: "none", cursor: "pointer", padding: 0, display: "flex", alignItems: "center", gap: "0.3rem" }}
+            onClick={() => setCalcOpen(v => !v)}
+          >
+            Calculators
+            <svg width="10" height="6" viewBox="0 0 10 6" fill="none" style={{ marginTop: "1px", transition: "transform 0.15s", transform: calcOpen ? "rotate(180deg)" : "none" }}>
+              <path d="M1 1l4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
+          </button>
+
+          {calcOpen && (
+            <div style={{
+              position: "absolute",
+              top: "100%",
+              left: "50%",
+              transform: "translateX(-50%)",
+              paddingTop: "0.5rem",
+              minWidth: "280px",
+              zIndex: 50,
+            }}>
+              <div style={{
+                background: "var(--bg-card)",
+                border: "1px solid var(--border-strong)",
+                borderRadius: "0.5rem",
+                padding: "0.375rem",
+                boxShadow: "0 8px 24px rgba(0,0,0,0.5)",
+              }}>
+                {CALC_ITEMS.map(({ href, label }) => (
+                  <Link
+                    key={href}
+                    href={href}
+                    onClick={() => setCalcOpen(false)}
+                    style={{
+                      display: "block",
+                      padding: "0.5rem 0.75rem",
+                      fontSize: "0.8125rem",
+                      fontWeight: 500,
+                      color: "var(--text-secondary)",
+                      textDecoration: "none",
+                      borderRadius: "0.375rem",
+                      transition: "background 0.12s, color 0.12s",
+                    }}
+                    onMouseEnter={e => {
+                      (e.currentTarget as HTMLAnchorElement).style.background = "var(--bg-card-2)";
+                      (e.currentTarget as HTMLAnchorElement).style.color = "var(--text-primary)";
+                    }}
+                    onMouseLeave={e => {
+                      (e.currentTarget as HTMLAnchorElement).style.background = "transparent";
+                      (e.currentTarget as HTMLAnchorElement).style.color = "var(--text-secondary)";
+                    }}
+                  >
+                    {label}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
         {NAV_LINKS.map(({ href, label }) => (
           <Link key={href} href={href} className="nav-link">{label}</Link>
         ))}
@@ -53,6 +130,11 @@ export default function NavBar() {
         aria-label="Navigation"
       >
         <option value="" disabled>Navigate…</option>
+        <optgroup label="Calculators">
+          {CALC_ITEMS.map(({ href, label }) => (
+            <option key={href} value={href}>{label}</option>
+          ))}
+        </optgroup>
         {NAV_LINKS.map(({ href, label }) => (
           <option key={href} value={href}>{label}</option>
         ))}
