@@ -307,15 +307,7 @@ export default function MethodologyPage() {
         <SectionLabel>Federal Tax Parameters</SectionLabel>
         <SectionTitle>IRS revenue procedures &amp; enacted legislation</SectionTitle>
         <p style={{ fontSize: "0.875rem", color: "var(--text-secondary)", lineHeight: 1.75, marginBottom: "1.75rem" }}>
-          Federal parameters live in{" "}
-          <code style={{ fontSize: "0.8rem", background: "var(--bg-card-2)", padding: "0.1rem 0.35rem", borderRadius: "4px", color: "var(--accent)" }}>
-            src/lib/federal-tax-parameters.ts
-          </code>
-          {" "}— a single registry keyed by tax year. The calculator calls{" "}
-          <code style={{ fontSize: "0.8rem", background: "var(--bg-card-2)", padding: "0.1rem 0.35rem", borderRadius: "4px", color: "var(--accent)" }}>
-            getTaxParams(year)
-          </code>{" "}
-          on every keystroke, so switching the tax year dropdown instantly picks up the correct set.
+          Federal parameters live in in our backend, but our methodologies are displayed below.
         </p>
 
         <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
