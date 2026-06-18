@@ -319,8 +319,7 @@ export default function RefinanceCalculatorClient() {
         !!tax.itemizeFlag &&
         tax.fedTaxableIncome !== null &&
         tax.agi !== null &&
-        tax.stateLocalIncomeTax !== null &&
-        tax.statePersonalPropTax !== null &&
+        (tax.itemizeFlag === "YES" || (tax.stateLocalIncomeTax !== null && tax.statePersonalPropTax !== null)) &&
         (tax.itemizeFlag !== "YES" || !!tax.amtFlag) &&
         (tax.amtFlag !== "YES" || tax.amtIncome !== null);
 
@@ -929,17 +928,9 @@ export default function RefinanceCalculatorClient() {
                           <TooltipLabel label="AMT Income (AMTI)" tip="Form 6251, Line 4." htmlFor="amtIncome" required />
                           <CurrencyInput id="amtIncome" name="amtIncome" value={tax.amtIncome} onChange={v => patchTax({ amtIncome: v })} />
                         </div>
-                        <div style={{ marginBottom: "0.5rem" }}>
+                        <div>
                           <TooltipLabel label="Federal Taxable Income" tip="Form 1040, Line 15." htmlFor="fedTaxable" required />
                           <CurrencyInput id="fedTaxable" name="fedTaxable" value={tax.fedTaxableIncome} onChange={v => patchTax({ fedTaxableIncome: v })} />
-                        </div>
-                        <div style={{ marginBottom: "0.5rem" }}>
-                          <TooltipLabel label="State & Local Income Tax Paid" tip="Schedule A, Line 5a." htmlFor="stateIncTax" required />
-                          <CurrencyInput id="stateIncTax" name="stateIncTax" value={tax.stateLocalIncomeTax} onChange={v => patchTax({ stateLocalIncomeTax: v })} />
-                        </div>
-                        <div>
-                          <TooltipLabel label="State Personal Property Tax Paid" tip="Schedule A, Line 5c." htmlFor="statePropTax" required />
-                          <CurrencyInput id="statePropTax" name="statePropTax" value={tax.statePersonalPropTax} onChange={v => patchTax({ statePersonalPropTax: v })} />
                         </div>
                       </div>
                     )}
@@ -950,17 +941,9 @@ export default function RefinanceCalculatorClient() {
                           <TooltipLabel label="Adjusted Gross Income (AGI)" tip="Form 1040, Line 11." htmlFor="agi2" required />
                           <CurrencyInput id="agi2" name="agi2" value={tax.agi} onChange={v => patchTax({ agi: v })} />
                         </div>
-                        <div style={{ marginBottom: "0.5rem" }}>
+                        <div>
                           <TooltipLabel label="Federal Taxable Income" tip="Form 1040, Line 15." htmlFor="fedTaxable2" required />
                           <CurrencyInput id="fedTaxable2" name="fedTaxable2" value={tax.fedTaxableIncome} onChange={v => patchTax({ fedTaxableIncome: v })} />
-                        </div>
-                        <div style={{ marginBottom: "0.5rem" }}>
-                          <TooltipLabel label="State & Local Income Tax Paid" tip="Schedule A, Line 5a." htmlFor="stateIncTax2" required />
-                          <CurrencyInput id="stateIncTax2" name="stateIncTax2" value={tax.stateLocalIncomeTax} onChange={v => patchTax({ stateLocalIncomeTax: v })} />
-                        </div>
-                        <div>
-                          <TooltipLabel label="State Personal Property Tax Paid" tip="Schedule A, Line 5c." htmlFor="statePropTax2" required />
-                          <CurrencyInput id="statePropTax2" name="statePropTax2" value={tax.statePersonalPropTax} onChange={v => patchTax({ statePersonalPropTax: v })} />
                         </div>
                       </div>
                     )}
