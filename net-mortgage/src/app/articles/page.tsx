@@ -42,16 +42,7 @@ export default function ArticlesPage() {
             href={href}
             style={{ textDecoration: "none" }}
           >
-            <div style={{
-              background: "var(--bg-card)",
-              border: "1px solid var(--border)",
-              borderRadius: "12px",
-              padding: "1.5rem",
-              transition: "border-color 0.15s",
-            }}
-              onMouseEnter={e => (e.currentTarget.style.borderColor = "var(--border-accent)")}
-              onMouseLeave={e => (e.currentTarget.style.borderColor = "var(--border)")}
-            >
+            <div className="article-card">
               <div style={{ display: "flex", alignItems: "center", gap: "0.625rem", marginBottom: "0.625rem" }}>
                 <span style={{
                   fontSize: "0.65rem", fontWeight: 600, letterSpacing: "0.08em",

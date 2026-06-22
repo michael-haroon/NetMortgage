@@ -338,3 +338,13 @@ body { overflow-x: hidden; }
 ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.18); }
 
 ::selection { background: rgba(200,168,75,0.22); color: var(--text-primary); }
+
+/* ── Article card ───────────────────────────────────────────────────────────── */
+.article-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.5rem;
+  transition: border-color 0.15s;
+}
+.article-card:hover { border-color: var(--border-accent); }
