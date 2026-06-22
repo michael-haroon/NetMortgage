@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Terms of Use — NetMortgage" };
+export const metadata: Metadata = { title: "Terms of Use — FinVISTA" };
 
 function ProseSection({ children }: { children: React.ReactNode }) {
   return (

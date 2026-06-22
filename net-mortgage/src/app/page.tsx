@@ -59,20 +59,6 @@ function IconSaltCap() {
   );
 }
 
-function IconPmiAmt() {
-  return (
-    <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" width="20" height="20" aria-hidden>
-      {/* Shield */}
-      <path d="M16 4L6 8V16C6 21.523 10.477 27 16 28C21.523 27 26 21.523 26 16V8L16 4Z"
-        stroke="var(--accent)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-      {/* AMT calculation lines inside shield */}
-      <line x1="11" y1="15" x2="15" y2="19" stroke="var(--accent)" strokeWidth="1.25" strokeLinecap="round"/>
-      <line x1="15" y1="19" x2="21" y2="12" stroke="var(--accent)" strokeWidth="1.25" strokeLinecap="round"/>
-      {/* Dot at check start */}
-      <circle cx="11" cy="15" r="1" fill="var(--accent)"/>
-    </svg>
-  );
-}
 
 function IconRentVsBuy() {
   return (
@@ -340,7 +326,7 @@ export default function LandingPage() {
                 letterSpacing: "0.1em",
                 textTransform: "uppercase",
                 color: "var(--accent)",
-              }}>OBBBA 2025 Tax Rules Applied</span>
+              }}>Financial Clarity for Everyday Decisions</span>
             </div>
 
             <h1
@@ -355,9 +341,9 @@ export default function LandingPage() {
                 marginBottom: "1.5rem",
               }}
             >
-              What is your home
+              Make informed
               <br />
-              <em style={{ color: "var(--accent)", fontStyle: "italic" }}>actually</em> costing you?
+              <em style={{ color: "var(--accent)", fontStyle: "italic" }}>financial decisions</em>
             </h1>
 
             <p
@@ -370,9 +356,8 @@ export default function LandingPage() {
                 marginBottom: "2.25rem",
               }}
             >
-              Most mortgage calculators ignore your tax savings. Ours doesn&apos;t.
-              Enter your tax return numbers and loan details to see your real net
-              monthly cost after federal and state deductions.
+              FinVISTA provides tax-informed financial calculators and plain-language
+              articles built for everyday individuals &mdash; no finance degree required.
             </p>
 
             <div
@@ -380,7 +365,7 @@ export default function LandingPage() {
               style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}
             >
               <Link href="/calculator" className="btn-primary">
-                Calculate My Net Payment &rarr;
+                Explore Our Calculators &rarr;
               </Link>
               <Link href="#how" className="btn-ghost">
                 How it works
@@ -397,9 +382,9 @@ export default function LandingPage() {
               }}
             >
               {[
-                ["Federal + State", "Tax savings computed"],
-                ["SALT $40k cap", "OBBBA 2025"],
-                ["PMI deduction", "Reinstated 2026+"],
+                ["Free to use", "No sign-up required"],
+                ["Tax-informed", "Federal + all 50 states"],
+                ["Always private", "Data stays in your browser"],
               ].map(([label, sub]) => (
                 <div key={label}>
                   <p style={{ fontSize: "0.875rem", fontWeight: 600, color: "var(--text-primary)" }}>{label}</p>
@@ -420,67 +405,78 @@ export default function LandingPage() {
               boxShadow: "0 32px 80px rgba(0,0,0,0.5)",
             }}
           >
-            <p style={{
-              fontSize: "0.7rem",
-              fontWeight: 600,
-              letterSpacing: "0.1em",
-              textTransform: "uppercase",
-              color: "var(--text-muted)",
-              marginBottom: "1.25rem",
-            }}>Example — $600k loan &middot; 6.75% &middot; MFJ &middot; CA</p>
-
-            <div style={{ marginBottom: "1.5rem" }}>
-              <p style={{ fontSize: "0.8125rem", color: "var(--text-secondary)", marginBottom: "0.25rem" }}>True monthly housing cost</p>
-              <p style={{
+            <p style={{ marginBottom: "1.25rem" }}>
+              <span style={{
                 fontFamily: "'Cormorant Garamond', Georgia, serif",
-                fontSize: "3.5rem",
+                fontSize: "1.25rem",
+                fontWeight: 600,
+                color: "var(--accent)",
+                letterSpacing: "0.02em",
+                display: "block",
+                marginBottom: "0.2rem",
+              }}>First Home Buyer Calculator</span>
+              <span style={{
+                fontSize: "0.72rem",
                 fontWeight: 500,
-                color: "var(--text-primary)",
-                lineHeight: 1,
-              }}>$3,821<span style={{ fontSize: "1.5rem", color: "var(--text-muted)" }}>/mo</span></p>
-              <p style={{ fontSize: "0.75rem", color: "var(--green)", marginTop: "0.25rem" }}>&darr; $1,204/mo savings vs. gross payment</p>
-            </div>
+                letterSpacing: "0.08em",
+                textTransform: "uppercase",
+                color: "var(--text-muted)",
+              }}>$600k home &middot; 6.75% &middot; MFJ &middot; CA</span>
+            </p>
 
             {[
-              ["Principal & Interest", "$3,894"],
-              ["Property Tax", "$625"],
-              ["PMI", "$150"],
-              ["Home Insurance", "$183"],
-              ["Total before tax", "$4,852"],
-              ["Federal tax savings", "&minus;$671"],
-              ["State tax savings", "&minus;$360"],
-            ].map(([label, val], i) => {
-              const isSubtotal = label === "Total before tax";
-              const isSaving = label.includes("savings");
-              const isLast = i === 6;
-              return (
-                <div
-                  key={label}
+              ["Principal & Interest", "$3,894", false, false],
+              ["Property Tax", "$625", false, false],
+              ["PMI", "$150", false, false],
+              ["Home Insurance", "$183", false, false],
+              ["Total before tax savings", "$4,852", true, false],
+              ["Tax savings (federal + state)", "&minus;$1,031", false, true],
+            ].map(([label, val, isSubtotal, isSaving]) => (
+              <div
+                key={String(label)}
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  padding: isSubtotal ? "0.6rem 0.5rem" : "0.45rem 0",
+                  borderTop: isSubtotal ? "1px solid var(--border)" : undefined,
+                  borderBottom: "1px solid var(--border)",
+                  background: isSubtotal ? "var(--bg-input)" : undefined,
+                  marginTop: isSubtotal ? "0.25rem" : undefined,
+                }}
+              >
+                <span style={{ fontSize: "0.8125rem", color: isSubtotal ? "var(--text-primary)" : "var(--text-secondary)", fontWeight: isSubtotal ? 600 : 400 }}>
+                  {label}
+                </span>
+                <span
                   style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    padding: "0.45rem 0",
-                    borderTop: isSubtotal ? "1px solid var(--border)" : undefined,
-                    marginTop: isSubtotal ? "0.25rem" : undefined,
-                    borderBottom: isLast ? "1px solid var(--border)" : undefined,
-                    paddingBottom: isLast ? "0.75rem" : undefined,
+                    fontSize: "0.8125rem",
+                    fontWeight: isSubtotal ? 700 : 500,
+                    color: isSaving ? "var(--green)" : "var(--text-primary)",
                   }}
-                >
-                  <span style={{ fontSize: "0.8125rem", color: "var(--text-secondary)" }}>
-                    {label}
-                  </span>
-                  <span
-                    style={{
-                      fontSize: "0.8125rem",
-                      fontWeight: isSubtotal ? 600 : 500,
-                      color: isSaving ? "var(--green)" : "var(--text-primary)",
-                    }}
-                    dangerouslySetInnerHTML={{ __html: val }}
-                  />
-                </div>
-              );
-            })}
+                  dangerouslySetInnerHTML={{ __html: String(val) }}
+                />
+              </div>
+            ))}
+
+            <div style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              padding: "0.875rem 0.5rem",
+              marginTop: "0.25rem",
+              background: "var(--accent-dim)",
+              border: "1px solid var(--border-accent)",
+              borderRadius: "8px",
+            }}>
+              <span style={{ fontSize: "0.875rem", color: "var(--accent)", fontWeight: 700 }}>
+                Net Mortgage Payment (after tax savings)
+              </span>
+              <span style={{ fontSize: "1.125rem", fontWeight: 700, color: "var(--accent)" }}>
+                $3,821<span style={{ fontSize: "0.85rem", fontWeight: 400, color: "var(--text-muted)" }}>/mo</span>
+              </span>
+            </div>
+            <p style={{ fontSize: "0.72rem", color: "var(--green)", marginTop: "0.5rem", textAlign: "right" }}>&darr; $1,031/mo in tax savings</p>
           </div>
         </div>
       </section>
@@ -491,18 +487,18 @@ export default function LandingPage() {
           <div className="features-grid" style={{ borderLeft: "1px solid var(--border)" }}>
             <FeatureCell
               icon={<IconMortgageInterest />}
-              title="Mortgage Interest Deduction"
-              body="Deductible on the first $750k of acquisition debt. We compute Year-1 interest precisely from your loan amount, rate, and term."
+              title="Calculators Built for Real Life"
+              body="Our tools go beyond simple estimates — they factor in your actual tax situation, filing status, and current tax law to show real numbers."
+            />
+            <FeatureCell
+              icon={<IconGuides />}
+              title="Plain-Language Articles"
+              body="Complex financial and tax topics explained without the jargon. Build the intuition to ask better questions and make better decisions."
             />
             <FeatureCell
               icon={<IconSaltCap />}
-              title="SALT Cap — OBBBA 2025"
-              body="The One Big Beautiful Bill raised SALT to $40k with a 30% phase-down above $500k MAGI. We apply the exact statutory formula."
-            />
-            <FeatureCell
-              icon={<IconPmiAmt />}
-              title="PMI & AMT Aware"
-              body="PMI deduction reinstated for 2026+ under OBBBA. AMT is computed before and after the purchase so you see the true marginal picture."
+              title="Always Current Tax Law"
+              body="We keep our calculators up to date with the latest federal and state tax rules — including OBBBA 2025 changes like the new SALT cap."
             />
           </div>
         </div>
@@ -538,7 +534,7 @@ export default function LandingPage() {
               Results update live as you type &mdash; no submit button needed.
             </p>
             <Link href="/calculator" className="btn-primary" style={{ display: "inline-block" }}>
-              Open Calculator &rarr;
+              Explore Calculators &rarr;
             </Link>
           </div>
 
@@ -546,18 +542,18 @@ export default function LandingPage() {
             {[
               {
                 n: "01",
-                title: "Enter your tax information",
-                desc: "Filing status, AGI, taxable income, and prior-year SALT — pulled directly from your 1040 and Schedule A.",
+                title: "Pick a calculator or article",
+                desc: "Browse tools and guides covering mortgages, taxes, and personal finance — built for real situations, not textbook examples.",
               },
               {
                 n: "02",
-                title: "Enter your loan details",
-                desc: "Loan amount, interest rate, term, PMI, and monthly property tax for the home you're considering.",
+                title: "Enter your numbers",
+                desc: "Answer a handful of straightforward questions. Our calculators pull directly from the same lines on your tax return you already have.",
               },
               {
                 n: "03",
-                title: "See your true net cost instantly",
-                desc: "Federal and state tax savings are applied automatically. Every result shows the tax year and rules in effect.",
+                title: "Get an instant, tax-informed answer",
+                desc: "Federal and state rules are applied automatically. See what your financial decision actually costs — or saves — after taxes.",
               },
             ].map(({ n, title, desc }, i) => (
               <div
@@ -674,7 +670,7 @@ export default function LandingPage() {
             lineHeight: 1.18,
             marginBottom: "1rem",
           }}>
-            Know your number<br />before you sign.
+            Better information.<br />Better decisions.
           </h2>
           <p style={{
             fontSize: "0.9375rem",
@@ -687,7 +683,7 @@ export default function LandingPage() {
             Free, no sign-up required. Your data never leaves your browser.
           </p>
           <Link href="/calculator" className="btn-primary">
-            Open the Calculator &rarr;
+            Explore Our Calculators &rarr;
           </Link>
         </div>
       </section>

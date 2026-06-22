@@ -572,7 +572,7 @@ function CalculatorClientCurrent() {
   return (
     <div className="max-w-6xl mx-auto px-4 py-8">
       <div className="mb-6">
-        <h1 style={{ fontFamily: "'Cormorant Garamond', Georgia, serif", fontSize: "2.25rem", fontWeight: 500, color: "var(--text-primary)", lineHeight: 1.15 }}>Current Homeowner — Net Mortgage</h1>
+        <h1 style={{ fontFamily: "'Cormorant Garamond', Georgia, serif", fontSize: "2.25rem", fontWeight: 500, color: "var(--text-primary)", lineHeight: 1.15 }}>Current Homeowner Not Planning to Buy — Net Mortgage</h1>
         <p style={{ fontSize: "0.875rem", color: "var(--text-secondary)" }}>Federal &amp; state tax savings included — results update as you type</p>
       </div>
 

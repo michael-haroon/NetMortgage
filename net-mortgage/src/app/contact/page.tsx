@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import ContactForm from "./ContactForm";
 
 export const metadata: Metadata = {
-  title: "Contact — NetMortgage",
-  description: "Get in touch with the NetMortgage team.",
+  title: "Contact — FinVISTA",
+  description: "Get in touch with the FinVISTA team.",
 };
 
 export default function ContactPage() {

@@ -9,6 +9,10 @@ const CALC_ITEMS = [
   { href: "/calculator/NetMortgage-refinance", label: "Refinance Calculator" },
 ];
 
+const ARTICLE_ITEMS = [
+  { href: "/articles/net-mortgage-payment-explained", label: "Net Mortgage Payment Explained" },
+];
+
 const NAV_LINKS = [
   { href: "/about",    label: "About" },
   { href: "/contact",  label: "Contact" },
@@ -19,9 +23,11 @@ export default function NavBar() {
   const router   = useRouter();
   const pathname = usePathname();
   const [calcOpen, setCalcOpen] = useState(false);
+  const [articlesOpen, setArticlesOpen] = useState(false);
 
   const allMobileLinks = [
     ...CALC_ITEMS,
+    ...ARTICLE_ITEMS,
     ...NAV_LINKS,
   ];
 
@@ -45,7 +51,7 @@ export default function NavBar() {
           letterSpacing: "0.01em",
           whiteSpace: "nowrap",
         }}>
-          Net<span style={{ color: "var(--accent)" }}>Mortgage</span>
+          Fin<span style={{ color: "var(--accent)" }}>VISTA</span>
         </span>
       </Link>
 
@@ -117,6 +123,72 @@ export default function NavBar() {
           )}
         </div>
 
+        {/* Articles dropdown */}
+        <div
+          style={{ position: "relative" }}
+          onMouseEnter={() => setArticlesOpen(true)}
+          onMouseLeave={() => setArticlesOpen(false)}
+        >
+          <button
+            className="nav-link"
+            style={{ background: "none", border: "none", cursor: "pointer", padding: 0, display: "flex", alignItems: "center", gap: "0.3rem" }}
+            onClick={() => setArticlesOpen(v => !v)}
+          >
+            Articles
+            <svg width="10" height="6" viewBox="0 0 10 6" fill="none" style={{ marginTop: "1px", transition: "transform 0.15s", transform: articlesOpen ? "rotate(180deg)" : "none" }}>
+              <path d="M1 1l4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
+          </button>
+
+          {articlesOpen && (
+            <div style={{
+              position: "absolute",
+              top: "100%",
+              left: "50%",
+              transform: "translateX(-50%)",
+              paddingTop: "0.5rem",
+              minWidth: "280px",
+              zIndex: 50,
+            }}>
+              <div style={{
+                background: "var(--bg-card)",
+                border: "1px solid var(--border-strong)",
+                borderRadius: "0.5rem",
+                padding: "0.375rem",
+                boxShadow: "0 8px 24px rgba(0,0,0,0.5)",
+              }}>
+                {ARTICLE_ITEMS.map(({ href, label }) => (
+                  <Link
+                    key={href}
+                    href={href}
+                    onClick={() => setArticlesOpen(false)}
+                    style={{
+                      display: "block",
+                      padding: "0.5rem 0.75rem",
+                      fontSize: "0.8125rem",
+                      fontWeight: 500,
+                      color: "var(--text-secondary)",
+                      textDecoration: "none",
+                      borderRadius: "0.375rem",
+                      transition: "background 0.12s, color 0.12s",
+                    }}
+                    onMouseEnter={e => {
+                      (e.currentTarget as HTMLAnchorElement).style.background = "var(--bg-card-2)";
+                      (e.currentTarget as HTMLAnchorElement).style.color = "var(--text-primary)";
+                    }}
+                    onMouseLeave={e => {
+                      (e.currentTarget as HTMLAnchorElement).style.background = "transparent";
+                      (e.currentTarget as HTMLAnchorElement).style.color = "var(--text-secondary)";
+                    }}
+                  >
+                    {label}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
         {NAV_LINKS.map(({ href, label }) => (
           <Link key={href} href={href} className="nav-link">{label}</Link>
         ))}
@@ -132,6 +204,11 @@ export default function NavBar() {
         <option value="" disabled>Navigate…</option>
         <optgroup label="Calculators">
           {CALC_ITEMS.map(({ href, label }) => (
+            <option key={href} value={href}>{label}</option>
+          ))}
+        </optgroup>
+        <optgroup label="Articles">
+          {ARTICLE_ITEMS.map(({ href, label }) => (
             <option key={href} value={href}>{label}</option>
           ))}
         </optgroup>

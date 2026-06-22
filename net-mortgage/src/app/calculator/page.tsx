@@ -2,28 +2,28 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Net Mortgage Payment Calculators — NetMortgage",
+  title: "Net Mortgage Payment Calculators — FinVISTA",
   description: "Choose the calculator that matches your homeownership situation.",
 };
 
 const CALCULATORS = [
   {
     href: "/calculator/NetMortgage-firstHome",
-    title: "First Home Buyer",
+    title: "First Home Prospective Buyer",
     description:
-      "Select this calculator if you currently do not own a home and are looking to buy a new home. Calculator estimates your income tax savings realized by buying the new home.",
+      "Use this calculator if you currently do not own a home and are looking to buy your first (or only) home. Calculator estimates your income tax savings realized by buying the new home.",
   },
   {
     href: "/calculator/NetMortgage-secondHome",
-    title: "Second Home Buyer",
+    title: "Second Home Prospective Buyer",
     description:
-      "Select this calculator if you already own a home and are looking to buy a second home (while keeping the first as a personal primary/second home). Calculator estimates your income tax savings realized by buying the second home.",
+      "Use this calculator if you already own a home and are looking to buy a second home while keeping your current home (as either a primary or a second home). Calculator estimates your income tax savings realized by buying the second home.",
   },
   {
     href: "/calculator/NetMortgage-current",
-    title: "Current Homeowner",
+    title: "Current Homeowner Not Planning to Buy",
     description:
-      "Select this calculator if you already own a home (or two) and want to estimate your income tax savings realized by owning the home(s).",
+      "Use this calculator if you already own one or two homes and want to estimate income tax savings realized by owning this/these home(s).",
   },
 ];
 

@@ -4,7 +4,7 @@ import Link from "next/link";
 import NavBar from "./NavBar";
 
 export const metadata: Metadata = {
-  title: "NetMortgage — True Cost of Homeownership",
+  title: "FinVISTA — True Cost of Homeownership",
   description:
     "Calculate your true net monthly housing cost after federal and state tax savings — mortgage interest, property tax, and PMI deductions included.",
 };
@@ -51,7 +51,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   fontWeight: 600,
                   color: "var(--text-primary)",
                 }}>
-                  Net<span style={{ color: "var(--accent)" }}>Mortgage</span>
+                  Fin<span style={{ color: "var(--accent)" }}>VISTA</span>
                 </span>
                 <p style={{
                   fontSize: "0.8125rem",
@@ -96,7 +96,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               gap: "0.75rem",
             }}>
               <span style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>
-                &copy; {new Date().getFullYear()} NetMortgage. For informational purposes only — not tax advice.
+                &copy; {new Date().getFullYear()} FinVISTA. For informational purposes only — not tax advice.
               </span>
               <Link href="/about" style={{ fontSize: "0.75rem", color: "var(--text-muted)", textDecoration: "none" }}>About</Link>
               <Link href="/contact" style={{ fontSize: "0.75rem", color: "var(--text-muted)", textDecoration: "none" }}>Contact</Link>
