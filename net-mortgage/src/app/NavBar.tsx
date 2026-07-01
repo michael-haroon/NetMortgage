@@ -5,12 +5,13 @@ import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 
 const CALC_ITEMS = [
-  { href: "/calculator", label: "Net Mortgage Payment Calculator" },
-  { href: "/calculator/NetMortgage-refinance", label: "Refinance Calculator" },
+  { href: "/calculator/NetMortgage", label: "Net Mortgage Calculator" },
+  { href: "/calculator/Refinance", label: "Refinance Calculator" },
 ];
 
 const ARTICLE_ITEMS = [
   { href: "/articles/net-mortgage-payment-explained", label: "Net Mortgage Payment Explained" },
+  { href: "/faq", label: "Calculator FAQ" },
 ];
 
 const NAV_LINKS = [
@@ -25,11 +26,6 @@ export default function NavBar() {
   const [calcOpen, setCalcOpen] = useState(false);
   const [articlesOpen, setArticlesOpen] = useState(false);
 
-  const allMobileLinks = [
-    ...CALC_ITEMS,
-    ...ARTICLE_ITEMS,
-    ...NAV_LINKS,
-  ];
 
   return (
     <div style={{
@@ -118,6 +114,22 @@ export default function NavBar() {
                     {label}
                   </Link>
                 ))}
+                <div style={{ borderTop: "1px solid var(--border)", margin: "0.25rem 0" }} />
+                <Link
+                  href="/calculator"
+                  onClick={() => setCalcOpen(false)}
+                  style={{
+                    display: "block",
+                    padding: "0.5rem 0.75rem",
+                    fontSize: "0.75rem",
+                    fontWeight: 500,
+                    color: "var(--accent)",
+                    textDecoration: "none",
+                    borderRadius: "0.375rem",
+                  }}
+                >
+                  View all calculators →
+                </Link>
               </div>
             </div>
           )}
@@ -203,6 +215,7 @@ export default function NavBar() {
       >
         <option value="" disabled>Navigate…</option>
         <optgroup label="Calculators">
+          <option value="/calculator">View all calculators</option>
           {CALC_ITEMS.map(({ href, label }) => (
             <option key={href} value={href}>{label}</option>
           ))}

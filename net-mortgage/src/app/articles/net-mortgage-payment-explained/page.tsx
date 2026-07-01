@@ -181,7 +181,7 @@ export default function ArticleNetMortgagePayment() {
               Based on this information, the calculators compute the total Net Mortgage Payment for the house of interest, after applying federal and state income tax savings realized from buying the home. They also provide additional useful insights — such as how much of the mortgage interest is deductible, and how much of the property taxes paid are deductible.
             </p>
             <div style={{ marginTop: "0.5rem" }}>
-              <Link href="/calculator" className="btn-primary" style={{ display: "inline-block" }}>
+              <Link href="/calculator/NetMortgage" className="btn-primary" style={{ display: "inline-block" }}>
                 Try the Calculator &rarr;
               </Link>
             </div>

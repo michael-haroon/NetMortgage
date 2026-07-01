@@ -526,7 +526,7 @@ export default function CalculatorClient() {
                       <td style={{ padding: "0.75rem 0.75rem", textAlign: "right", fontWeight: 700, fontSize: "1.125rem", color: "var(--text-primary)" }}>{fmt2(monthlyHousingBeforeTaxSavings)}</td>
                     </tr>
                     <tr style={{ borderBottom: "1px solid var(--border)" }}>
-                      <td style={{ padding: "0.5rem 0", color: "var(--text-secondary)" }}>Tax savings (federal + state)</td>
+                      <td style={{ padding: "0.5rem 0", color: "var(--text-secondary)" }}>Tax savings (federal + state, averaged over Yr 1)</td>
                       <td style={{ padding: "0.5rem 0", textAlign: "right", fontWeight: 600, color: "var(--green)" }}>{fmt2(results.taxSavingsMonthlyYr1)}</td>
                     </tr>
                     <tr style={{ borderTop: "2px solid var(--border-accent)", borderBottom: "2px solid var(--border-accent)", background: "var(--accent-dim)" }}>
@@ -539,7 +539,7 @@ export default function CalculatorClient() {
 
               <div className="grid grid-cols-2 gap-3">
                 <ResultCard label="Annual Tax Savings (Yr 1)" value={fmt(results.taxSavingsAnnualYr1)} highlight="green" />
-                <ResultCard label="Monthly Tax Savings" value={fmt2(results.taxSavingsMonthlyYr1)} highlight="green" />
+                <ResultCard label="Monthly Tax Savings (averaged over Yr 1)" value={fmt2(results.taxSavingsMonthlyYr1)} highlight="green" />
               </div>
 
               {/* Homeowner Deductions */}
