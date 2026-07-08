@@ -8,22 +8,16 @@ export const metadata: Metadata = {
 
 const CALCULATORS = [
   {
-    href: "/calculator/NetMortgage-firstHome",
-    title: "First Home Prospective Buyer",
+    href: "/calculator/NetMortgage",
+    title: "Net Mortgage Payment Calculator",
     description:
-      "Use this calculator if you currently do not own a home and are looking to buy your first (or only) home. Calculator estimates your income tax savings realized by buying the new home.",
+      "Calculate the true net monthly cost of buying a home after federal and state income tax savings. Covers first home buyers, second home buyers, and current homeowners.",
   },
   {
-    href: "/calculator/NetMortgage-secondHome",
-    title: "Second Home Prospective Buyer",
+    href: "/calculator/Refinance",
+    title: "Refinance Calculator",
     description:
-      "Use this calculator if you already own a home and are looking to buy a second home while keeping your current home (as either a primary or a second home). Calculator estimates your income tax savings realized by buying the second home.",
-  },
-  {
-    href: "/calculator/NetMortgage-current",
-    title: "Current Homeowner Not Planning to Buy",
-    description:
-      "Use this calculator if you already own one or two homes and want to estimate income tax savings realized by owning this/these home(s).",
+      "Compare your current mortgage against a potential refinance — side-by-side monthly payments, tax savings, break-even point, and a full amortization schedule through payoff.",
   },
 ];
 
@@ -73,7 +67,6 @@ export default function CalculatorsPage() {
         {CALCULATORS.map(({ href, title, description }) => (
           <Link key={href} href={href} className="calc-card">
             <div style={{ flex: 1, minWidth: 0 }}>
-
               <h2 style={{
                 fontFamily: "'Cormorant Garamond', Georgia, serif",
                 fontSize: "1.375rem",
@@ -88,12 +81,7 @@ export default function CalculatorsPage() {
                 lineHeight: 1.7,
               }}>{description}</p>
             </div>
-            <span style={{
-              fontSize: "1.25rem",
-              color: "var(--accent)",
-              flexShrink: 0,
-              alignSelf: "center",
-            }}>→</span>
+            <span style={{ fontSize: "1.25rem", color: "var(--accent)", flexShrink: 0, alignSelf: "center" }}>→</span>
           </Link>
         ))}
       </div>
