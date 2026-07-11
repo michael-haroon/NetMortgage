@@ -17,6 +17,9 @@ import {
   propTaxDeduction,
   saltCapObbba,
 } from "@/lib/calculations";
+import TaxProfileLoader from "@/components/TaxProfileLoader";
+import MortgageLeadModal from "@/components/MortgageLeadModal";
+import { createClient } from "@/lib/supabase/client";
 import type { FilingStatus, TaxInputs } from "@/types";
 
 // ─── Formatters ───────────────────────────────────────────────────────────────
@@ -194,6 +197,15 @@ export default function CalculatorClientSecondHome() {
   const [openHouse, setOpenHouse] = useState(true);
   const [openLoan, setOpenLoan] = useState(true);
   const [openTax, setOpenTax] = useState(true);
+
+  const [leadModalOpen, setLeadModalOpen] = useState(false);
+  const [userEmail, setUserEmail] = useState<string | null>(null);
+
+  useEffect(() => {
+    createClient().auth.getUser().then(({ data: { user } }) => {
+      setUserEmail(user?.email ?? null);
+    });
+  }, []);
 
   const canCalculate = useCallback((): boolean => {
     if (!tax.fileStatus || !tax.itemizeFlag || !tax.state) return false;
@@ -461,6 +473,7 @@ export default function CalculatorClientSecondHome() {
 
   // ─── Render ─────────────────────────────────────────────────────────────────
   return (
+    <>
     <div className="max-w-6xl mx-auto px-4 py-8">
       <div className="mb-6">
         <h1 style={{ fontFamily: "'Cormorant Garamond', Georgia, serif", fontSize: "2.25rem", fontWeight: 500, color: "var(--text-primary)", lineHeight: 1.15 }}>Second Home Prospective Buyer — Net Mortgage</h1>
@@ -471,6 +484,7 @@ export default function CalculatorClientSecondHome() {
         {/* ══ LEFT: INPUTS ══ */}
         <div className="lg:w-[420px] shrink-0 space-y-0">
           <div style={{ background: "var(--bg-card)", border: "1px solid var(--border)", borderRadius: "12px", padding: "1.5rem" }}>
+            <TaxProfileLoader tax={tax} patchTax={patchTax} />
 
             {/* ── House Info ── */}
             <div>
@@ -981,10 +995,28 @@ export default function CalculatorClientSecondHome() {
               <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", lineHeight: 1.65 }}>
                 Estimates are for Year 1 only. This is not tax advice. Consult a qualified tax professional.
               </p>
+
+              <button
+                type="button"
+                className="btn-primary"
+                onClick={() => setLeadModalOpen(true)}
+                style={{ border: "none", cursor: "pointer", width: "100%" }}
+              >
+                Get Custom Rates
+              </button>
             </div>
           )}
         </div>
       </div>
     </div>
+
+    <MortgageLeadModal
+      open={leadModalOpen}
+      onClose={() => setLeadModalOpen(false)}
+      tax={tax}
+      loan={null}
+      userEmail={userEmail}
+    />
+    </>
   );
 }

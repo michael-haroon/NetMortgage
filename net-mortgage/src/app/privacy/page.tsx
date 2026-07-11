@@ -100,30 +100,71 @@ export default function PrivacyPage() {
 
       <H2>2. Information we collect</H2>
       <P>
-        We currently collect <strong style={{ color: "var(--text-primary)" }}>no personal information</strong>.
-        The calculator runs entirely in your browser. No inputs, outputs, or identifying data are transmitted to our servers.
+        The calculators are free to use without an account. When you use them without signing in,
+        no calculator inputs or outputs are transmitted to our servers.
+      </P>
+      <P>
+        If you create an account, we collect and store the following:
       </P>
       <UL>
         <LI>
+          <strong style={{ color: "var(--text-primary)" }}>Account credentials.</strong>{" "}
+          Your email address and a securely hashed password, managed by Supabase Auth.
+        </LI>
+        <LI>
+          <strong style={{ color: "var(--text-primary)" }}>Saved profile data.</strong>{" "}
+          Tax and loan inputs you choose to save via &ldquo;Save to profile&rdquo; — stored in
+          our database so you can reload them across sessions. You control this data and can
+          overwrite it at any time.
+        </LI>
+        <LI>
+          <strong style={{ color: "var(--text-primary)" }}>Mortgage lead submissions.</strong>{" "}
+          If you submit a request through the &ldquo;Get Custom Rates&rdquo; form, the information
+          you provide (name, contact details, property and loan data) is stored so a mortgage
+          professional can follow up with you.
+        </LI>
+        <LI>
           <strong style={{ color: "var(--text-primary)" }}>Standard server logs.</strong>{" "}
-          Your web host (Vercel) may log basic request metadata (IP, timestamp, path) as part of normal
-          infrastructure operation, subject to their own privacy policy. We do not access or use these logs.
+          Vercel (our host) and Supabase (our database and auth provider) may log basic request
+          metadata as part of normal infrastructure operation, subject to their own privacy policies.
         </LI>
       </UL>
 
-      <H2>3. Security</H2>
+      <H2>3. How we use your data</H2>
       <P>
-        The site is served over HTTPS. Since we do not collect or store personal data at this time,
-        there is no user data at risk.
+        We use account and profile data solely to provide the service — restoring your saved
+        inputs across sessions. We use mortgage lead data solely to connect you with rate
+        information you requested. We do not sell your data, share it with advertisers, or use
+        it for any purpose beyond operating the platform.
       </P>
 
-      <H2>4. Changes</H2>
+      <H2>4. Data retention and deletion</H2>
+      <P>
+        You may delete your saved profile at any time by overwriting it or contacting us. To
+        request full account deletion, use our <A href="/contact">Contact page</A> and we will
+        remove your data within a reasonable time.
+      </P>
+
+      <H2>5. Security</H2>
+      <P>
+        All data is transmitted over HTTPS. Passwords are never stored in plain text. Account
+        authentication is handled by Supabase, which uses industry-standard security practices.
+      </P>
+
+      <H2>6. Disclaimer</H2>
+      <P>
+        FinVISTA is an educational tool. Results are for informational purposes only and do not
+        constitute tax, financial, or legal advice. Always consult a qualified professional before
+        making financial decisions.
+      </P>
+
+      <H2>7. Changes</H2>
       <P>
         We may update this policy as the project evolves. Continued use of the site after changes
         constitutes acceptance. Material changes will be noted at the top of this page.
       </P>
 
-      <H2>5. Contact</H2>
+      <H2>8. Contact</H2>
       <P>
         Questions about this policy? Visit our <A href="/contact">Contact page</A>.
       </P>

@@ -60,7 +60,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   maxWidth: "280px",
                   lineHeight: 1.65,
                 }}>
-                  Real housing costs, tax-adjusted. Built for first-time buyers navigating complex tax rules.
+                  Real housing costs, tax-adjusted. Built for home buyers navigating complex tax rules.
                 </p>
               </div>
               <div style={{ display: "flex", gap: "3rem" }}>

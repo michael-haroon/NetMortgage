@@ -158,6 +158,35 @@ body { overflow-x: hidden; }
   border-color: var(--border-accent);
 }
 
+/* ── Password field with reveal toggle ─────────────────────────────────────── */
+.password-field {
+  position: relative;
+  display: block;
+}
+.password-field .dark-input {
+  width: 100%;
+  padding-right: 3rem;
+}
+.password-field__toggle {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 3rem;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  z-index: 2;
+}
+.password-field__toggle:hover {
+  color: var(--text-primary);
+}
+
 /* ── Form inputs ────────────────────────────────────────────────────────────── */
 .dark-input {
   width: 100%;
@@ -185,6 +214,17 @@ body { overflow-x: hidden; }
 }
 .dark-input[type="number"] {
   -moz-appearance: textfield;
+}
+
+/* Suppress browser-native password reveal button */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear,
+input[type="password"]::-webkit-contacts-auto-fill-button,
+input[type="password"]::-webkit-credentials-auto-fill-button {
+  display: none !important;
+}
+input::-webkit-strong-password-auto-fill-button {
+  display: none !important;
 }
 
 .dark-select {

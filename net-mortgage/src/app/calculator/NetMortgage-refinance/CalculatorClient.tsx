@@ -11,6 +11,9 @@ import {
   calculateStateIncomeTax,
   computeAmt,
 } from "@/lib/calculations";
+import TaxProfileLoader from "@/components/TaxProfileLoader";
+import MortgageLeadModal from "@/components/MortgageLeadModal";
+import { createClient } from "@/lib/supabase/client";
 import type { FilingStatus, TaxInputs } from "@/types";
 
 // ─── Calculation helpers ──────────────────────────────────────────────────────
@@ -233,6 +236,15 @@ export default function RefinanceCalculatorClient() {
 
   const patchTax = useCallback((p: Partial<TaxInputs>) => setTax((prev) => ({ ...prev, ...p })), []);
   const patchOtherLoan = useCallback((p: Partial<OtherHomeLoan>) => setOtherHomeLoan((prev) => ({ ...prev, ...p })), []);
+
+  const [leadModalOpen, setLeadModalOpen] = useState(false);
+  const [userEmail, setUserEmail] = useState<string | null>(null);
+
+  useEffect(() => {
+    createClient().auth.getUser().then(({ data: { user } }) => {
+      setUserEmail(user?.email ?? null);
+    });
+  }, []);
 
   const yearOptions = useMemo(() => {
     const opts: number[] = [];
@@ -500,6 +512,7 @@ export default function RefinanceCalculatorClient() {
   const ready = !!results || !!calcError;
 
   return (
+    <>
     <div style={{ maxWidth: "1280px", margin: "0 auto", padding: "2.5rem 1.5rem" }}>
 
       {/* Header */}
@@ -838,6 +851,7 @@ export default function RefinanceCalculatorClient() {
             background: "var(--bg-card)", border: "1px solid var(--border)",
             borderRadius: "12px", padding: "1.5rem",
           }}>
+            <TaxProfileLoader tax={tax} patchTax={patchTax} />
             <CollapsibleHeader
               title="Income Tax Info"
               open={openTaxInfo}
@@ -1489,6 +1503,28 @@ export default function RefinanceCalculatorClient() {
 
         </div>
       </div>
+
+      {results && (
+        <div style={{ marginTop: "1.5rem" }}>
+          <button
+            type="button"
+            className="btn-primary"
+            onClick={() => setLeadModalOpen(true)}
+            style={{ border: "none", cursor: "pointer" }}
+          >
+            Get Custom Rates
+          </button>
+        </div>
+      )}
     </div>
+
+    <MortgageLeadModal
+      open={leadModalOpen}
+      onClose={() => setLeadModalOpen(false)}
+      tax={tax}
+      loan={null}
+      userEmail={userEmail}
+    />
+    </>
   );
 }
