@@ -384,7 +384,7 @@ export default function LandingPage() {
               {[
                 ["Free to use", "No sign-up required"],
                 ["Tax-informed", "Federal + all 50 states"],
-                ["Always private", "Data stays in your browser"],
+                ["Secure accounts", "Save your profile, anytime"],
               ].map(([label, sub]) => (
                 <div key={label}>
                   <p style={{ fontSize: "0.875rem", fontWeight: 600, color: "var(--text-primary)" }}>{label}</p>
@@ -680,7 +680,7 @@ export default function LandingPage() {
             margin: "0 auto 2rem",
             lineHeight: 1.7,
           }}>
-            Free, no sign-up required. Your data never leaves your browser.
+            Free to use. Create an account to save your profile across sessions.
           </p>
           <Link href="/calculator" className="btn-primary">
             Explore Our Calculators &rarr;

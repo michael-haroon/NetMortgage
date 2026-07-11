@@ -35,6 +35,13 @@ export default function NavAuthControls({ user }: { user: User | null }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", flexShrink: 0 }}>
       <span style={{ fontSize: "0.8125rem", color: "var(--text-secondary)" }}>{user.email}</span>
+      <Link
+        href="/profile"
+        className="btn-ghost"
+        style={{ padding: "0.375rem 0.875rem", fontSize: "0.8125rem", textDecoration: "none" }}
+      >
+        Profile
+      </Link>
       <button
         onClick={signOut}
         className="btn-ghost"
