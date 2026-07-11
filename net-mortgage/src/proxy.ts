@@ -1,27 +1,52 @@
-import { NextResponse } from "next/server";
-import type { NextRequest } from "next/server";
-import { v4 as uuidv4 } from "uuid";
+import { createServerClient } from "@supabase/ssr";
+import { NextResponse, type NextRequest } from "next/server";
 
-const COOKIE_NAME = "gfs_visitor";
+const VISITOR_COOKIE = "gfs_visitor";
 const ONE_YEAR = 60 * 60 * 24 * 365;
 
-export function proxy(request: NextRequest) {
-  const response = NextResponse.next();
+export async function proxy(request: NextRequest) {
+  let supabaseResponse = NextResponse.next({ request });
+
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+    {
+      cookies: {
+        getAll() {
+          return request.cookies.getAll();
+        },
+        setAll(cookiesToSet) {
+          cookiesToSet.forEach(({ name, value }) =>
+            request.cookies.set(name, value)
+          );
+          supabaseResponse = NextResponse.next({ request });
+          cookiesToSet.forEach(({ name, value, options }) =>
+            supabaseResponse.cookies.set(name, value, options)
+          );
+        },
+      },
+    }
+  );
+
+  // Refresh Supabase session — must use getUser(), NOT getSession()
+  await supabase.auth.getUser();
 
   // Set anonymous visitor cookie if not already present
-  if (!request.cookies.has(COOKIE_NAME)) {
-    response.cookies.set(COOKIE_NAME, uuidv4(), {
-      httpOnly: false, // client-readable so we can read it in GA events
+  if (!request.cookies.has(VISITOR_COOKIE)) {
+    const visitorId = crypto.randomUUID();
+    supabaseResponse.cookies.set(VISITOR_COOKIE, visitorId, {
+      httpOnly: false,
       sameSite: "lax",
       maxAge: ONE_YEAR,
       path: "/",
     });
   }
 
-  return response;
+  return supabaseResponse;
 }
 
 export const config = {
-  // Run on all pages except Next.js internals and static files
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
+  matcher: [
+    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+  ],
 };
