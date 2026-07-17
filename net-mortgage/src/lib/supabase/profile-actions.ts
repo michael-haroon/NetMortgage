@@ -1,7 +1,7 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
-import type { FilingStatus, TaxInputs, LoanInputs } from "@/types";
+import type { FilingStatus, TaxInputs, LoanInputs, OwnedHomeInputs, OwnedLoanInputs } from "@/types";
 
 // ─── camelCase → snake_case column maps ───────────────────────────────────────
 
@@ -36,6 +36,45 @@ function loanToDb(loan: LoanInputs) {
     term: loan.term,
     pmi_monthly: loan.pmiMonthly,
     discount_points: loan.discountPoints,
+  };
+}
+
+type HomeSlot = "home1" | "home2";
+type LoanSlot = "loan1" | "loan2";
+
+function ownedHomeToDb(home: OwnedHomeInputs, slot: HomeSlot) {
+  return {
+    [`${slot}_purchased_pre_2017`]: home.purchasedPre2017 || null,
+    [`${slot}_annual_property_tax`]: home.annualPropertyTax,
+    [`${slot}_annual_home_insurance`]: home.annualHomeInsurance,
+  };
+}
+
+function ownedLoanToDb(loan: OwnedLoanInputs, slot: LoanSlot) {
+  return {
+    [`${slot}_beginning_balance`]: loan.beginningBalance,
+    [`${slot}_end_balance`]: loan.endBalance,
+    [`${slot}_annual_interest_paid`]: loan.annualInterestPaid,
+    [`${slot}_annual_pmi_paid`]: loan.annualPmiPaid,
+    [`${slot}_monthly_payment`]: loan.monthlyPayment,
+  };
+}
+
+function dbToOwnedHome(row: DbRow, slot: HomeSlot): OwnedHomeInputs {
+  return {
+    purchasedPre2017: (row[`${slot}_purchased_pre_2017`] as "YES" | "NO" | "") ?? "",
+    annualPropertyTax: row[`${slot}_annual_property_tax`] as number | null,
+    annualHomeInsurance: row[`${slot}_annual_home_insurance`] as number | null,
+  };
+}
+
+function dbToOwnedLoan(row: DbRow, slot: LoanSlot): OwnedLoanInputs {
+  return {
+    beginningBalance: row[`${slot}_beginning_balance`] as number | null,
+    endBalance: row[`${slot}_end_balance`] as number | null,
+    annualInterestPaid: row[`${slot}_annual_interest_paid`] as number | null,
+    annualPmiPaid: row[`${slot}_annual_pmi_paid`] as number | null,
+    monthlyPayment: row[`${slot}_monthly_payment`] as number | null,
   };
 }
 
@@ -116,9 +155,47 @@ export async function saveTaxProfile(
   return error ? { ok: false, error: error.message } : { ok: true };
 }
 
+// Saves tax + both currently-owned homes/loans — used by the Saved Profile page
+// and the Current Homeowner Not Planning to Buy calculator. Does not touch the
+// generic home_value/loan_amount/... columns used by the first-home buying calculator.
+export async function saveOwnedHomesProfile(
+  tax: TaxInputs,
+  home1: OwnedHomeInputs,
+  loan1: OwnedLoanInputs,
+  home2: OwnedHomeInputs,
+  loan2: OwnedLoanInputs
+): Promise<{ ok: boolean; error?: string }> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) return { ok: false, error: "Sign in to save your profile." };
+
+  const { error } = await supabase
+    .from("user_profiles")
+    .upsert(
+      {
+        user_id: user.id,
+        ...taxToDb(tax),
+        ...ownedHomeToDb(home1, "home1"),
+        ...ownedLoanToDb(loan1, "loan1"),
+        ...ownedHomeToDb(home2, "home2"),
+        ...ownedLoanToDb(loan2, "loan2"),
+      },
+      { onConflict: "user_id" }
+    );
+
+  return error ? { ok: false, error: error.message } : { ok: true };
+}
+
 export async function loadProfile(): Promise<{
   tax: Partial<TaxInputs>;
   loan: Partial<LoanInputs>;
+  home1: OwnedHomeInputs;
+  loan1: OwnedLoanInputs;
+  home2: OwnedHomeInputs;
+  loan2: OwnedLoanInputs;
 } | null> {
   const supabase = await createClient();
   const {
@@ -135,5 +212,13 @@ export async function loadProfile(): Promise<{
 
   if (error || !data) return null;
 
-  return { tax: dbToTax(data as DbRow), loan: dbToLoan(data as DbRow) };
+  const row = data as DbRow;
+  return {
+    tax: dbToTax(row),
+    loan: dbToLoan(row),
+    home1: dbToOwnedHome(row, "home1"),
+    loan1: dbToOwnedLoan(row, "loan1"),
+    home2: dbToOwnedHome(row, "home2"),
+    loan2: dbToOwnedLoan(row, "loan2"),
+  };
 }

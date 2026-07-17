@@ -46,6 +46,22 @@ export interface LoanInputs {
   loanAmountPercent: number | null; // loan amount as percentage of home value (optional alternative input)
 }
 
+/** House-level facts for a home the user currently owns (not a prospective purchase) */
+export interface OwnedHomeInputs {
+  purchasedPre2017: "YES" | "NO" | "";
+  annualPropertyTax: number | null;
+  annualHomeInsurance: number | null;
+}
+
+/** Loan-level facts for a home the user currently owns (not a prospective purchase) */
+export interface OwnedLoanInputs {
+  beginningBalance: number | null;
+  endBalance: number | null;
+  annualInterestPaid: number | null;
+  annualPmiPaid: number | null;
+  monthlyPayment: number | null;
+}
+
 // ─── Calculation outputs ──────────────────────────────────────────────────────
 
 export interface CalculationResults {

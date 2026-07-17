@@ -16,10 +16,10 @@ import {
   propTaxDeduction,
   saltCapObbba,
 } from "@/lib/calculations";
-import TaxProfileLoader from "@/components/TaxProfileLoader";
+import OwnedProfileLoader from "@/components/OwnedProfileLoader";
 import MortgageLeadModal from "@/components/MortgageLeadModal";
 import { createClient } from "@/lib/supabase/client";
-import type { FilingStatus, TaxInputs } from "@/types";
+import type { FilingStatus, TaxInputs, OwnedHomeInputs, OwnedLoanInputs } from "@/types";
 
 const usd = new Intl.NumberFormat("en-US", {
   style: "currency",
@@ -40,20 +40,6 @@ function fmt(n: number) {
 
 function fmt2(n: number) {
   return usd2.format(n);
-}
-
-interface HomeInputs {
-  purchasedPre2017: "YES" | "NO" | "";
-  annualPropertyTax: number | null;
-  annualHomeInsurance: number | null;
-}
-
-interface LoanInputs {
-  beginningBalance: number | null;
-  endBalance: number | null;
-  annualInterestPaid: number | null;
-  annualPmiPaid: number | null;
-  monthlyPayment: number | null;
 }
 
 interface CurrentCalculationResults {
@@ -129,7 +115,7 @@ function emptyTax(): TaxInputs {
   };
 }
 
-function emptyHome(): HomeInputs {
+function emptyHome(): OwnedHomeInputs {
   return {
     purchasedPre2017: "",
     annualPropertyTax: null,
@@ -137,7 +123,7 @@ function emptyHome(): HomeInputs {
   };
 }
 
-function emptyLoan(): LoanInputs {
+function emptyLoan(): OwnedLoanInputs {
   return {
     beginningBalance: null,
     endBalance: null,
@@ -211,10 +197,10 @@ function ResultCard({ label, value, highlight }: { label: string; value: string;
 
 function CalculatorClientCurrent() {
   const [tax, setTax] = useState<TaxInputs>(emptyTax());
-  const [home1, setHome1] = useState<HomeInputs>(emptyHome());
-  const [home2, setHome2] = useState<HomeInputs>(emptyHome());
-  const [loan1, setLoan1] = useState<LoanInputs>(emptyLoan());
-  const [loan2, setLoan2] = useState<LoanInputs>(emptyLoan());
+  const [home1, setHome1] = useState<OwnedHomeInputs>(emptyHome());
+  const [home2, setHome2] = useState<OwnedHomeInputs>(emptyHome());
+  const [loan1, setLoan1] = useState<OwnedLoanInputs>(emptyLoan());
+  const [loan2, setLoan2] = useState<OwnedLoanInputs>(emptyLoan());
   const [results, setResults] = useState<CurrentCalculationResults | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -224,22 +210,22 @@ function CalculatorClientCurrent() {
   );
 
   const patchHome1 = useCallback(
-    (partial: Partial<HomeInputs>) => setHome1((prev) => ({ ...prev, ...partial })),
+    (partial: Partial<OwnedHomeInputs>) => setHome1((prev) => ({ ...prev, ...partial })),
     []
   );
 
   const patchHome2 = useCallback(
-    (partial: Partial<HomeInputs>) => setHome2((prev) => ({ ...prev, ...partial })),
+    (partial: Partial<OwnedHomeInputs>) => setHome2((prev) => ({ ...prev, ...partial })),
     []
   );
 
   const patchLoan1 = useCallback(
-    (partial: Partial<LoanInputs>) => setLoan1((prev) => ({ ...prev, ...partial })),
+    (partial: Partial<OwnedLoanInputs>) => setLoan1((prev) => ({ ...prev, ...partial })),
     []
   );
 
   const patchLoan2 = useCallback(
-    (partial: Partial<LoanInputs>) => setLoan2((prev) => ({ ...prev, ...partial })),
+    (partial: Partial<OwnedLoanInputs>) => setLoan2((prev) => ({ ...prev, ...partial })),
     []
   );
 
@@ -592,7 +578,18 @@ function CalculatorClientCurrent() {
       <div className="flex flex-col lg:flex-row gap-6">
         <div className="lg:w-[420px] shrink-0 space-y-0">
           <div style={{ background: "var(--bg-card)", border: "1px solid var(--border)", borderRadius: "12px", padding: "1.5rem" }}>
-            <TaxProfileLoader tax={tax} patchTax={patchTax} />
+            <OwnedProfileLoader
+              tax={tax}
+              patchTax={patchTax}
+              home1={home1}
+              patchHome1={patchHome1}
+              loan1={loan1}
+              patchLoan1={patchLoan1}
+              home2={home2}
+              patchHome2={patchHome2}
+              loan2={loan2}
+              patchLoan2={patchLoan2}
+            />
             <div className="space-y-4">
               <div>
                 <CollapsibleHeader title="House Info" open={openHome1} onToggle={() => setOpenHome1((prev) => !prev)} />
